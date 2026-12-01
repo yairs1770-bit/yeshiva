@@ -134,7 +134,11 @@ html:not(.app-ready) #app{opacity:0;}
 .tab-btn{flex:1;border:none;background:transparent;color:var(--text-muted);height:46px;padding:0 8px;border-radius:15px;
   display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;transition:background .2s,color .2s;}
 .tab-btn .msi{font-size:21px;}
-.tab-btn.active{background:var(--primary-pale);color:var(--primary-dark);}
+.tab-btn.active{background:transparent;color:var(--primary-dark);}
+.tabs{position:relative;}
+.tab-btn{position:relative;z-index:1;}
+.tab-ind{position:absolute;top:5px;bottom:5px;right:5px;width:calc((100% - 18px)/3);border-radius:15px;background:var(--primary-pale);
+  transform:translateX(calc(var(--i,0) * -1 * (100% + 4px)));transition:transform .34s cubic-bezier(.2,.8,.2,1);pointer-events:none;}
 .tab-btn.active .msi{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;color:var(--primary);}
 
 /* ===== Cards ===== */
@@ -430,7 +434,23 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.modal-box::-webkit-scrollbar,.s
   .modal-box{border-radius:28px;padding:24px;}
   .modal-box::before{display:none;}
 }
-@media (prefers-reduced-motion:reduce){.modal-box,.modal-bg{animation:none;}}
+/* ===== Motion: page and sheet transitions ===== */
+.modal-bg.stay,.modal-bg.stay .modal-box,.settings-overlay.stay{animation:none;}
+.modal-bg.leaving{animation:fadeOut .22s ease forwards;pointer-events:none;}
+.modal-bg.leaving .modal-box{animation:sheetDown .22s cubic-bezier(.4,0,.9,.6) forwards;}
+@keyframes fadeOut{from{opacity:1;}to{opacity:0;}}
+@keyframes sheetDown{from{transform:translateY(0);}to{transform:translateY(105%);}}
+.settings-overlay{animation:pageIn .3s cubic-bezier(.2,.8,.2,1);}
+.settings-overlay.leaving{animation:pageOut .24s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none;}
+@keyframes pageIn{from{transform:translateX(-24%);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes pageOut{from{transform:none;opacity:1;}to{transform:translateX(-24%);opacity:0;}}
+.tab-body.enter-fwd{animation:enterFwd .3s cubic-bezier(.2,.8,.2,1);}
+.tab-body.enter-back{animation:enterBack .3s cubic-bezier(.2,.8,.2,1);}
+.tab-body.enter-fade,.enter-panel{animation:enterFade .26s cubic-bezier(.2,.8,.2,1);}
+@keyframes enterFwd{from{opacity:0;transform:translateX(-26px);}to{opacity:1;transform:none;}}
+@keyframes enterBack{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:none;}}
+@keyframes enterFade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){.modal-box,.modal-bg,.settings-overlay,.tab-body,.enter-panel{animation:none !important;}.tab-ind{transition:none;}}
 .modal-box h3{margin:0 0 16px;color:var(--text);font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;}
 
 .settings-overlay{position:fixed;inset:0;background:var(--bg);z-index:800;overflow-y:auto;
@@ -824,15 +844,18 @@ async function copyText(text){
 /* ===================== RENDER ROOT ===================== */
 function render(){
   const app = document.getElementById('app');
+  const before = overlaysIn(app);
   if(!hasAnyClass()){
     app.innerHTML = renderEmptyStateScreen() + renderAddClassModal() + renderSettingsOverlay();
+    afterRenderMotion(app, before);
     attachGlobalHandlers();
     return;
   }
-  app.innerHTML = renderHeader() + renderTabs() + renderBody()
+  app.innerHTML = renderHeader() + renderTabs() + `<div class="tab-body">${renderBody()}</div>`
     + renderDetailModal() + renderShareMenuModal() + renderNoteModal()
     + renderAddClassModal() + renderAddExamModal() + renderConfirmSheet() + renderWaNumberSheet() + renderGradesTable()
     + renderSettingsOverlay();
+  afterRenderMotion(app, before);
   attachGlobalHandlers();
   if(UI.tab==='attendance' || UI.tab==='summary'){
     const year = new Date().getFullYear();
@@ -841,6 +864,47 @@ function render(){
     }
   }
 }
+/* ===================== MOTION =====================
+   The screen is redrawn from scratch on every change, so animations are added here:
+   - a sheet or page that stays open is not animated again on a redraw;
+   - one that was just closed is kept for a moment and slides away;
+   - tab, day and class changes slide the content in. */
+let pendingMotion = null, tabIndFrom = null, panelMotion = false;
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function overlayKey(el){ return el.classList.contains('settings-overlay') ? 'settings' : (el.getAttribute('onclick')||''); }
+function overlaysIn(app){
+  const m = new Map();
+  app.querySelectorAll(':scope > .modal-bg, :scope > .settings-overlay').forEach(el=>m.set(overlayKey(el), el));
+  return m;
+}
+function afterRenderMotion(app, before){
+  const now = overlaysIn(app);
+  now.forEach((el,k)=>{ if(before.has(k)) el.classList.add('stay'); });
+  if(!reduceMotion) before.forEach((el,k)=>{
+    if(now.has(k)) return;
+    const box = el.querySelector('.modal-box');
+    if(box && box.style.transform) return;            // already pulled down by the finger
+    el.classList.remove('stay'); el.classList.add('leaving');
+    el.removeAttribute('onclick');
+    el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 280);
+  });
+  const body = app.querySelector('.tab-body');
+  if(body && pendingMotion && !reduceMotion) body.classList.add('enter-'+pendingMotion);
+  const ind = app.querySelector('.tab-ind');
+  if(ind && tabIndFrom!==null){
+    void ind.offsetWidth;
+    ind.style.setProperty('--i', TABS.findIndex(t=>t.id===UI.tab));
+  }
+  if(panelMotion && !reduceMotion){
+    const panel = app.querySelector('.exam-panel, .pm-notes');
+    if(panel) panel.classList.add('enter-panel');
+  }
+  pendingMotion = null; tabIndFrom = null; panelMotion = false;
+}
+function dateMotion(next){ if(next!==UI.date) pendingMotion = next>UI.date ? 'fwd' : 'back'; }
+
 function renderEmptyStateScreen(){
   return `
   <div class="app-header">
@@ -926,7 +990,7 @@ function renderWeekStrip(){
 function shiftWeek(n){
   let next = addDaysISO(UI.date, 7*n);
   if(next>todayISO()) next = todayISO();
-  UI.date = next; render();
+  dateMotion(next); UI.date = next; render();
 }
 /* with many classes the chip row scrolls sideways: keep the user's scroll position
    between redraws, and bring the selected class into view if it is off screen */
@@ -945,16 +1009,16 @@ function keepActiveClassInView(){
   classChipsScroll = row.scrollLeft;
   row.addEventListener('scroll', ()=>{ classChipsScroll = row.scrollLeft; }, {passive:true});
 }
-function switchClass(id){ DB.activeClassId=id; saveDB(); render(); }
+function switchClass(id){ if(id!==DB.activeClassId) pendingMotion='fade'; DB.activeClassId=id; saveDB(); render(); }
 function shiftDate(n){
   const next = addDaysISO(UI.date, n);
   if(next>todayISO()){ showToast('לא ניתן לרשום נוכחות לתאריך עתידי'); return; }
-  UI.date = next; render();
+  dateMotion(next); UI.date = next; render();
 }
 function setDate(v){
   if(!v) return;
   if(v>todayISO()){ showToast('לא ניתן לרשום נוכחות לתאריך עתידי'); render(); return; }
-  UI.date=v; render();
+  dateMotion(v); UI.date=v; render();
 }
 
 /* ===================== TABS ===================== */
@@ -964,11 +1028,16 @@ const TABS = [
   {id:'grades', label:'ציונים', icon:'grading'}
 ];
 function renderTabs(){
-  return `<div class="tabs">${TABS.map(t=>
+  const cur = TABS.findIndex(t=>t.id===UI.tab);
+  return `<div class="tabs"><span class="tab-ind" style="--i:${tabIndFrom!==null?tabIndFrom:cur}"></span>${TABS.map(t=>
     `<button class="tab-btn t-${t.id} ${UI.tab===t.id?'active':''}" onclick="setTab('${t.id}')">${ic(t.icon)}<span>${t.label}</span></button>`
   ).join('')}</div>`;
 }
-function setTab(id){ UI.tab=id; UI.openNote=null; render(); }
+function setTab(id){
+  const a = TABS.findIndex(t=>t.id===UI.tab), b = TABS.findIndex(t=>t.id===id);
+  if(a!==b){ pendingMotion = b>a ? 'fwd' : 'back'; tabIndFrom = a; }
+  UI.tab=id; UI.openNote=null; render();
+}
 function renderBody(){
   if(UI.tab==='attendance') return renderAttendanceTab();
   if(UI.tab==='grades') return renderGradesTab();
@@ -1170,12 +1239,12 @@ function renderGradesTab(){
         <button class="btn-primary" style="width:100%;" onclick="openShareMenu({kind:'examResults', examId:'${activeExam.id}'})">${ic('share')}שיתוף תוצאות</button>
       </div>`;
     scoresBlock = !editing ? `
-    <div class="card">
+    <div class="card exam-panel">
       ${head}
       ${cls.students.map(s=>renderScoreView(activeExam, s)).join('')}
       ${shareBtn}
     </div>` : `
-    <div class="card">
+    <div class="card exam-panel">
       ${head}
       ${cls.students.map(s=>`
         <div class="score-row ${examHasNotebook(activeExam)?'has-nb':''}">
@@ -1252,6 +1321,7 @@ function renderParentMeetingsCard(){
 function selectMeeting(id){
   if(longPressFired){ longPressFired=false; return; }
   UI.activeMeetingId = (UI.activeMeetingId===id)?null:id;
+  panelMotion = !!UI.activeMeetingId;
   render();
   if(UI.activeMeetingId) document.querySelectorAll('.pm-note').forEach(autoGrow);
 }
@@ -1384,17 +1454,18 @@ function setExamTitle(examId, value){
   ex.title = value.trim();
   saveDB();
 }
-function startExamEdit(id){ UI.editingExamId = id; render(); }
+function startExamEdit(id){ UI.editingExamId = id; panelMotion = true; render(); }
 function finishExamEdit(){
   // let the box being typed in save first
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  UI.editingExamId = null; render();
+  UI.editingExamId = null; panelMotion = true; render();
 }
 function selectExam(id){
   if(longPressFired){ longPressFired=false; return; }
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   UI.editingExamId = null;
   UI.activeExamId = (UI.activeExamId===id)?null:id;
+  panelMotion = !!UI.activeExamId;
   render();
 }
 function deleteExam(id){
