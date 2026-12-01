@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -20,3 +22,8 @@ jobs:
         with:
           name: apk-unsigned
           path: android/app/build/outputs/apk/release/*.apk
+      - name: Publish unsigned APK as a release file
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete unsigned-build --yes --cleanup-tag || true
+          gh release create unsigned-build android/app/build/outputs/apk/release/*.apk --title "unsigned build" --notes "Unsigned build; signed locally before install." --prerelease
