@@ -414,18 +414,18 @@ html:not(.app-ready) #app{opacity:0;}
 #exportTemplate td{padding:7px 6px;border-bottom:1px solid #E6E8F2;text-align:center;}
 #exportTemplate td:first-child,#exportTemplate th:first-child{text-align:right;font-weight:600;}
 
-.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--text);color:#fff;
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;margin:0 auto;width:max-content;transform:translateY(16px);opacity:0;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;background:#2F2E3E;color:#F4F3FA;
   padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:999;box-shadow:var(--shadow-lg);max-width:calc(100vw - 32px);text-align:center;}
 
 /* ===== Sheets / dialogs ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(21,23,46,.35);display:flex;align-items:flex-end;justify-content:center;z-index:900;
-  padding:0;animation:fadeIn .18s ease;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+  padding:0;animation:fadeIn .2s ease;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
 .modal-bg.top{z-index:960;}
 @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
-@keyframes slideUp{from{transform:translateY(40px);opacity:.4;}to{transform:translateY(0);opacity:1;}}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:none;}}
 .modal-box{background:var(--surface-solid);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom,0px));
-  max-width:560px !important;width:100%;box-shadow:var(--shadow-lg);animation:slideUp .22s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow-y:auto;}
-.modal-box::before{content:'';display:block;width:40px;height:5px;border-radius:5px;background:var(--outline);opacity:.6;margin:0 auto 16px;}
+  max-width:560px !important;width:100%;box-shadow:var(--shadow-lg);animation:slideUp .32s cubic-bezier(.22,1,.36,1);max-height:88vh;overflow-y:auto;}
+.modal-box::before{content:'';display:block;width:32px;height:4px;border-radius:4px;background:var(--outline);opacity:.7;margin:0 auto 14px;}
 .modal-box{will-change:transform;}
 html,body,.modal-box,.settings-overlay{scrollbar-width:none;}
 html::-webkit-scrollbar,body::-webkit-scrollbar,.modal-box::-webkit-scrollbar,.settings-overlay::-webkit-scrollbar{display:none;width:0;height:0;}
@@ -434,23 +434,51 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.modal-box::-webkit-scrollbar,.s
   .modal-box{border-radius:28px;padding:24px;}
   .modal-box::before{display:none;}
 }
-/* ===== Motion: page and sheet transitions ===== */
-.modal-bg.stay,.modal-bg.stay .modal-box,.settings-overlay.stay{animation:none;}
+/* ===== Motion (the yair-app-motion skill) ===== */
+/* sheets: a sheet that stays open is not animated again on a redraw; a closed one slides down */
+.modal-bg.stay,.modal-bg.stay .modal-box{animation:none;}
 .modal-bg.leaving{animation:fadeOut .22s ease forwards;pointer-events:none;}
-.modal-bg.leaving .modal-box{animation:sheetDown .22s cubic-bezier(.4,0,.9,.6) forwards;}
+.modal-bg.leaving .modal-box{animation:sheetDown .24s cubic-bezier(.3,.6,.5,1) forwards;}
 @keyframes fadeOut{from{opacity:1;}to{opacity:0;}}
-@keyframes sheetDown{from{transform:translateY(0);}to{transform:translateY(105%);}}
-.settings-overlay{animation:pageIn .3s cubic-bezier(.2,.8,.2,1);}
-.settings-overlay.leaving{animation:pageOut .24s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none;}
-@keyframes pageIn{from{transform:translateX(-24%);opacity:0;}to{transform:none;opacity:1;}}
-@keyframes pageOut{from{transform:none;opacity:1;}to{transform:translateX(-24%);opacity:0;}}
-.tab-body.enter-fwd{animation:enterFwd .3s cubic-bezier(.2,.8,.2,1);}
-.tab-body.enter-back{animation:enterBack .3s cubic-bezier(.2,.8,.2,1);}
-.tab-body.enter-fade,.enter-panel{animation:enterFade .26s cubic-bezier(.2,.8,.2,1);}
+@keyframes sheetDown{from{transform:none;}to{transform:translateY(105%);}}
+/* settings: a sub-screen that slides in over the main screen, like WhatsApp */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,0,0,1);mix-blend-mode:normal;}
+html.vt-fwd::view-transition-old(root){animation-name:vt-under-out;z-index:0;}
+html.vt-fwd::view-transition-new(root){animation-name:vt-top-in;z-index:1;box-shadow:0 0 24px rgba(0,0,0,.18);}
+html.vt-back::view-transition-old(root){animation-name:vt-top-out;z-index:1;box-shadow:0 0 24px rgba(0,0,0,.18);}
+html.vt-back::view-transition-new(root){animation-name:vt-under-in;z-index:0;}
+@keyframes vt-top-in{from{transform:translateX(-100%);}to{transform:none;}}
+@keyframes vt-top-out{from{transform:none;}to{transform:translateX(-100%);}}
+@keyframes vt-under-out{from{transform:none;filter:none;}to{transform:translateX(22%);filter:brightness(.8);}}
+@keyframes vt-under-in{from{transform:translateX(22%);filter:brightness(.8);}to{transform:none;filter:none;}}
+/* day and class changes: the content comes in from the side of the new day */
+.tab-body.enter-fwd{animation:enterFwd .26s cubic-bezier(.2,.8,.2,1);}
+.tab-body.enter-back{animation:enterBack .26s cubic-bezier(.2,.8,.2,1);}
+.tab-body.enter-fade,.enter-panel{animation:enterFade .24s cubic-bezier(.2,.8,.2,1);}
 @keyframes enterFwd{from{opacity:0;transform:translateX(-26px);}to{opacity:1;transform:none;}}
 @keyframes enterBack{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:none;}}
 @keyframes enterFade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-@media (prefers-reduced-motion:reduce){.modal-box,.modal-bg,.settings-overlay,.tab-body,.enter-panel{animation:none !important;}.tab-ind{transition:none;}}
+/* finger swipe between tabs: the neighbour page waits beside the screen */
+.pg-pane{position:fixed;overflow:hidden;pointer-events:none;z-index:5;will-change:transform;}
+html.pg-on .tab-body{will-change:transform;}
+/* opening in place (Samsung dialer) */
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.2,.9,.3,1);}
+.fold.open{grid-template-rows:1fr;}
+.fold>*{min-height:0;overflow:hidden;}
+.exam-list .fold>.exam-panel{margin:2px 0 6px;padding:14px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surface-solid);box-shadow:none;}
+.exam-list .fold:not(.open)>.exam-panel{border-color:transparent;}
+/* the cards rise into place when the app opens */
+@keyframes boot-rise{from{transform:translateY(14px);opacity:0;}to{transform:none;opacity:1;}}
+html.boot-out .tab-body>*{animation:boot-rise .42s cubic-bezier(.2,.8,.2,1) both;}
+html.boot-out .tab-body>*:nth-child(2){animation-delay:.04s;}
+html.boot-out .tab-body>*:nth-child(3){animation-delay:.08s;}
+html.boot-out .tab-body>*:nth-child(4){animation-delay:.12s;}
+html.boot-out .tab-body>*:nth-child(n+5){animation-delay:.16s;}
+/* touch: no window stretch (the content stretches by itself), a quick press */
+html,body{overscroll-behavior-y:none;}
+.class-chip,.day,.btn-primary,.btn-secondary,.student-row,.tab-btn{transition:transform .12s, background .15s, color .15s;}
+.class-chip:active,.btn-primary:active,.btn-secondary:active,.student-row:active,.tab-btn:active{transform:scale(.98);}
+@media (prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important;}}
 .modal-box h3{margin:0 0 16px;color:var(--text);font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;}
 
 .settings-overlay{position:fixed;inset:0;background:var(--bg);z-index:800;overflow-y:auto;
@@ -475,7 +503,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.modal-box::-webkit-scrollbar,.s
 <script>
 (function(){
   var shown = false;
-  function show(){ if(shown) return; shown = true; document.documentElement.classList.add('app-ready'); }
+  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready','boot-out'); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(show, 30); }); }catch(e){}
   setTimeout(show, 700);
 })();
@@ -821,7 +849,8 @@ function showToast(msg){
   el.className='toast';
   el.textContent = msg;
   document.body.appendChild(el);
-  setTimeout(()=>el.remove(), 2600);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transform='none'; el.style.opacity='1'; }));
+  setTimeout(()=>{ el.style.transform=''; el.style.opacity=''; setTimeout(()=>el.remove(), 260); }, 2600);
 }
 async function copyText(text){
   try{
@@ -877,11 +906,37 @@ function overlaysIn(app){
   app.querySelectorAll(':scope > .modal-bg, :scope > .settings-overlay').forEach(el=>m.set(overlayKey(el), el));
   return m;
 }
+/* the phone's Back button: every open sheet or sub-screen has a history step, so Back closes it */
+let navDepth = 0, popSkip = 0;
+function syncHistory(count){
+  while(navDepth < count){ history.pushState({nav:navDepth+1}, ''); navDepth++; }
+  if(navDepth > count){ popSkip += navDepth - count; history.go(count - navDepth); navDepth = count; }
+}
+window.addEventListener('popstate', ()=>{
+  if(popSkip > 0){ popSkip--; return; }
+  if(navDepth > 0) navDepth--;
+  const app = document.getElementById('app');
+  const sheets = app.querySelectorAll(':scope > .modal-bg');
+  if(sheets.length){
+    const top = Array.from(sheets).sort((x,y)=>(x.classList.contains('top')?1:0)-(y.classList.contains('top')?1:0)).pop();
+    top.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+    return;
+  }
+  if(UI.showSettings) closeSettings();
+});
+/* a sub-screen (settings) slides in over the main screen, like WhatsApp */
+function navGo(change, dir){
+  const h = document.documentElement;
+  if(!document.startViewTransition || reduceMotion || h.classList.contains('vt-busy')){ change(); return; }
+  h.classList.add('vt-busy', 'vt-'+dir);
+  try{ document.startViewTransition(change).finished.finally(()=>h.classList.remove('vt-busy','vt-fwd','vt-back')); }
+  catch(e){ h.classList.remove('vt-busy','vt-fwd','vt-back'); change(); }
+}
 function afterRenderMotion(app, before){
   const now = overlaysIn(app);
   now.forEach((el,k)=>{ if(before.has(k)) el.classList.add('stay'); });
   if(!reduceMotion) before.forEach((el,k)=>{
-    if(now.has(k)) return;
+    if(now.has(k) || k==='settings') return;
     const box = el.querySelector('.modal-box');
     if(box && box.style.transform) return;            // already pulled down by the finger
     el.classList.remove('stay'); el.classList.add('leaving');
@@ -901,7 +956,28 @@ function afterRenderMotion(app, before){
     const panel = app.querySelector('.exam-panel, .pm-notes');
     if(panel) panel.classList.add('enter-panel');
   }
-  pendingMotion = null; tabIndFrom = null; panelMotion = false;
+  const fold = app.querySelector('.fold:not(.open)');
+  if(fold){
+    if(reduceMotion) fold.classList.add('open');
+    else { void fold.offsetHeight; requestAnimationFrame(()=>fold.classList.add('open')); }
+  }
+  syncHistory(now.size);
+  pendingMotion = null; tabIndFrom = null; panelMotion = false; foldOpening = false;
+}
+let foldOpening = false;
+/* open a row in place, or close it (the second tap): the closing animates first, then the screen is redrawn */
+function toggleFold(isOpen, setState){
+  if(isOpen){
+    const fold = document.querySelector('.fold.open');
+    if(fold && !reduceMotion){
+      fold.classList.remove('open');
+      const item = fold.previousElementSibling; if(item) item.classList.remove('active');
+      setTimeout(()=>{ setState(); render(); }, 280);
+      return;
+    }
+    setState(); render(); return;
+  }
+  foldOpening = true; setState(); render();
 }
 function dateMotion(next){ if(next!==UI.date) pendingMotion = next>UI.date ? 'fwd' : 'back'; }
 
@@ -1035,7 +1111,7 @@ function renderTabs(){
 }
 function setTab(id){
   const a = TABS.findIndex(t=>t.id===UI.tab), b = TABS.findIndex(t=>t.id===id);
-  if(a!==b){ pendingMotion = b>a ? 'fwd' : 'back'; tabIndFrom = a; }
+  if(a!==b) tabIndFrom = a;
   UI.tab=id; UI.openNote=null; render();
 }
 function renderBody(){
@@ -1216,7 +1292,7 @@ function renderGradesTab(){
         ${longPressAttrs(ex.id,'exam')}>
         <span>${escapeHtml(ex.title)} — ${hebrewDateStr(isoToDate(ex.date))}</span>
         <span class="exam-hint">${scored}/${cls.students.length} ציונים</span>
-      </div>`;
+      </div>${UI.activeExamId===ex.id ? '%%EXAMPANEL%%' : ''}`;
     }).join('')}</div>`;
 
   let scoresBlock = '';
@@ -1239,12 +1315,12 @@ function renderGradesTab(){
         <button class="btn-primary" style="width:100%;" onclick="openShareMenu({kind:'examResults', examId:'${activeExam.id}'})">${ic('share')}שיתוף תוצאות</button>
       </div>`;
     scoresBlock = !editing ? `
-    <div class="card exam-panel">
+    <div class="exam-panel">
       ${head}
       ${cls.students.map(s=>renderScoreView(activeExam, s)).join('')}
       ${shareBtn}
     </div>` : `
-    <div class="card exam-panel">
+    <div class="exam-panel">
       ${head}
       ${cls.students.map(s=>`
         <div class="score-row ${examHasNotebook(activeExam)?'has-nb':''}">
@@ -1259,6 +1335,7 @@ function renderGradesTab(){
     </div>`;
   }
 
+  const examsBlock = examsHtml.replace('%%EXAMPANEL%%', scoresBlock ? `<div class="fold${foldOpening?'':' open'}">${scoresBlock}</div>` : '');
   const studentGradesListHtml = `
   <div class="card">
     <h2><span class="section-icon rose">${ic('person_search')}</span>כל הציונים לפי תלמיד</h2>
@@ -1273,11 +1350,10 @@ function renderGradesTab(){
   return `
   <div class="card">
     <h2><span class="section-icon amber">${ic('assignment')}</span>מבחנים</h2>
-    ${examsHtml}
+    ${examsBlock}
     ${examsSorted.length ? '<div class="hint-text">לחיצה ארוכה על מבחן למחיקה</div>' : ''}
     <div class="btn-row"><button class="btn-primary" onclick="openAddExamModal()">${ic('add')}מבחן חדש</button></div>
   </div>
-  ${scoresBlock}
   ${studentGradesListHtml}
   ${renderParentMeetingsCard()}
   `;
@@ -1294,11 +1370,11 @@ function renderParentMeetingsCard(){
         ${longPressAttrs(m.id,'meeting')}>
         <span>אסיפת הורים — ${hebrewDateStr(isoToDate(m.date))}</span>
         <span class="exam-hint">${filled}/${cls.students.length} הערות</span>
-      </div>`;
+      </div>${UI.activeMeetingId===m.id ? '%%MEETINGPANEL%%' : ''}`;
     }).join('')}</div>`;
   const active = meetings.find(m=>m.id===UI.activeMeetingId);
   const notesHtml = active ? `
-    <div class="pm-notes">
+    <div class="pm-notes exam-panel">
       ${cls.students.map(s=>`
         <div class="pm-row">
           <div class="pm-name">${escapeHtml(s.name)}</div>
@@ -1312,17 +1388,14 @@ function renderParentMeetingsCard(){
   return `
   <div class="card">
     <h2><span class="section-icon indigo">${ic('groups')}</span>אסיפת הורים</h2>
-    ${listHtml}
+    ${listHtml.replace('%%MEETINGPANEL%%', notesHtml ? `<div class="fold${foldOpening?'':' open'}">${notesHtml}</div>` : '')}
     ${meetings.length ? '<div class="hint-text">לחיצה ארוכה למחיקה</div>' : ''}
     <div class="btn-row"><button class="btn-primary" onclick="openAddMeetingModal()">${ic('add')}הערות חדשות לאסיפה</button></div>
-    ${notesHtml}
   </div>`;
 }
 function selectMeeting(id){
   if(longPressFired){ longPressFired=false; return; }
-  UI.activeMeetingId = (UI.activeMeetingId===id)?null:id;
-  panelMotion = !!UI.activeMeetingId;
-  render();
+  toggleFold(UI.activeMeetingId===id, ()=>{ UI.activeMeetingId = (UI.activeMeetingId===id)?null:id; });
   if(UI.activeMeetingId) document.querySelectorAll('.pm-note').forEach(autoGrow);
 }
 function autoGrow(el){ el.style.height='auto'; el.style.height = el.scrollHeight+3+'px'; }
@@ -1397,7 +1470,7 @@ function startLongPress(id, kind='exam', ev){
   else if(Date.now()-lastTouchTime < 1000) return; // mouse events the phone adds after a touch
   longPressFired = false;
   cancelLongPress();
-  longPressTimer = setTimeout(()=>{ longPressTimer=null; longPressFired=true; longPressFiredAt=Date.now(); if(kind==='meeting') deleteMeetingConfirm(id); else deleteExamConfirm(id); }, 600);
+  longPressTimer = setTimeout(()=>{ longPressTimer=null; longPressFired=true; longPressFiredAt=Date.now(); try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){} if(kind==='meeting') deleteMeetingConfirm(id); else deleteExamConfirm(id); }, 600);
 }
 function moveLongPress(ev){
   if(!longPressStart || !longPressTimer) return;
@@ -1464,9 +1537,7 @@ function selectExam(id){
   if(longPressFired){ longPressFired=false; return; }
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   UI.editingExamId = null;
-  UI.activeExamId = (UI.activeExamId===id)?null:id;
-  panelMotion = !!UI.activeExamId;
-  render();
+  toggleFold(UI.activeExamId===id, ()=>{ UI.activeExamId = (UI.activeExamId===id)?null:id; });
 }
 function deleteExam(id){
   const cls = getClass();
@@ -2022,8 +2093,8 @@ function renderDetailModal(){
 }
 
 /* ===================== SETTINGS OVERLAY ===================== */
-function openSettings(){ UI.showSettings=true; render(); }
-function closeSettings(){ UI.showSettings=false; render(); }
+function openSettings(){ navGo(()=>{ UI.showSettings=true; render(); }, 'fwd'); }
+function closeSettings(){ navGo(()=>{ UI.showSettings=false; render(); }, 'back'); }
 function renderSettingsOverlay(){
   if(!UI.showSettings) return '';
   const cls = getClass();
@@ -2612,6 +2683,116 @@ function renderShareMenuModal(){
     </div>
   </div>`;
 }
+/* -------- finger swipe between tabs (Android ViewPager physics) -------- */
+(function(){
+  let PG = null;
+  const body = ()=>document.querySelector('#app .tab-body');
+  function sheetOpen(){ return !!document.querySelector('#app > .modal-bg, #app > .settings-overlay'); }
+  function makePane(i){
+    const v = body(), r = v.getBoundingClientRect();
+    const keep = UI.tab; UI.tab = TABS[i].id;
+    let html = ''; try{ html = renderBody(); } finally { UI.tab = keep; }
+    const el = document.createElement('div');
+    el.className = 'pg-pane'; el.setAttribute('aria-hidden','true'); el.inert = true;
+    el.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${window.innerHeight - r.top}px;transform:translate3d(100vw,0,0)`;
+    el.innerHTML = `<div class="tab-body">${html}</div>`;
+    document.body.appendChild(el);
+    return el;
+  }
+  function place(x){
+    PG.x = x;
+    body().style.transform = `translate3d(${x}px,0,0)`;
+    if(PG.pane) PG.pane.style.transform = `translate3d(${x + (PG.side>0 ? -PG.W : PG.W)}px,0,0)`;
+  }
+  document.addEventListener('touchstart', e=>{
+    PG = null;
+    const t = e.target;
+    if(e.touches.length!==1 || !t.closest || !t.closest('#app .tab-body') || sheetOpen()) return;
+    if(t.closest('input,select,textarea,.gt-wrap,.att-table-wrap,[data-no-swipe]')) return;
+    const cur = TABS.findIndex(x=>x.id===UI.tab); if(cur<0) return;
+    const p = e.touches[0];
+    PG = {x0:p.clientX, y0:p.clientY, cur, side:0, tgt:-1, pane:null, panes:{}, x:0, W:window.innerWidth, pts:[[performance.now(), p.clientX]], locked:false};
+  }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(!PG || PG.anim) return;
+    const p = e.touches[0], dx = p.clientX - PG.x0, dy = p.clientY - PG.y0;
+    if(!PG.locked){
+      if(Math.abs(dx)<8 && Math.abs(dy)<8) return;
+      if(Math.abs(dy) > Math.abs(dx)){ PG = null; return; }
+      PG.locked = true; cancelLongPress(); document.documentElement.classList.add('pg-on');
+    }
+    if(e.cancelable) e.preventDefault();
+    const side = dx>0 ? 1 : -1;
+    if(side!==PG.side){
+      if(PG.pane) PG.pane.style.visibility = 'hidden';
+      PG.side = side; PG.tgt = PG.cur + (side>0 ? 1 : -1); PG.pane = null;   // RTL: finger to the right = the next tab
+      if(PG.tgt>=0 && PG.tgt<TABS.length){
+        if(!PG.panes[PG.tgt]) PG.panes[PG.tgt] = makePane(PG.tgt);
+        PG.pane = PG.panes[PG.tgt]; PG.pane.style.visibility = 'visible';
+      } else PG.tgt = -1;
+    }
+    const now = performance.now(); PG.pts.push([now, p.clientX]);
+    while(PG.pts.length>2 && now - PG.pts[0][0] > 100) PG.pts.shift();
+    place(PG.tgt<0 ? dx*0.12 : Math.max(-PG.W, Math.min(PG.W, dx)));
+  }, {passive:false});
+  function end(){
+    const g = PG;
+    if(!g || !g.locked){ PG = null; return; }
+    const a = g.pts[0], b = g.pts[g.pts.length-1];
+    let vel = b[0]>a[0] ? (b[1]-a[1])/(b[0]-a[0])*1000 : 0;
+    vel = Math.max(-8000, Math.min(8000, vel));
+    let sw = false;
+    if(g.tgt>=0){ if(Math.abs(g.x)>25 && Math.abs(vel)>400) sw = (vel>0)===(g.side>0); else sw = Math.abs(g.x)/g.W > 0.6; }
+    const to = sw ? (g.side>0 ? g.W : -g.W) : 0, dist = Math.abs(to-g.x);
+    const r = Math.min(1, dist/g.W), d = g.W/2 + g.W/2*Math.sin((r-0.5)*0.3*Math.PI/2);
+    let dur = Math.abs(vel)>0 ? 4*Math.round(1000*Math.abs(d/Math.abs(vel))) : Math.round((dist/g.W+1)*100);
+    dur = Math.max(100, Math.min(600, dur));
+    const t0 = performance.now(), x0 = g.x; g.anim = 1;
+    (function step(){
+      const pr = Math.min(1, (performance.now()-t0)/dur), q = pr-1;
+      place(x0 + (to-x0)*(q*q*q*q*q+1));
+      if(pr<1){ requestAnimationFrame(step); return; }
+      const v = body(); if(v) v.style.transform = '';
+      document.documentElement.classList.remove('pg-on');
+      Object.values(g.panes).forEach(el=>el.remove());
+      PG = null;
+      if(sw) setTab(TABS[g.tgt].id);
+    })();
+  }
+  document.addEventListener('touchend', end);
+  document.addEventListener('touchcancel', end);
+})();
+/* -------- gentle stretch at the top and bottom of the page (content only, max 3.5%) -------- */
+(function(){
+  let y0=0, over=0, on=false, edge=0, t=0, v=null;
+  const atTop = ()=>window.scrollY<=0;
+  const atBottom = ()=>window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+  const set = k=>{ if(v) v.style.transform = k ? `scaleY(${(1+k).toFixed(4)})` : ''; };
+  document.addEventListener('touchstart', e=>{
+    v = document.getElementById('app');
+    on = e.touches.length===1 && !!(e.target.closest && e.target.closest('#app')) && !e.target.closest('.modal-bg,.settings-overlay,input,textarea');
+    y0 = on ? e.touches[0].clientY : 0; over = 0; edge = 0;
+  }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(!on || reduceMotion || document.documentElement.classList.contains('pg-on') || sheetDrag) return;
+    const y = e.touches[0].clientY, d = y - y0; y0 = y;
+    if(!edge){
+      if(d>0 && atTop()) edge = 1; else if(d<0 && atBottom()) edge = -1; else return;
+      clearTimeout(t); v.style.transition = '';
+      v.style.transformOrigin = '50% ' + ((edge>0 ? 0 : window.innerHeight) - v.getBoundingClientRect().top) + 'px';
+    }
+    if(e.cancelable) e.preventDefault();
+    over += d;
+    if(over*edge <= 0){ over = 0; edge = 0; set(0); return; }
+    set(0.035*Math.min(1, Math.abs(over)/(window.innerHeight*0.8)));
+  }, {passive:false});
+  document.addEventListener('touchend', ()=>{
+    if(!on || !edge) return;
+    on = false; edge = 0; over = 0;
+    v.style.transition = 'transform 320ms cubic-bezier(.2,.85,.25,1)'; set(0);
+    t = setTimeout(()=>{ v.style.transition = ''; v.style.transformOrigin = ''; }, 360);
+  }, {passive:true});
+})();
 /* -------- bottom sheets: swipe down to close (phone layout) -------- */
 let sheetDrag = null;
 document.addEventListener('touchstart', e=>{
