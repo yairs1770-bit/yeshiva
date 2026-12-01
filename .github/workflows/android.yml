@@ -22,8 +22,18 @@ jobs:
         with:
           name: apk-unsigned
           path: android/app/build/outputs/apk/release/*.apk
-      - name: Publish unsigned APK as a release file
+      - name: Sign with a fresh key (the official apksigner) and show its fingerprint
+        run: |
+          BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          PW=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore k.jks -alias app -keyalg RSA -keysize 2048 -validity 20000 -storepass $PW -keypass $PW -dname "CN=Nihul Kita"
+          $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks k.jks --ks-pass pass:$PW --key-pass pass:$PW --out nihul-kita.apk aligned.apk
+          $BT/apksigner verify --print-certs nihul-kita.apk | grep SHA-256 | tee fingerprint.txt
+          rm k.jks
+      - name: Publish the APK as a release file
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete unsigned-build --yes --cleanup-tag || true
-          gh release create unsigned-build android/app/build/outputs/apk/release/*.apk --title "unsigned build" --notes "Unsigned build; signed locally before install." --prerelease
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk nihul-kita.apk fingerprint.txt --title "ניהול כיתה - אנדרואיד" --notes "APK" --prerelease
