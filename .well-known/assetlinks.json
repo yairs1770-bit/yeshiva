@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "il.yeshiva.nihulkita",
+      "sha256_cert_fingerprints": [
+        "08:35:26:DD:C8:65:C0:DD:A9:5D:CA:E6:7F:AD:95:17:25:14:D1:8F:4F:F3:3B:60:30:92:11:70:9B:55:01:FE"
+      ]
+    }
+  }
+]
