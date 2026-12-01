@@ -1,9 +1,8 @@
 name: Android APK
+# Run by hand only: every build is signed with a new key, so the fingerprint
+# in .well-known/assetlinks.json must be updated after each build.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml']
 jobs:
   build:
     runs-on: ubuntu-latest
