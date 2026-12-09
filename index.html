@@ -1085,7 +1085,7 @@ function keepActiveClassInView(){
   classChipsScroll = row.scrollLeft;
   row.addEventListener('scroll', ()=>{ classChipsScroll = row.scrollLeft; }, {passive:true});
 }
-function switchClass(id){ if(id!==DB.activeClassId) pendingMotion='fade'; DB.activeClassId=id; saveDB(); render(); }
+function switchClass(id){ if(id!==DB.activeClassId) pendingMotion='fade'; DB.activeClassId=id; if(UI.tab==='grades') renumberExams(getClass()); saveDB(); render(); }
 function shiftDate(n){
   const next = addDaysISO(UI.date, n);
   if(next>todayISO()){ showToast('לא ניתן לרשום נוכחות לתאריך עתידי'); return; }
@@ -1112,6 +1112,7 @@ function renderTabs(){
 function setTab(id){
   const a = TABS.findIndex(t=>t.id===UI.tab), b = TABS.findIndex(t=>t.id===id);
   if(a!==b) tabIndFrom = a;
+  if(id==='grades' && hasAnyClass() && renumberExams(getClass())) saveDB();
   UI.tab=id; UI.openNote=null; render();
 }
 function renderBody(){
@@ -1542,6 +1543,7 @@ function selectExam(id){
 function deleteExam(id){
   const cls = getClass();
   cls.exams = cls.exams.filter(e=>e.id!==id);
+  renumberExams(cls);
   if(UI.activeExamId===id) UI.activeExamId=null;
   saveDB(); render();
 }
@@ -1621,10 +1623,23 @@ function findHebrewMonthBounds(anchorDate){
   return {start, end, label};
 }
 /* suggested name for the next exam, e.g. "מבחן רביעי בעיונא" (can be changed) */
+const EXAM_ORDINALS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי'];
+/* "מבחן רביעי ב..." follows the exams' date order: an exam added in between renumbers the ones after it.
+   Only titles in that form change; a name the user wrote himself stays as it is. */
+function renumberExams(cls){
+  let changed = false;
+  (cls.exams||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach((ex,i)=>{
+    const m = String(ex.title||'').match(/^מבחן (ראשון|שני|שלישי|רביעי|חמישי|שישי|שביעי|שמיני|תשיעי|עשירי|\d+)(?=\s|$)/);
+    if(!m) return;
+    const want = EXAM_ORDINALS[i] || String(i+1);
+    if(m[1]!==want){ ex.title = 'מבחן ' + want + ex.title.slice(m[0].length); changed = true; }
+  });
+  return changed;
+}
 function defaultExamTitle(){
   const cls = getClass();
   const n = (cls.exams||[]).length + 1;
-  const ord = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי'][n-1];
+  const ord = EXAM_ORDINALS[n-1];
   const name = String(cls.name||'').trim().replace(/^כיתה\s+/, ''); // "כיתה עיונא" → "עיונא"
   return `${ord ? 'מבחן '+ord : 'מבחן '+n} ב${name}`;
 }
@@ -1649,6 +1664,7 @@ function confirmAddExam(){
   const ex = {id:uid(), title:d.title.trim(), date:d.selectedISO, scores:{}, effort:{}};
   if(d.notebook) ex.notebook = {};
   cls.exams.push(ex);
+  renumberExams(cls);
   UI.activeExamId = ex.id;
   UI.editingExamId = ex.id;
   UI.examDraft = null;
