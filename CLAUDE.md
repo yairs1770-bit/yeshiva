@@ -16,6 +16,7 @@
 
 - **הכול בקובץ אחד:** `index.html` (HTML, CSS ו-JS). אין build ואין תלויות מקומיות.
 - **הנתונים:** Firebase Firestore, מסמך אחד `attendanceApp/mainDB` שמחזיק את כל הכיתות, עם עותק גיבוי ב-localStorage.
+- **כניסה:** חשבון Google (Firebase Auth). רק חשבונות שרשומים בכללי Firestore יכולים לקרוא ולכתוב. הרשימה נמצאת בכללים ב-Firebase ולא בקוד. ליומן שתי כתובות (yeshiva-kappa ו-nihul-kita), ושתיהן צריכות להיות ברשימת Authorized domains.
 - **אחסון:** Vercel, בכתובת https://yeshiva-kappa.vercel.app. כל push ל-`main` עולה לאוויר אוטומטית תוך דקות.
 - **אפליקציה מותקנת (PWA):** `manifest.webmanifest` (השם "ניהול כיתה"), קבצי האייקונים בתיקייה הראשית, ו-`sw.js` שנרשם מיד בטעינת הדף. כך בדיוק בנויה אפליקציית "גן צבעוני" של המשתמש, שמותקנת אצלו גם עם רימון; לא לשנות לסיומת `.json`, כי היא כנראה נחסמת ברימון.
   - ה-manifest זהה למדריך שהמשתמש נתן (זה של "גן צבעוני"): 3 אייקונים (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).

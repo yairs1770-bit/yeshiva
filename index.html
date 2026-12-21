@@ -652,8 +652,8 @@ function lessonLabel(lesson){
 /* ===================== SIGN-IN (Google) =====================
    The cloud data is read and written only by an approved Google account; the list of
    approved accounts is kept in the Firestore rules, not here (this code is public).
-   LOGIN_REQUIRED: false = "later" is offered on the sign-in page and the app works as before. */
-const LOGIN_REQUIRED = false;
+   LOGIN_REQUIRED: true = nothing is loaded until sign-in. */
+const LOGIN_REQUIRED = true;
 const auth = firebase.auth ? firebase.auth() : null;
 let loginBusy = false;
 function initSignIn(){
