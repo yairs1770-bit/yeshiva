@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
 <style>
 :root{
   /* Layout: soft color-wash background, glass cards, week strip on top, floating bottom nav */
@@ -496,6 +497,18 @@ html,body{overscroll-behavior-y:none;}
 .cal-day.today{box-shadow:inset 0 0 0 1.5px var(--primary);color:var(--primary);}
 .cal-day.selected{background:var(--grad);color:#fff;font-weight:600;}
 .cal-selected-label{text-align:center;font-size:13px;color:var(--primary);font-weight:600;margin-top:10px;}
+#loginPage{position:fixed;inset:0;z-index:900;background:var(--surface-solid);display:flex;flex-direction:column;overflow-y:auto;}
+.login-top{background:var(--grad);height:42vh;min-height:240px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:0 0 50% 50%/0 0 56px 56px;}
+.login-logo{width:104px;height:104px;border-radius:32px;background:#fff;color:#5B4FE8;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(21,23,46,.24);}
+.login-logo .msi{font-size:56px;}
+.login-body{flex:1;width:100%;max-width:420px;margin:0 auto;padding:36px 28px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;}
+.login-body h1{font-size:28px;font-weight:700;margin:0 0 10px;letter-spacing:-.3px;}
+.login-body p{font-size:16px;line-height:1.6;color:var(--text-muted);margin:0 0 32px;text-wrap:balance;}
+.google-btn{width:100%;height:56px;border-radius:999px;border:1px solid #C9CDDD;background:#fff;color:#1F2030;font-family:var(--font);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;}
+.google-btn:active{background:#F1F2F8;}
+.google-btn:disabled{color:#8A8EA6;}
+.login-msg{min-height:24px;margin-top:14px;font-size:14px;color:#C62839;}
+.login-later{margin-top:auto;border:none;background:none;color:var(--text-muted);font-family:var(--font);font-size:15px;padding:14px 24px;}
 </style>
 </head>
 <body>
@@ -583,7 +596,10 @@ function dataKey(v){
   try{ return JSON.stringify(norm(v)); }catch(e){ return null; }
 }
 let syncedKey = dataKey(DB);
-dbDocRef.onSnapshot((snap)=>{
+let stopCloud = null;
+function startCloud(){
+if(stopCloud) return;
+stopCloud = dbDocRef.onSnapshot((snap)=>{
   const incomingKey = snap.exists ? dataKey(snap.data()) : null;
   if(incomingKey && incomingKey===syncedKey){
     // nothing changed: keep the screen as it is (no flicker on open)
@@ -596,7 +612,7 @@ dbDocRef.onSnapshot((snap)=>{
     DB = snap.data();
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }catch(e){}
     applyingRemoteUpdate = false;
-  } else if(!cloudReady){
+  } else if(!cloudReady && !snap.metadata.fromCache){
     // first run: no cloud document yet, create it from local cache (or defaults)
     dbDocRef.set(DB).catch(err=>console.error('Firestore init failed', err));
   }
@@ -604,9 +620,12 @@ dbDocRef.onSnapshot((snap)=>{
   render();
 }, (err)=>{
   console.error('Firestore listen failed, staying on local data', err);
+  stopCloud = null;
   cloudReady = true;
+  if(err && err.code==='permission-denied') showLogin('denied');
   render();
 });
+}
 let UI = {
   tab:'attendance',
   date: todayISO(),
@@ -628,6 +647,61 @@ function lessonsList(){ const cls=getClass(); return (cls && cls.lessonsPerDay==
 function lessonLabel(lesson){
   if(lessonsList().length===1) return 'שיעור'; // a single lesson a day has no "first"
   return lesson==='l1' ? 'שיעור ראשון' : 'שיעור שני';
+}
+
+/* ===================== SIGN-IN (Google) =====================
+   The cloud data is read and written only by an approved Google account; the list of
+   approved accounts is kept in the Firestore rules, not here (this code is public).
+   LOGIN_REQUIRED: false = "later" is offered on the sign-in page and the app works as before. */
+const LOGIN_REQUIRED = false;
+const auth = firebase.auth ? firebase.auth() : null;
+let loginBusy = false;
+function initSignIn(){
+  if(!auth){ startCloud(); return; }
+  auth.onAuthStateChanged(user=>{
+    if(user){ hideLogin(); startCloud(); if(UI.showSettings) render(); }
+    else { if(!LOGIN_REQUIRED) startCloud(); showLogin('welcome'); }
+  });
+}
+async function signInGoogle(){
+  if(loginBusy) return;
+  loginBusy = true; loginMsg('');
+  const btn = document.getElementById('googleBtn'); if(btn) btn.disabled = true;
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  try{
+    await auth.signInWithPopup(provider);
+    hideLogin(); startCloud(); showToast('נכנסת בהצלחה');
+  }catch(e){
+    console.error('sign-in failed', e);
+    const code = (e && e.code) || '';
+    if(code==='auth/popup-blocked'){ auth.signInWithRedirect(provider).catch(()=>loginMsg('הכניסה לא הצליחה. נסה שוב.')); }
+    else if(code==='auth/popup-closed-by-user' || code==='auth/cancelled-popup-request') loginMsg('החלון נסגר לפני שהכניסה הושלמה.');
+    else if(code==='auth/network-request-failed') loginMsg('אין חיבור לאינטרנט, או שהסינון חוסם את הכניסה.');
+    else loginMsg('הכניסה לא הצליחה. ('+(code||'שגיאה')+')');
+  }
+  loginBusy = false; if(btn) btn.disabled = false;
+}
+function loginMsg(t){ const el=document.getElementById('loginMsg'); if(el) el.textContent=t; }
+function hideLogin(){ const el=document.getElementById('loginPage'); if(el) el.remove(); }
+function showLogin(mode){
+  hideLogin();
+  const denied = mode==='denied', email = auth && auth.currentUser ? auth.currentUser.email : '';
+  const el = document.createElement('div');
+  el.id = 'loginPage';
+  el.innerHTML = `
+    <div class="login-top"><span class="login-logo">${ic(denied?'lock':'fact_check')}</span></div>
+    <div class="login-body">
+      <h1>${denied?'לחשבון הזה אין גישה':'יומן נוכחות'}</h1>
+      <p>${denied?`${email?`נכנסת עם <b dir="ltr">${escapeHtml(email)}</b>. `:''}צריך להיכנס עם החשבון שמורשה ליומן.`:'כניסה עם חשבון הגוגל שלך, כדי שרק אתה תראה את הנתונים של התלמידים.'}</p>
+      <button id="googleBtn" class="google-btn" onclick="signInGoogle()">
+        <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.500c0-1.600-.2-3.100-.4-4.500H24v9h12.900c-.6 2.900-2.300 5.400-4.800 7.100l7.700 6C44.400 38 47 31.800 47 24.500z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>
+        ${denied?'כניסה עם חשבון אחר':'כניסה עם Google'}
+      </button>
+      <div id="loginMsg" class="login-msg" role="status"></div>
+      ${(!LOGIN_REQUIRED && !denied) ? '<button class="login-later" onclick="hideLogin()">אחר כך</button>' : ''}
+    </div>`;
+  document.body.appendChild(el);
 }
 
 /* ===================== HEBREW CALENDAR / HOLIDAYS ===================== */
@@ -2163,6 +2237,11 @@ function renderSettingsOverlay(){
         </label>
       </div>
     </div>
+    ${auth ? `<div class="card">
+      <h2><span class="section-icon slate">${ic('lock')}</span>חשבון</h2>
+      <div class="student-row"><span dir="ltr">${auth.currentUser ? escapeHtml(auth.currentUser.email) : 'לא מחובר'}</span></div>
+      <div class="btn-row"><button class="btn-secondary" onclick="signInGoogle()">${auth.currentUser?'החלפת חשבון':'כניסה עם Google'}</button></div>
+    </div>` : ''}
   </div>`;
 }
 function askRemoveStudent(id){ UI.confirmRemoveStudent=id; render(); }
@@ -2974,6 +3053,7 @@ window.addEventListener('pageshow', function(event){
   }
 });
 render();
+initSignIn();
 </script>
 <script>
 try {
