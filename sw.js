@@ -1,7 +1,7 @@
 // Opens instantly from the copy saved on the phone, and refreshes that copy in the
 // background, so an update shows up on the next open. Requests to other sites
 // (Firebase, fonts, libraries) are never touched.
-const CACHE = 'app-v3';
+const CACHE = 'app-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
