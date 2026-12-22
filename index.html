@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>יומן נוכחות</title>
-<meta name="theme-color" content="#DDE0F9">
+<meta name="theme-color" content="#2A5CFF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -12,11 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ניהול כיתה">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<link rel="preconnect" href="https://www.gstatic.com">
 <style>
 :root{
   /* Layout: soft color-wash background, glass cards, week strip on top, floating bottom nav */
@@ -509,14 +505,135 @@ html,body{overscroll-behavior-y:none;}
 .google-btn:disabled{color:#8A8EA6;}
 .login-msg{min-height:24px;margin-top:14px;font-size:14px;color:#C62839;}
 .login-later{margin-top:auto;border:none;background:none;color:var(--text-muted);font-family:var(--font);font-size:15px;padding:14px 24px;}
+/* ===== Opening screen ===== */
+#splash{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(155deg,#2A5CFF,#1233B8);contain:strict;touch-action:none;}
+#splash>*{position:absolute;opacity:0;will-change:transform,opacity;}
+#splash .r{left:50%;width:400px;height:400px;margin:-200px 0 0 -200px;}
+#spBack{background:radial-gradient(closest-side,rgba(120,176,255,1),rgba(92,146,255,.5) 40%,rgba(70,120,255,0));}
+#spFloor{background:radial-gradient(closest-side,rgba(214,242,255,1),rgba(140,205,255,.6) 22%,rgba(90,150,255,.2) 60%,rgba(80,140,255,0));}
+#spFlood{background:radial-gradient(closest-side,rgba(226,238,255,.92),rgba(205,226,255,.66) 24%,rgba(170,206,255,.34) 55%,rgba(150,195,255,.1) 80%,rgba(150,195,255,0));}
+#spWash{inset:0;background:#EEF1FC;}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div id="spBack" class="r"></div><div id="spFloor" class="r"></div><canvas id="spMark"></canvas><div id="spFlood" class="r"></div><div id="spWash"></div></div>
+<script>
+/* ===================== OPENING SCREEN =====================
+   The folded check spins in, stops, the floor lights up and the light opens into the app.
+   Light and fades are browser animations; only the small check is drawn, in a worker,
+   so loading the app behind it can't make it stutter. splashDone resolves when the app may show. */
+var splashDone=(function(){
+const stage=document.getElementById('splash'),bar=document.querySelector('meta[name="theme-color"]');
+const APP_BAR='#DDE0F9';
+const finish=()=>{bar.content=APP_BAR;stage.remove();};
+try{
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||!stage.animate){finish();return Promise.resolve(()=>{});}
+const T={in:.10,spin:1.50,flood0:2.05,flood1:2.70,app:2.58,end:2.75};
+function engine(T){
+  const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t, sm=t=>{t=cl(t);return t*t*(3-2*t)};
+  const rgb=(a,b,t)=>a.map((v,i)=>Math.round(mix(v,b[i],t))), css=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  // two planes hinged on a vertical fold; at rest they project exactly to the logo
+  const F=.46, HT=114, TURNS=5, AR=[{L:118/Math.cos(F),th:Math.PI+F,rise:114,c0:[108,157,255],c1:[74,127,255],short:1},{L:202/Math.cos(F),th:-F,rise:198,c0:[56,168,255],c1:[156,241,255]}];
+  const spinAt=t=>{const p=cl((t-T.in)/T.spin),s=.36,q=p-1;return -((s+1)*q*q*q+s*q*q)*TURNS*2*Math.PI;};
+  function arm(g,a,phi,o){
+    const th=a.th+phi,ct=Math.cos(th),st=Math.sin(th),z=a.L*st;           // z towards the viewer
+    const k=1+o.persp*z/1100, rest=Math.cos(a.th), x=a.L*ct*k*o.s;
+    const facing=ct*rest>0;                                              // front side as in the logo, or the back
+    const y0=0,y1=-a.rise*k,h0=HT,h1=HT*k, q=v=>v*o.s;
+    g.beginPath();g.moveTo(0,q(y0));g.lineTo(x,q(y1));g.lineTo(x,q(y1-h1));g.lineTo(0,q(y0-h0));g.closePath();
+    // light: a lamp up front, slightly left. dl is relative to the resting pose, so at rest the colours are the logo's own
+    const nl=Math.abs(Math.cos(th+.35)), nr=Math.abs(Math.cos(a.th+.35)), dl=(nl-nr)*o.lit;
+    let c0=a.c0,c1=a.c1; if(!facing){c0=rgb(c0,[20,54,190],.45);c1=rgb(c1,[30,80,225],.35);}
+    const tint=c=>dl<0?rgb(c,[10,28,120],-dl*.75):rgb(c,[235,250,255],dl*.8);
+    const gr=g.createLinearGradient(0,0,x||.01,q(y1-h1*.5));gr.addColorStop(0,css(tint(c0)));gr.addColorStop(1,css(tint(c1)));
+    g.fillStyle=gr;g.fill();
+    const sh=g.createLinearGradient(x*(a.short?.75:.24),0,0,0);
+    if(a.short){sh.addColorStop(0,'rgba(6,20,82,0)');sh.addColorStop(1,`rgba(6,20,82,${facing?.5:.35})`);}
+    else{sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(1,`rgba(255,255,255,${facing?.22:.08})`);}
+    g.fillStyle=sh;g.fill();
+    // glint when a plane sweeps through the light
+    const sp=Math.pow(cl(Math.cos(th*2+.5)),14)*o.lit*.55; if(sp>.01){g.fillStyle=`rgba(255,255,255,${sp})`;g.fill();}
+    // light on the upper edge
+    g.save();g.clip();g.beginPath();g.moveTo(0,q(-h0+1.5));g.lineTo(x,q(y1-h1+1.5));g.lineWidth=q(3.6);
+    g.strokeStyle=a.short?'rgba(255,255,255,.5)':'rgba(255,255,255,.88)';g.stroke();g.restore();
+    // light from the floor climbing up the lower edge
+    if(o.floor>0){const fl=g.createLinearGradient(0,q(10),0,q(-250));fl.addColorStop(0,`rgba(225,246,255,${.95*o.floor})`);fl.addColorStop(1,'rgba(225,246,255,0)');
+      g.beginPath();g.moveTo(0,q(y0));g.lineTo(x,q(y1));g.lineTo(x,q(y1-h1));g.lineTo(0,q(y0-h0));g.closePath();g.fillStyle=fl;g.fill();}
+    return z;}
+  
+  const mk=(w,h)=>typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});
+  let C,W,H,S,fx,fy,sum,one,sg,og,shade,rh,lo,lg,cap=14;const Q=.5; // the fast, blurred part is drawn at half size
+  const pose=(g,t,o,q=1)=>{const phi=spinAt(t),p=cl((t-T.in)/T.spin);g.setTransform(q,0,0,q,fx*q,fy*q);g.rotate(Math.sin((t-T.in)*9)*.085*Math.pow(1-p,1.3));
+    [...AR].sort((a,b)=>Math.sin(a.th+phi)-Math.sin(b.th+phi)).forEach(a=>arm(g,a,phi,o));g.setTransform(1,0,0,1,0,0);};
+  return {
+    init(cv,s){C=cv.getContext('2d');W=cv.width;H=cv.height;S=s;fx=W/2;fy=H-Math.round(150*s);rh=H-fy;
+      one=mk(W,H);sum=mk(Math.ceil(W*Q),Math.ceil(H*Q));lo=mk(sum.width,sum.height);lg=lo.getContext('2d');shade=mk(W,H);sg=sum.getContext('2d');og=one.getContext('2d');
+      pose(og,9,{s,persp:0,lit:0,floor:0});const q=shade.getContext('2d');q.shadowColor='rgba(6,20,82,.6)';q.shadowBlur=26*s;q.shadowOffsetY=14*s;q.shadowOffsetX=4000;q.drawImage(one,-4000,0);},
+    draw(t){const p=cl((t-T.in)/T.spin),stop=sm((t-(T.in+T.spin*.72))/.55),fl=cl((t-T.flood0)/(T.flood1-T.flood0));
+      const o={s:S,persp:1-Math.pow(p,6),lit:1-Math.pow(p,8),floor:sm((t-1.55)/.6)*.55+sm(fl)*.45};
+      const v=Math.abs(spinAt(t+.004)-spinAt(t-.004))/.008,n=Math.round(cl(v*.45,1,cap)),t1=performance.now(),sh=1/95;
+      let src=one,k=1;
+      if(n===1){og.clearRect(0,0,W,H);pose(og,t,o);}
+      else if(n<4){og.clearRect(0,0,W,H);pose(og,t,o);}
+      else{src=sum;k=1/Q;sg.globalCompositeOperation='copy';sg.globalAlpha=1/n;
+        for(let i=0;i<n;i++){lg.clearRect(0,0,lo.width,lo.height);pose(lg,t+(i/(n-1)-.5)*sh,o,Q);sg.drawImage(lo,0,0);sg.globalCompositeOperation='lighter';}}
+      C.globalCompositeOperation='source-over';C.globalAlpha=1;C.clearRect(0,0,W,H);
+      const rf=sm((t-T.in-.42)/.3)*(.13+.12*stop)*(1-sm(fl*1.5));
+      if(rf>.004){C.save();C.beginPath();C.rect(0,fy,W,rh);C.clip();C.globalAlpha=rf;C.setTransform(1,0,0,-1,0,2*fy);C.drawImage(src,0,0,src.width*k,src.height*k);C.restore();
+        C.globalCompositeOperation='destination-in';const m=C.createLinearGradient(0,fy,0,H);m.addColorStop(0,'#000');m.addColorStop(1,'rgba(0,0,0,0)');C.fillStyle=m;C.fillRect(0,0,W,H);C.globalCompositeOperation='source-over';}
+      const sd=sm((t-1.25)/.35);if(sd>0){C.globalAlpha=sd*.9*(1-.6*sm(fl));C.drawImage(shade,0,0);C.globalAlpha=1;}
+      C.drawImage(src,0,0,src.width*k,src.height*k);
+      if(performance.now()-t1>9&&cap>5)cap-=2;} // a slow phone gets fewer blur steps, never fewer frames
+  };
+}
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t, sm=t=>{t=cl(t);return t*t*(3-2*t)}, out=(t,p=3)=>1-Math.pow(1-cl(t),p);
+const W=innerWidth,H=innerHeight,S=Math.min(W*.30/320,H*.17/312),U=S*320,fy=H*.5+156*S,dpr=Math.min(devicePixelRatio||1,2.5);
+$('spBack').style.top=(fy-150*S)+'px';$('spFloor').style.top=$('spFlood').style.top=fy+'px';
+const cw=Math.round(580*S),ch=Math.round(570*S),cv=$('spMark');cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+cv.style.cssText=`width:${cw}px;height:${ch}px;left:${(W-cw)/2}px;top:${fy-(ch-150*S)}px;transform-origin:50% ${ch-150*S}px`;
+const land=t=>sm((t-T.in-.22)/.3), stop=t=>sm((t-(T.in+T.spin*.72))/.55), flo=t=>cl((t-T.flood0)/(T.flood1-T.flood0)), into=t=>cl((t-T.in)/.42), drop=t=>-(1-out(into(t),3))*H*.16;
+const L={
+  spMark:t=>({opacity:sm(into(t)*2.6),transform:`translateY(${drop(t)}px) scale(${mix(.62,1,out(into(t),3))})`}),
+  spBack:t=>({opacity:sm(into(t)*2.6)*(.58+.14*stop(t)),transform:`translate(${14*S}px,${drop(t)}px) scale(${U*1.25/200})`}),
+  spFloor:t=>{const r=U*(.62+.35*stop(t)+.9*sm(flo(t)))/200;return{opacity:cl(land(t)*.2+stop(t)*.38+sm(flo(t)*1.4)*.4),transform:`scale(${r},${r*.17})`}},
+  spFlood:t=>{const f=flo(t),r=mix(U*.25,Math.hypot(W,H)*1.3,Math.pow(f,2.1))/200;return{opacity:sm(f*1.7),transform:`scale(${r},${r*mix(.3,1,sm(f*1.5))})`}},
+  spWash:t=>({opacity:sm((flo(t)-.36)/.6)})
+};
+const N=Math.round(T.end*60), anims=Object.entries(L).map(([id,f])=>{const a=$(id).animate(Array.from({length:N+1},(_,i)=>f(i/N*T.end)),{duration:T.end*1000,fill:'both',easing:'linear'});a.pause();a.currentTime=0;return a;});
+const clock=()=>performance.timeOrigin+performance.now(), wait=ms=>new Promise(r=>setTimeout(r,ms));
+let begin;
+if(cv.transferControlToOffscreen&&window.Worker){
+  const code=`const T=${JSON.stringify(T)},E=(${engine})(T);let t0=0;const now=()=>performance.timeOrigin+performance.now();
+    const loop=()=>{const t=(now()-t0)/1000;E.draw(Math.max(0,Math.min(t,T.end)));if(t<T.flood1)requestAnimationFrame(loop);};
+    onmessage=e=>{if(e.data.cv){E.init(e.data.cv,e.data.s);for(const t of [.4,.9,2.2,0])E.draw(t);postMessage(1);}else{t0=e.data.t0;loop();}};`;
+  const w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'}))),off=cv.transferControlToOffscreen();
+  const go=t0=>w.postMessage({t0});
+  begin=Promise.race([new Promise(r=>w.onmessage=()=>r(go)),wait(700).then(()=>go)]);w.postMessage({cv:off,s:S*dpr},[off]);
+  setTimeout(()=>w.terminate(),8000);
+}else{
+  const E=engine(T);E.init(cv,S*dpr);
+  begin=Promise.resolve(t0=>{const loop=()=>{const t=(clock()-t0)/1000;E.draw(Math.max(0,Math.min(t,T.end)));if(t<T.flood1)requestAnimationFrame(loop);};loop();});
+}
+return begin.then(go=>{
+  go(clock()+40);const s=document.timeline.currentTime+40;anims.forEach(a=>{a.startTime=s;});
+  setTimeout(()=>{bar.content=APP_BAR;},T.flood1*1000-80);
+  return wait(T.app*1000+40).then(()=>()=>{ // called once the app behind is ready
+    const f=stage.animate([{opacity:1},{opacity:0}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});f.onfinish=finish;setTimeout(finish,900);});
+}).catch(()=>{finish();return ()=>{};});
+}catch(e){finish();return Promise.resolve(()=>{});}
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
 <div id="app"></div>
 <script>
 (function(){
   var shown = false;
-  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready','boot-out'); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }
+  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready'); splashDone.then(function(open){ h.classList.add('boot-out'); open(); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }); }
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(show, 30); }); }catch(e){}
   setTimeout(show, 700);
 })();
