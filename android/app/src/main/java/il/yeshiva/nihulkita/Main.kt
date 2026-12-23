@@ -89,7 +89,8 @@ class Main : Activity() {
     private fun openPage() {
         if (::web.isInitialized || isDestroyed) return
         buildWeb()
-        if (opening != null) web.alpha = 0f              // not drawn while the check spins
+        web.alpha = 0f                                   // not drawn while the check spins, or before it is loaded
+        root.postDelayed({ if (opening == null) web.alpha = 1f }, 15000)
         web.loadUrl(BuildConfig.HOME)
     }
 
