@@ -15,3 +15,7 @@ const fs=()=>({collection:()=>({doc:()=>ref}),enablePersistence:()=>Promise.reso
 const A={currentUser:window.__USER?{email:'demo@example.com'}:null,onAuthStateChanged(f){setTimeout(()=>f(A.currentUser),20)},signInWithPopup:async()=>({credential:{idToken:'TOK'}}),signInWithCredential:async()=>{A.currentUser={email:'demo@example.com'}},signOut(){}};
 const auth=()=>A;auth.GoogleAuthProvider=function(){this.setCustomParameters=()=>{}};auth.GoogleAuthProvider.credential=t=>t;window.__store=()=>store;
 window.firebase={initializeApp(){},firestore:fs,auth};})();
+// how long each part of the opening took, for the check's log
+addEventListener('load',()=>setTimeout(()=>{const t=n=>Math.round(n),nav=performance.getEntriesByType('navigation')[0];
+console.log('KITA '+JSON.stringify({ready:window.__ready,html:t(nav.responseEnd),dom:t(nav.domContentLoadedEventEnd),load:t(nav.loadEventEnd),paint:performance.getEntriesByType('paint').map(p=>t(p.startTime)),res:performance.getEntriesByType('resource').map(r=>[r.name.replace(/^https?:..([^/]*).*?([^/]{0,24})$/,'$1 $2'),t(r.startTime),t(r.responseEnd)])}))},3000));
+new MutationObserver((_,o)=>{if(document.documentElement.classList.contains('app-ready')){window.__ready=Math.round(performance.now());o.disconnect()}}).observe(document.documentElement,{attributes:true});

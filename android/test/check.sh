@@ -25,13 +25,15 @@ T 270 1458 2; T 640 1734 2; S 22                      # typing the note, with th
 A shell input text ok; sleep 1; S 23
 A shell input keyevent 4; sleep 1; S 2b; T 900 1190 2; S 24
 T 760 2190 2; S 25; T 540 2130 2; S 26                # summary, share
-T 170 1837 8; S 27                                    # share an image: Android's own window
-A shell input keyevent 4; sleep 1; A shell input keyevent 4; sleep 1
+T 540 1878 9; S 27                                    # share an image: Android's own window
+A shell input keyevent 4; sleep 2; S 2c               # back closes Android's window
 T 283 2190 2; S 28; T 700 1080 2; S 29                 # grades, open an exam
 A shell input swipe 200 1500 900 1500 200; sleep 2; S 30
 A shell dumpsys gfxinfo $P | sed -n '/Total frames/,/99th/p' | tee shots/frames.txt
 A logcat -d | grep -iE "AndroidRuntime|chromium.*(ERROR|Uncaught)|$P.*(Exception|FATAL)" | head -60 > shots/log.txt
+A logcat -d | grep -E 'KITA' > shots/timing.txt
 # the real app, against the real site: only its opening and the sign-in page
-A uninstall $P; A install release.apk; A shell am start -W -n $P/.Main; sleep 12; S 40; T 540 1450 8; S 41
+A shell input keyevent 3; sleep 1; A uninstall $P; A install release.apk; A logcat -c; A shell am start -W -n $P/.Main; sleep 4; S 39; sleep 10; S 40; T 540 1450 8; S 41
+A logcat -d | grep -iE "$P|AndroidRuntime|FATAL|chromium" | grep -v dex2oat | head -80 > shots/log-release.txt
 A shell dumpsys window | grep mCurrentFocus | tee shots/focus.txt
 true
