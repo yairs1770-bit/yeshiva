@@ -420,7 +420,7 @@ return begin.then(go=>{
 })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500..700,0..1,0&icon_names=account_circle,add,assignment_late,chat_bubble,check,check_circle,chevron_left,chevron_right,close,content_copy,delete,download,drag_indicator,edit,event_note,expand_more,fact_check,grading,group,how_to_reg,image,insights,lock,menu_book,person_add,person_off,picture_as_pdf,print,schedule,school,send,settings,share,table_view,thumb_down,thumb_up,upload&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500..700,0..1,0&icon_names=account_circle,add,assignment_late,chat_bubble,check,chevron_left,chevron_right,close,content_copy,delete,download,drag_indicator,edit,event_note,expand_more,fact_check,grading,group,how_to_reg,image,insights,lock,menu_book,person_add,person_off,picture_as_pdf,print,schedule,school,send,settings,share,table_view,thumb_down,thumb_up,upload&display=block" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -880,7 +880,6 @@ function mainButton(){
   if(none) return [ic('person_add','fill'),'תלמיד','openAddStudent()'];
   if(UI.tab==='grades') return UI.gradesPart==='students' ? [ic('table_view'),'כל הציונים','openGradesTable()'] : UI.gradesPart==='meetings' ? [ic('add'),'אסיפה','openAddMeetingModal()'] : [ic('add'),'מבחן חדש','openAddExamModal()'];
   if(UI.tab==='summary') return [ic('share','fill'),'שיתוף', UI.summaryMode==='day' ? "openShareMenu({kind:'day', iso:UI.summaryRef})" : "openShareMenu({kind:'summary'})"];
-  if(isNonSchoolDay(UI.date) || dayDone()) return [ic('share','fill'),'שיתוף',"openShareMenu({kind:'day', iso:UI.date})"];
   return [CHECK_SVG,'רישום','openRoll()'];
 }
 function drawNav(){
@@ -1057,7 +1056,7 @@ function renderAttendanceTab(){
       `<button class="${markClass(lessonW(i),e)}" id="mk_${s.id}_${lessons[i]}" onclick="toggleArrived('${s.id}','${lessons[i]}')" aria-pressed="${e.arrived}" aria-label="${escapeHtml(s.name)}, ${lessonLabel(lessons[i])}">${markInner(e)}</button>`).join('')}</div>`);
   });
   const all = l=>cls.students.every(s=>getEntry(UI.date,s.id,l).arrived);
-  const bar = `<div class="hd">${dayDone() ? `<button class="tb" onclick="openRoll()" aria-label="נרשם, לחיצה לרישום נוסף">${hdTitle('how_to_reg','נוכחות',`<span class="ok">${ic('check_circle','fill')}נרשם</span><b>רישום</b>`)}</button>` : hdTitle('how_to_reg','נוכחות','נשמר אוטומטית')}
+  const bar = `<div class="hd">${hdTitle('how_to_reg','נוכחות')}
     ${lessons.map((l,i)=>`<button class="ma ${lessons.length===1?'one':''}" onclick="markAllPresent('${l}')">${lessons.length===1?'שיעור':(i?'שני':'ראשון')}<small>${all(l)?'בטל הכל':'סמן הכל'}</small></button>`).join('')}</div>`;
   return [...head, week+bar, '', parts];
 }
@@ -1796,6 +1795,7 @@ function rollStart(lesson){
 }
 function openRoll(){
   if(ROLL) return;
+  if(isNonSchoolDay(UI.date)){ showToast('אין רישום נוכחות ביום זה'); return; }
   rollStart(lessonsList().find(l=>!lessonDone(l)) || lessonsList()[0]);
   let el = document.getElementById('roll');
   if(!el){ el = document.createElement('section'); el.id = 'roll'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','רישום נוכחות'); document.getElementById('app').appendChild(el); }
