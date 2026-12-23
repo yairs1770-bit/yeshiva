@@ -168,6 +168,68 @@ button.m:active{filter:brightness(.94);}
 html.boot-out .scr.on .ls>*{animation:boot-rise .42s cubic-bezier(.2,.8,.2,1) backwards;}
 html.boot-out .scr.on .ls>*:nth-child(2){animation-delay:.04s;}html.boot-out .scr.on .ls>*:nth-child(3){animation-delay:.08s;}html.boot-out .scr.on .ls>*:nth-child(4){animation-delay:.12s;}html.boot-out .scr.on .ls>*:nth-child(n+5){animation-delay:.16s;}
 body:has(#ov>.modal-bg) .toast{bottom:auto;top:calc(var(--sat,0px) + 24px);}
+/* ===== The working layout: short header, one white card with a fixed title row, thin lines between names ===== */
+.hero{background-size:calc(100% + 46px) auto;height:calc(var(--t) + 230px);background-position:-44px min(0px,calc(var(--t) - 96px));}
+.sheet{top:calc(var(--t) + 186px);border-radius:26px 26px 0 0;}
+.sheet::after{content:'';position:absolute;left:14px;right:14px;top:58px;bottom:-30px;background:#fff;border-radius:22px;box-shadow:0 0 0 1px #E3E9F6,0 8px 24px -12px rgba(16,42,120,.18);}
+.scr>.top{top:calc(var(--t) + 6px);padding:0 18px;}
+.cs{display:flex;gap:7px;height:38px;max-width:100%;overflow-x:auto;scrollbar-width:none;}
+.scr>.top .cs button{height:36px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:500;background:#1C48CE;color:#DCE7FF;flex:none;white-space:nowrap;}
+.scr>.top .cs button.on{background:#fff;color:#1A4FD8;font-weight:600;}
+.scr>.top h1,.scr>.top h1.v,.scr>.top h1.w,.scr>.top h1.r,.scr>.top h1.q{margin:14px 4px 0;font-size:33px;line-height:40px;letter-spacing:-.6px;font-weight:700;text-shadow:0 2px 10px rgba(8,30,130,.35);}
+.scr>.top h1 small,.scr>.top h1.w small,.scr>.top h1.v small{font-size:15px;line-height:20px;font-weight:500;color:#E3EDFF;}
+.wk{top:calc(var(--t) + 134px);height:94px;border-radius:22px;padding:7px 2px;box-shadow:0 0 0 1px #E3E9F6,0 12px 26px -12px rgba(16,42,120,.35);}
+.wk .d{height:80px;border-radius:16px;gap:6px;font-size:13px;}.wk b{font-size:18px;}.wk .d.sel b{font-size:19px;}.wk u{text-decoration:none;font-size:11.5px;line-height:1;font-weight:400;}
+.wk .d.sel,.sg .on{box-shadow:0 5px 10px -4px rgba(24,72,220,.5);}
+.wk .nv{width:24px;}
+.sg{top:calc(var(--t) + 154px);height:60px;border-radius:20px;padding:6px;box-shadow:0 0 0 1px #E3E9F6,0 12px 26px -12px rgba(16,42,120,.35);}.sg button{height:48px;border-radius:15px;font-size:15.5px;}
+.hd,.hd.a{top:calc(var(--t) + 250px);left:14px;right:14px;height:60px;padding:0 12px 0 12px;border-bottom:1px solid #E6ECF7;}
+.hd .tt{flex:1;display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;color:var(--ink);}
+.hd .tt small{font-size:13px;color:var(--mut);font-weight:400;}
+.ti{width:36px;height:36px;border-radius:12px;background:#E6EEFF;color:#1A4FD8;display:grid;place-items:center;flex:none;}.ti .msi{font-size:21px;}
+.hd .ma,.hd .ma+.ma{width:56px;margin:0;text-align:center;font-size:13.5px;}.hd .ma small{font-size:12px;}
+.ls,.ls.a,.ls.b{top:calc(var(--t) + 311px);left:14px;right:14px;padding:0 0 90px;-webkit-mask:none;mask:none;}
+.p,.c{border-radius:0;box-shadow:none;margin:0;border-bottom:1px solid #EDF1F9;}
+.p{min-height:58px;padding:0 12px 0 12px;}.p button.nm{min-height:58px;gap:12px;}.nm{font-size:17px;}
+.av{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:16px;font-weight:600;flex:none;}
+.av0{background:#DFEAFF;color:#1A4FD8;}.av1{background:#D8F1FF;color:#0A6FA8;}.av2{background:#E4E3FF;color:#4338C9;}.av3{background:#D9F5F1;color:#0C7568;}
+.m{height:38px;width:52px;}.m0{border-radius:0 12px 12px 0;}.m1{border-radius:12px 0 0 12px;}.m .msi{font-size:23px;}
+.m0.y,.m1.y,.m2.y{box-shadow:none;}.m0.y{background:#2459F0;}.m1.y{background:#5AA5FF;}
+.tr{display:grid;grid-template-columns:1fr 40px 40px 40px 62px;align-items:center;gap:2px;}
+.tr.h{height:38px;border-bottom:1px solid #E6ECF7;font-size:12.5px;font-weight:500;color:var(--mut);text-align:center;padding:0 12px;}.tr.h>span:first-child{text-align:right;}
+.c.tr{min-height:58px;padding:0 12px;text-align:center;}.c.tr .nm{display:flex;align-items:center;gap:10px;font-size:16px;}
+.n0{justify-self:center;min-width:30px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;font-weight:600;}
+.n1{background:#E6EEFF;color:#1A4FD8;}.n2{background:#D8F1FF;color:#0A6FA8;}.n3{background:#FDE7E7;color:#B3262E;}.n9{color:#8B97B3;font-weight:500;}
+.pp{font-size:15px;font-weight:600;color:var(--ink);direction:ltr;}.pp i{display:block;height:5px;border-radius:3px;background:#E6EBF5;margin:4px 4px 0;overflow:hidden;}.pp i b{display:block;height:100%;border-radius:3px;background:#2459F0;}
+.xh{min-height:66px;padding:8px 12px;gap:12px;}.xh>span:first-child{flex:none;}.xh>.g1{flex:1;min-width:0;}.ct{background:#EDF2FD;color:#3B4C78;border-radius:9px;padding:5px 9px;font-size:13px;}
+.nav{height:68px;border-radius:22px;box-shadow:0 0 0 1px #E3E9F6,0 14px 30px -8px rgba(16,42,120,.3);}
+.sv{width:76px;height:76px;border-radius:25px;margin-top:-28px;font-size:13px;gap:5px;box-shadow:0 0 0 5px #fff,0 10px 18px -2px rgba(16,50,180,.4);}.sv svg{width:32px;}.sv .msi{font-size:28px;}
+.ls.h{top:calc(var(--t) + 349px);}
+.tr.h{position:absolute;top:calc(var(--t) + 311px);left:14px;right:14px;}
+.hd.a{padding:0 6px;}.hd.a>span small{color:var(--mut);font-weight:400;font-size:13px;}
+.hd .tt small{display:flex;align-items:center;gap:6px;}.hd .tt .ok{display:flex;align-items:center;gap:3px;}.hd .tt .ok .msi{font-size:16px;}.hd .tt small b{color:var(--bl);font-weight:600;}
+.hd .tb{flex:1;height:56px;text-align:right;display:flex;}
+.nm{display:flex;align-items:center;gap:12px;}.ex{display:flex;gap:4px;margin-top:2px;}
+.ex button{border:none;background:none;color:var(--mut);display:flex;align-items:center;gap:3px;padding:3px 4px 3px 2px;font-size:13px;}.ex .msi{font-size:15px;color:#8A96B4;}.ex b{font-weight:600;}
+.c.d{padding:10px 12px;}.c.info{padding:8px 12px;}.p.t{min-height:68px;}.k{margin-left:12px;width:40px;height:40px;border-radius:13px;}.k .msi{font-size:22px;}
+.fi{padding:2px 12px 16px;}.dg{margin-left:4px;}.c.msg{border:0;}
+.scr .p:active{transform:none;}.scr button.p:active,.xh:active{background:#F6F9FF;}.reordering .p.dragging{border-radius:14px;}
+html.typing .sheet::after{top:14px;}html.typing .scr.on .ls{top:calc(var(--t) + 40px);}
+.sb{border:none;width:100%;height:50px;border-radius:25px;background:#EEF2FB;color:var(--ink);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:8px;}.sb .msi{font-size:21px;}.sb:active{background:#DFEAFF;}
+.sb2{position:relative;}.se{position:absolute;top:3px;width:44px;height:44px;border:none;background:none;padding:0;border-radius:22px;color:var(--mut);display:grid;place-items:center;}.se .msi{font-size:21px;}.se.l{left:6px;}.se.r{right:6px;}.se:active{background:#DFEAFF;}
+.eh{display:flex;align-items:center;gap:10px;padding:12px 0 8px;}.eh b{flex:1;font-size:16px;font-weight:600;}.eh .ft{flex:1;min-width:0;padding:10px 14px;border-radius:14px;}
+.eb{border:none;flex:none;width:44px;height:44px;border-radius:22px;background:#E6EEFF;color:#1A4FD8;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;font-size:16px;font-weight:600;}.eb .msi{font-size:21px;}
+.eb.save{width:auto;padding:0 18px 0 20px;background:var(--grad);color:#fff;box-shadow:0 6px 12px -5px rgba(24,72,220,.5);}
+.nb-toggle,.nb-input{width:52px;height:44px;flex:none;border-radius:14px;padding:0;}.nb-toggle{border:1.5px dashed #B9C6E2;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}.nb-toggle .msi{font-size:18px;}.nb-toggle small{display:block;font-size:11px;line-height:12px;}
+.nb-input{border:none;background:var(--field);text-align:center;font-size:17px;font-weight:600;color:var(--ink);-moz-appearance:textfield;appearance:textfield;}.nb-input:focus{outline:2px solid var(--bl);outline-offset:-2px;}.nb-input::placeholder{font-size:12px;}.nb-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.nb .f1{width:52px;}.nb .f1.e{width:78px;}
+/* ===== One strong thing on the screen: the middle button. Everything else that is marked or chosen is a quiet tint ===== */
+.m,.m2{background:#F2F5FB;box-shadow:inset 0 0 0 1px #E3E9F5;}
+.m0.y,.m2.y{background:#DCE8FF;color:#1F57F0;box-shadow:none;}.m1.y{background:#E2F2FF;color:#1C7FD6;box-shadow:none;}
+.m.l{background:#fff;color:#1A4FD8;box-shadow:inset 0 0 0 1.5px #B9CEFB;font-size:14px;}
+.wk .d.sel,.scr .sg .on{background:#E3ECFF;color:#1A4FD8;box-shadow:none;}.wk .d.sel{color:#4A6BB8;}.wk .d.sel b{color:#1A4FD8;}
+.scr .fi .bt.g{background:#E6EEFF;color:#1A4FD8;box-shadow:none;}
+.hd .tt .ok .msi{color:#1E9E57;}
 /* ===== Sheets ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(10,24,84,.46);display:flex;align-items:flex-end;justify-content:center;z-index:900;animation:fadeIn .2s ease;}
 .modal-bg.top{z-index:960;}
@@ -331,7 +393,7 @@ return begin.then(go=>{
 })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500..700,0..1,0&icon_names=account_circle,add,assignment_late,chat_bubble,check,check_circle,chevron_left,chevron_right,close,content_copy,delete,download,drag_indicator,edit,expand_more,fact_check,grading,how_to_reg,image,insights,keyboard_arrow_down,lock,menu_book,person_add,person_off,picture_as_pdf,print,radio_button_unchecked,school,send,settings,share,table_view,thumb_down,thumb_up,upload&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500..700,0..1,0&icon_names=account_circle,add,assignment_late,chat_bubble,check,check_circle,chevron_left,chevron_right,close,content_copy,delete,download,drag_indicator,edit,event_note,expand_more,fact_check,grading,group,how_to_reg,image,insights,lock,menu_book,person_add,person_off,picture_as_pdf,print,school,send,settings,share,table_view,thumb_down,thumb_up,upload&display=block" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -748,6 +810,12 @@ const TABS = [
 ];
 const CHECK_SVG = '<svg viewBox="0 0 320 312" aria-hidden="true"><defs><linearGradient id="ckA" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#8FB4FF"/><stop offset=".55" stop-color="#6C9DFF"/><stop offset="1" stop-color="#2F55C4"/></linearGradient><linearGradient id="ckB" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#48B0FF"/><stop offset="1" stop-color="#A8F4FF"/></linearGradient></defs><path fill="url(#ckA)" d="M118 312 0 198V84L118 198Z"/><path fill="url(#ckB)" d="M118 312 320 114V0L118 198Z"/></svg>';
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* the title row of the white card, and the small square with a student's first letter */
+const hdTitle = (icon, title, sub='')=>`<span class="tt"><span class="ti">${ic(icon,'fill')}</span><span>${title}${sub?`<small>${sub}</small>`:''}</span></span>`;
+const hd = (icon, title, sub)=>`<div class="hd">${hdTitle(icon, title, sub)}</div>`;
+const avatar = (s,i)=>`<span class="av av${i%4}" aria-hidden="true">${escapeHtml([...(s.name||'').trim()][0]||'')}</span>`;
+const civilDate = (iso, year)=>isoToDate(iso).toLocaleDateString('he-IL', year ? {day:'numeric',month:'long',year:'numeric'} : {day:'numeric',month:'long'});
+const shortCivil = iso=>{ const d = isoToDate(iso); return `${d.getDate()}/${d.getMonth()+1}`; };
 const scr = id=>document.getElementById('s-'+id);
 function buildFrame(){
   const app = document.getElementById('app');
@@ -765,17 +833,19 @@ function patch(el, parts){
 }
 function setHtml(el, html){ if(el._html!==html){ el.innerHTML = html; el._html = html; } }
 
-/* each screen: [big word, small word, size class, card above the list, list class, list parts] */
+/* each screen: [big word, small word, what stays above the list, list class, list parts] */
 function screenOf(tab){
   const cls = getClass();
-  if(!cls && tab!=='settings') return ['ברוך הבא','','v','','b',[`<div class="c msg">כדי להתחיל, צריך להוסיף כיתה ראשונה.<button class="bt g" onclick="openAddClassModal()">${ic('add')}הוספת כיתה</button></div>`]];
+  if(!cls && tab!=='settings') return ['ברוך הבא','ניהול כיתה',hd('school','כיתה ראשונה'),'',[`<div class="c msg">כדי להתחיל, צריך להוסיף כיתה ראשונה.<button class="bt g" onclick="openAddClassModal()">${ic('add')}הוספת כיתה</button></div>`]];
   return {attendance:renderAttendanceTab, summary:renderSummaryTab, grades:renderGradesTab, settings:renderSettingsTab}[tab]();
 }
 function drawScreen(tab){
-  const el = scr(tab), cls = getClass(), [big, small, size, mid, lsCls, parts] = screenOf(tab);
+  const el = scr(tab), cls = getClass(), [big, small, mid, lsCls, parts] = screenOf(tab);
   const [, top, , midEl, ls] = el.children;
-  const word = tab==='attendance' && cls ? `<button onclick="openDatePicker()" aria-label="בחירת תאריך">${big}<small>${small}</small></button>` : `${big}<small>${small}</small>`;
-  setHtml(top, `<button class="cl" onclick="openClassPicker()"><span>${cls?escapeHtml(cls.name):'אין כיתה'}</span>${ic('keyboard_arrow_down')}</button><h1 class="${size}">${word}</h1>`);
+  const word = `<small>${small}</small>${big}`;
+  const chips = Object.entries(DB.classes).map(([id,c])=>`<button class="${id===DB.activeClassId?'on':''}" aria-pressed="${id===DB.activeClassId}" onclick="switchClass('${id}')">${escapeHtml(c.name)}</button>`).join('');
+  const topHtml = `<div class="cs">${chips}</div><h1>${tab==='attendance' && cls ? `<button onclick="openDatePicker()" aria-label="בחירת תאריך">${word}</button>` : word}</h1>`;
+  if(top._html!==topHtml){ setHtml(top, topHtml); const on = top.querySelector('.cs .on'); if(on) on.parentElement.scrollLeft = on.offsetLeft - top.offsetWidth/2 + on.offsetWidth/2; }
   setHtml(midEl, mid);
   const want = 'ls '+lsCls;
   if(ls._cls!==want){ ls.className = want; ls._cls = want; }
@@ -806,7 +876,7 @@ function render(){
   drawNav();
   const before = overlaysIn(ov());
   const html = !hasAnyClass() ? renderAddClassModal() + renderConfirmSheet() :
-    renderDetailModal() + renderGradesTable() + renderClassPicker() + renderNoteModal() + renderAddClassModal() + renderNameSheet()
+    renderDetailModal() + renderGradesTable() + renderNoteModal() + renderAddClassModal() + renderNameSheet()
     + renderAddExamModal() + renderShareMenuModal() + renderConfirmSheet() + renderWaNumberSheet();
   if(ov()._html!==html){
     const keep = {}; before.forEach((el,k)=>{ const b = el.querySelector('.modal-box'); keep[k] = b ? b.scrollTop : 0; const m = el.querySelector('.mins'); if(m) keep[k+'m'] = m.scrollLeft; });
@@ -866,7 +936,7 @@ function toggleFold(card, setState){
   const closing = ls.querySelector('.x.op');
   const slide = (from, to, h, cardFrom)=>{
     const c = ls.children[idx], H = c.offsetHeight;
-    c.animate([{clipPath:`inset(0 0 ${from}px 0 round 24px)`},{clipPath:`inset(0 0 ${to}px 0 round 24px)`}], {...E, fill:'forwards'}).onfinish = e=>e.target.cancel();
+    c.animate([{clipPath:`inset(0 0 ${from}px 0)`},{clipPath:`inset(0 0 ${to}px 0)`}], {...E, fill:'forwards'}).onfinish = e=>e.target.cancel();
     return [...ls.children].slice(idx+1, idx+8).map(n=>n.animate([{transform:`translateY(${-from}px)`},{transform:`translateY(${-to}px)`}], {...E, fill:'forwards'}));
   };
   if(reduceMotion || idx<0){ setState(); render(); return; }
@@ -913,11 +983,11 @@ const WEEKDAY_NAMES = ['ראשון','שני','שלישי','רביעי','חמיש
 function renderWeekStrip(){
   const sel = isoToDate(UI.date), start = addDaysISO(UI.date, -sel.getDay()), today = todayISO();
   let days = '';
-  for(let i=0;i<(sel.getDay()===6?7:6);i++){
+  for(let i=0;i<7;i++){
     const iso = addDaysISO(start, i), heb = hebDayLabel(isoToDate(iso));
     const c = ['d']; if(iso===UI.date) c.push('sel'); if(iso===today) c.push('today');
     if(iso>today) c.push('future'); else if(isNonSchoolDay(iso)) c.push('off');
-    days += `<button class="${c.join(' ')}" onclick="setDate('${iso}')" aria-label="יום ${WEEKDAY_NAMES[i]}, ${heb}"><i>${WEEKDAY_LETTERS[i]}</i><b>${heb}</b></button>`;
+    days += `<button class="${c.join(' ')}" onclick="setDate('${iso}')" aria-label="יום ${WEEKDAY_NAMES[i]}, ${heb}"><i>${WEEKDAY_LETTERS[i]}</i><b>${heb}</b><u>${shortCivil(iso)}</u></button>`;
   }
   return `<div class="wk"><button class="nv" onclick="shiftWeek(-1)" aria-label="שבוע קודם">${ic('chevron_right')}</button>${days}<button class="nv" onclick="shiftWeek(1)" aria-label="שבוע הבא" ${addDaysISO(start,7)<=today?'':'disabled'}>${ic('chevron_left')}</button></div>`;
 }
@@ -929,21 +999,13 @@ function shiftWeek(n){
   if(next>todayISO()) next = todayISO();
   dateMotion(next); UI.date = next; render();
 }
-function switchClass(id){ if(id!==DB.activeClassId) pendingMotion='fade'; DB.activeClassId=id; UI.classPick=false; if(UI.tab==='grades') renumberExams(getClass()); saveDB(); render(); }
+function switchClass(id){ if(id!==DB.activeClassId) pendingMotion='fade'; DB.activeClassId=id; if(UI.tab==='grades') renumberExams(getClass()); saveDB(); render(); }
 function setDate(v){
   if(!v) return;
   if(v>todayISO()){ showToast('לא ניתן לרשום נוכחות לתאריך עתידי'); return; }
   dateMotion(v); UI.date=v; render();
 }
 function openDatePicker(){ UI.examDraft = {kind:'date', anchorISO:UI.date, selectedISO:UI.date}; render(); }
-function openClassPicker(){ if(!hasAnyClass()){ openAddClassModal(); return; } UI.classPick = true; render(); }
-function closeClassPicker(){ UI.classPick = false; render(); }
-function renderClassPicker(){
-  if(!UI.classPick) return '';
-  return `<div class="modal-bg" onclick="if(event.target===this) closeClassPicker()"><div class="modal-box"><h3>בחירת כיתה</h3>
-    ${Object.entries(DB.classes).map(([id,c])=>`<button class="sh" onclick="switchClass('${id}')"><span class="k">${ic('school','fill')}</span><b>${escapeHtml(c.name)}</b>${id===DB.activeClassId?`<span style="color:var(--bl)">${ic('check_circle','fill')}</span>`:''}</button>`).join('')}
-  </div></div>`;
-}
 function setTab(id){
   if(id===UI.tab) return;
   if(id==='settings') UI.backTab = UI.tab;
@@ -958,25 +1020,25 @@ const markView = (w,e,label)=>`<span class="${markClass(w,e)}" role="img" aria-l
 function lessonW(i){ return lessonsList().length===1 ? 2 : i; }
 function renderAttendanceTab(){
   const cls = getClass(), d = isoToDate(UI.date), nonSchool = isNonSchoolDay(UI.date);
-  const head = [hebDayLabel(d), 'ב'+hebMonthNameOnly(d), ''];
+  const head = [hebrewDateStr(d), `יום ${WEEKDAY_NAMES[d.getDay()]}, ${civilDate(UI.date, true)}`];
   const week = renderWeekStrip();
-  if(cls.students.length===0) return [...head, week, 'a', [`<div class="c msg">אין עדיין תלמידים בכיתה זו.<button class="bt g" onclick="openAddStudent()">${ic('person_add')}הוספת תלמיד</button></div>`]];
+  if(cls.students.length===0) return [...head, week+hd('how_to_reg','נוכחות'), '', [`<div class="c msg">אין עדיין תלמידים בכיתה זו.<button class="bt g" onclick="openAddStudent()">${ic('person_add')}הוספת תלמיד</button></div>`]];
   if(nonSchool){
     const reason = isShabbat(d) ? 'שבת' : (getHolidayNameSync(UI.date) ? 'חג' : 'יום חופש');
-    return [...head, week, 'a', [`<div class="c msg">אין רישום נוכחות ביום זה (${reason}).<button class="bt" onclick="overrideDay('school')">בכל זאת לרשום נוכחות היום</button></div>`]];
+    return [...head, week+hd('how_to_reg','נוכחות'), '', [`<div class="c msg">אין רישום נוכחות ביום זה (${reason}).<button class="bt" onclick="overrideDay('school')">בכל זאת לרשום נוכחות היום</button></div>`]];
   }
   const lessons = lessonsList(), locked = isDayLocked(UI.date);
   const parts = cls.dayOverrides[UI.date]==='school' ? [`<div class="c info"><span>יום זה סומן ידנית כיום לימודים</span><button onclick="clearOverride()">ביטול</button></div>`] : [];
-  cls.students.forEach(s=>{
+  cls.students.forEach((s,i)=>{
     const E = lessons.map(l=>getEntry(UI.date, s.id, l));
     const notes = E.filter(e=>e.noteText||e.noteType).map(e=>ic(NOTE_ICON[e.noteType||'neutral'],'fill')).join('');
-    parts.push(`<div class="p"><button class="nm" onclick="toggleNote('${s.id}','${lessons[0]}')" aria-label="${escapeHtml(s.name)}, איחור והערה"><span>${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
+    parts.push(`<div class="p"><button class="nm" onclick="toggleNote('${s.id}','${lessons[0]}')" aria-label="${escapeHtml(s.name)}, איחור והערה">${avatar(s,i)}<span>${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
       `<button class="${markClass(lessonW(i),e)}" id="mk_${s.id}_${lessons[i]}" onclick="toggleArrived('${s.id}','${lessons[i]}')" aria-pressed="${e.arrived}" aria-label="${escapeHtml(s.name)}, ${lessonLabel(lessons[i])}">${markInner(e)}</button>`).join('')}</div>`);
   });
   const all = l=>cls.students.every(s=>getEntry(UI.date,s.id,l).arrived);
-  const hd = `<div class="hd">${locked ? `<button class="st" onclick="toggleDayLock()"><span class="ok">${ic('check_circle','fill')}</span>נשמר<u>ערוך</u></button>` : `<span class="st">${ic('radio_button_unchecked')}עוד לא נשמר</span>`}
+  const bar = `<div class="hd">${locked ? `<button class="tb" onclick="toggleDayLock()" aria-label="נשמר, לחיצה לעריכה">${hdTitle('how_to_reg','נוכחות',`<span class="ok">${ic('check_circle','fill')}נשמר</span><b>ערוך</b>`)}</button>` : hdTitle('how_to_reg','נוכחות','עוד לא נשמר')}
     ${lessons.map((l,i)=>`<button class="ma ${lessons.length===1?'one':''}" onclick="markAllPresent('${l}')">${lessons.length===1?'שיעור':(i?'שני':'ראשון')}<small>${all(l)?'בטל הכל':'סמן הכל'}</small></button>`).join('')}</div>`;
-  return [...head, week+hd, '', parts];
+  return [...head, week+bar, '', parts];
 }
 let markAllSnapshots = {};
 function markAllPresent(lesson){
@@ -1063,37 +1125,36 @@ function setGradesPart(p){ UI.gradesPart = p; UI.editingExamId = null; pendingMo
 function renderGradesTab(){
   const cls = getClass(), part = UI.gradesPart || (UI.gradesPart='exams'), n = cls.students.length;
   const seg = segments([['exams','מבחנים'],['students','תלמידים'],['meetings','אסיפת הורים']], part, 'setGradesPart');
-  const out = (small, parts)=>['ציונים', small, 'w', seg, 'b', parts];
-  if(!n) return out('', ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>']);
-  if(part==='students') return out('לפי תלמיד', cls.students.map(s=>`<button class="p" onclick="openStudentGradesModal('${s.id}')"><span class="nm">${escapeHtml(s.name)}</span>${ic('chevron_left')}</button>`));
+  const out = (icon, title, sub, parts)=>['ציונים', 'מבחנים, תלמידים ואסיפת הורים', seg+hd(icon, title, sub), '', parts];
+  if(!n) return out('grading', 'ציונים', '', ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>']);
+  if(part==='students') return out('group', 'תלמידים', 'כל הציונים של כל תלמיד', cls.students.map((s,i)=>`<button class="p" onclick="openStudentGradesModal('${s.id}')"><span class="nm">${avatar(s,i)}<span>${escapeHtml(s.name)}</span></span>${ic('chevron_left')}</button>`));
   if(part==='meetings'){
     const list = (cls.parentMeetings||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>{
       const open = UI.activeMeetingId===m.id, filled = Object.keys(m.notes||{}).filter(k=>(m.notes[k]||'').trim()).length;
-      return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectMeeting('${m.id}',this)" ${longPressAttrs(m.id,'meeting')}><span><b>אסיפת הורים</b><small>${hebrewDateStr(isoToDate(m.date))}</small></span><span class="ct">${filled} הערות</span>${ic('expand_more')}</button>${open ? `<div class="fi">
+      return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectMeeting('${m.id}',this)" ${longPressAttrs(m.id,'meeting')}><span class="ti">${ic('event_note')}</span><span class="g1"><b>אסיפת הורים</b><small>${hebrewDateStr(isoToDate(m.date))}</small></span><span class="ct">${filled} הערות</span>${ic('expand_more')}</button>${open ? `<div class="fi">
         ${cls.students.map(s=>`<label>${escapeHtml(s.name)}<textarea class="ft pm-note" rows="1" placeholder="הערה" oninput="setMeetingNote('${m.id}','${s.id}', this.value); autoGrow(this)">${escapeHtml((m.notes||{})[s.id]||'')}</textarea></label>`).join('')}
         <div class="bts"><button class="bt" onclick="openShareMenu({kind:'meetingNotes', meetingId:'${m.id}'})">${ic('share')}שיתוף</button></div></div>` : ''}</div>`;
     });
-    return out('אסיפת הורים', list.length ? [...list, '<div class="hint">לחיצה ארוכה על אסיפה למחיקה</div>'] : ['<div class="c msg">אין עדיין הערות לאסיפת הורים.</div>']);
+    return out('event_note', 'אסיפת הורים', 'הערות לכל תלמיד', list.length ? [...list, '<div class="hint">לחיצה ארוכה על אסיפה למחיקה</div>'] : ['<div class="c msg">אין עדיין הערות לאסיפת הורים.</div>']);
   }
   const exams = cls.exams.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(ex=>{
     const open = UI.activeExamId===ex.id;
-    return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectExam('${ex.id}',this)" ${longPressAttrs(ex.id,'exam')}><span><b>${escapeHtml(ex.title)}</b><small>${hebrewDateStr(isoToDate(ex.date))}</small></span><span class="ct">${Object.keys(ex.scores||{}).length} מתוך ${n}</span>${ic('expand_more')}</button>${open ? renderExamPanel(ex, cls) : ''}</div>`;
+    return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectExam('${ex.id}',this)" ${longPressAttrs(ex.id,'exam')}><span class="ti">${ic('grading')}</span><span class="g1"><b>${escapeHtml(ex.title)}</b><small>${hebrewDateStr(isoToDate(ex.date))}</small></span><span class="ct">${Object.keys(ex.scores||{}).length} מתוך ${n}</span>${ic('expand_more')}</button>${open ? renderExamPanel(ex, cls) : ''}</div>`;
   });
-  return out('כל המבחנים', exams.length ? [...exams, '<div class="hint">לחיצה ארוכה על מבחן למחיקה</div>'] : ['<div class="c msg">אין עדיין מבחנים רשומים.</div>']);
+  return out('grading', 'מבחנים', exams.length===1 ? 'מבחן אחד' : exams.length ? exams.length+' מבחנים' : '', exams.length ? [...exams, '<div class="hint">לחיצה ארוכה על מבחן למחיקה</div>'] : ['<div class="c msg">אין עדיין מבחנים רשומים.</div>']);
 }
 function renderExamPanel(ex, cls){
   if(!ex.effort) ex.effort = {};
   if(!ex.scores) ex.scores = {};
-  if(UI.editingExamId!==ex.id) return `<div class="fi">${cls.students.map((s,i)=>{
+  const editing = UI.editingExamId===ex.id, nb = examHasNotebook(ex), share = `<div class="bts"><button class="bt g" onclick="openShareMenu({kind:'examResults', examId:'${ex.id}'})">${ic('share')}שיתוף תוצאות</button></div>`;
+  const last = i=>i===cls.students.length-1 ? 'z' : '';
+  if(!editing) return `<div class="fi"><div class="eh"><b>ציונים והשקעה</b><button class="eb" onclick="startExamEdit('${ex.id}')" aria-label="עריכה">${ic('edit')}</button></div>${cls.students.map((s,i)=>{
       const t = examTotal(ex, s.id), ef = ex.effort[s.id]||'';
-      return `<div class="s ${i===cls.students.length-1?'z':''}"><button class="n" onclick="openStudentGradesModal('${s.id}')">${escapeHtml(s.name)}${ef?`<small>${escapeHtml(ef)}</small>`:''}</button>${t!=null?`<span class="gr">${t}</span>`:'<span class="gr no">לא עשה</span>'}</div>`; }).join('')}
-    <div class="bts"><button class="bt" onclick="startExamEdit('${ex.id}')">${ic('edit')}עריכה</button><button class="bt" onclick="openShareMenu({kind:'examResults', examId:'${ex.id}'})">${ic('share')}שיתוף</button></div></div>`;
-  const nb = examHasNotebook(ex);
-  return `<div class="fi ${nb?'nb':''}"><input class="ft" style="margin:12px 0 4px" value="${escapeHtml(ex.title)}" placeholder="שם המבחן" onchange="setExamTitle('${ex.id}', this.value)">${cls.students.map(s=>`<div class="s z"><span class="n">${escapeHtml(s.name)}</span>
-      <input class="f1 e" type="text" value="${escapeHtml(ex.effort[s.id]||'')}" placeholder="השקעה" aria-label="השקעה, ${escapeHtml(s.name)}" onchange="setEffort('${ex.id}','${s.id}', this.value)">
-      ${nb?`<input class="f1" type="number" min="0" inputmode="numeric" value="${(ex.notebook||{})[s.id]??''}" placeholder="מחברת" aria-label="מחברת, ${escapeHtml(s.name)}" onchange="setNotebookPoints('${ex.id}','${s.id}', this.value)">`:''}
-      <input class="f1" type="number" min="0" max="100" inputmode="numeric" value="${ex.scores[s.id]??''}" placeholder="ציון" aria-label="ציון, ${escapeHtml(s.name)}" onchange="setScore('${ex.id}','${s.id}', this.value)"></div>`).join('')}
-    <div class="bts"><button class="bt g" onclick="finishExamEdit()">${ic('check')}שמירה</button></div></div>`;
+      return `<div class="s ${last(i)}"><button class="n" onclick="openStudentGradesModal('${s.id}')">${escapeHtml(s.name)}${ef?`<small>${escapeHtml(ef)}</small>`:''}</button>${t!=null?`<span class="gr">${t}</span>`:'<span class="gr no">לא עשה</span>'}</div>`; }).join('')}${share}</div>`;
+  return `<div class="fi ${nb?'nb':''}"><div class="eh"><input class="ft" value="${escapeHtml(ex.title)}" placeholder="שם המבחן" aria-label="שם המבחן" onchange="setExamTitle('${ex.id}', this.value)"><button class="eb save" onclick="finishExamEdit()">${ic('check')}שמור</button></div>${cls.students.map((s,i)=>`<div class="s ${last(i)}"><button class="n" onclick="openStudentGradesModal('${s.id}')">${escapeHtml(s.name)}</button>
+      ${nb ? renderNotebookCell(ex, s.id) : ''}
+      <input class="f1 sc" type="number" min="0" max="100" inputmode="numeric" value="${ex.scores[s.id]??''}" placeholder="ציון" aria-label="ציון, ${escapeHtml(s.name)}" onchange="setScore('${ex.id}','${s.id}', this.value)">
+      <input class="f1 e" type="text" value="${escapeHtml(ex.effort[s.id]||'')}" placeholder="השקעה" aria-label="השקעה, ${escapeHtml(s.name)}" onchange="setEffort('${ex.id}','${s.id}', this.value)"></div>`).join('')}${share}</div>`;
 }
 function selectMeeting(id, btn){
   if(longPressFired){ longPressFired=false; return; }
@@ -1239,12 +1300,32 @@ function setScore(examId, studentId, value){
   saveDB();
 }
 function examHasNotebook(ex){ return !!(ex.notebookPoints || ex.notebook); }
+function hasNotebook(ex, studentId){ return !!(ex.notebook && Object.prototype.hasOwnProperty.call(ex.notebook, studentId)); }
+function renderNotebookCell(ex, studentId){
+  const on = hasNotebook(ex, studentId);
+  const val = on && ex.notebook[studentId]!=null ? ex.notebook[studentId] : '';
+  if(!on) return `<button class="nb-toggle" onclick="toggleNotebook('${ex.id}','${studentId}')">${ic('menu_book','sm')}<small>מחברת</small></button>`;
+  /* left empty → back to the button */
+  return `<input type="number" min="0" inputmode="numeric" class="score-input nb-input" id="nb-${studentId}" value="${val}"
+      placeholder="מחברת" onchange="setNotebookPoints('${ex.id}','${studentId}', this.value)"
+      onblur="if(this.value==='') toggleNotebook('${ex.id}','${studentId}')">`;
+}
+function toggleNotebook(examId, studentId){
+  const ex = getClass().exams.find(e=>e.id===examId);
+  if(!ex) return;
+  if(!ex.notebook) ex.notebook = {};
+  const opening = !hasNotebook(ex, studentId);
+  if(opening) ex.notebook[studentId] = null;
+  else delete ex.notebook[studentId];
+  saveDB(); render();
+  if(opening){ const el = document.getElementById('nb-'+studentId); if(el) el.focus(); }
+}
 function setNotebookPoints(examId, studentId, value){
   const ex = getClass().exams.find(e=>e.id===examId);
   if(!ex) return;
   if(!ex.notebook) ex.notebook = {};
   // any number of points, no upper limit
-  if(value==='') delete ex.notebook[studentId]; else ex.notebook[studentId] = Math.max(0, Number(value));
+  ex.notebook[studentId] = value==='' ? null : Math.max(0, Number(value));
   saveDB();
 }
 /* exam result for sharing: the score plus the notebook points, if any */
@@ -1310,7 +1391,7 @@ function openAddExamModal(){
   UI.examDraft = {title:defaultExamTitle(), anchorISO: UI.date, selectedISO: UI.date, notebook:false};
   render();
 }
-function showOpenRow(){ const ls = scr('grades').querySelector('.ls'), x = ls.querySelector('.x.op'); if(x) ls.scrollTop = x.offsetTop - 12; }
+function showOpenRow(){ const ls = scr('grades').querySelector('.ls'), x = ls.querySelector('.x.op'); if(x) ls.scrollTop = x.offsetTop; }
 function closeAddExamModal(){ UI.examDraft=null; render(); }
 function updateExamDraftSilent(field,value){ if(UI.examDraft) UI.examDraft[field]=value; }
 function shiftExamCalendar(dir){
@@ -1378,33 +1459,37 @@ function renderAddExamModal(){
 function renderSummaryTab(){
   const cls = getClass(), mode = UI.summaryMode, ref = isoToDate(UI.summaryRef), today = todayISO();
   const range = mode==='day' ? [UI.summaryRef,UI.summaryRef] : mode==='week' ? getWeekRange(UI.summaryRef) : getMonthRange(UI.summaryRef);
-  let big, small, size = '', title;
-  if(mode==='day'){ big = hebDayLabel(ref); small = 'ב'+hebMonthNameOnly(ref); title = 'יום '+WEEKDAY_NAMES[ref.getDay()]; }
-  else if(mode==='week'){
-    const a = isoToDate(range[0]), b = isoToDate(addDaysISO(range[1],-1)), ma = hebMonthNameOnly(a), mb = hebMonthNameOnly(b);
-    big = `${hebDayLabel(a)}–${hebDayLabel(b)}`; small = ma===mb ? 'ב'+ma : `${ma}–${mb}`; size = big.length>8 ? 'q' : 'r'; title = range[1]>=today ? 'השבוע' : 'סיכום שבועי';
-  } else { big = hebMonthNameOnly(ref); small = gematria(hebYearNumeric(ref)%1000); size = big.length>6 ? 'q' : big.length>3 ? 'w' : 'r'; title = range[1]>=today ? 'החודש' : 'סיכום חודשי'; }
+  let name, title, sub;
+  if(mode==='day'){ name = 'סיכום יומי'; title = `יום ${WEEKDAY_NAMES[ref.getDay()]}, ${hebDayLabel(ref)} ב${hebMonthNameOnly(ref)}`; sub = civilDate(UI.summaryRef, true); }
+  else {
+    const last = addDaysISO(range[1],-1), a = isoToDate(range[0]), z = isoToDate(last), ma = hebMonthNameOnly(a), mz = hebMonthNameOnly(z);
+    name = mode==='week' ? 'סיכום שבועי' : 'סיכום חודשי';
+    title = mode==='month' ? hebMonthYearLabel(ref) : ma===mz ? `${hebDayLabel(a)}–${hebDayLabel(z)} ב${ma}` : `${hebDayLabel(a)} ב${ma} – ${hebDayLabel(z)} ב${mz}`;
+    sub = `${shortCivil(range[0])} – ${shortCivil(last)}`;
+  }
+  const table = mode!=='day' && cls.students.length;
   const mid = segments([['day','יומי'],['week','שבועי'],['month','חודשי']], mode, 'setSummaryMode')
-    + `<div class="hd a"><button onclick="shiftSummaryRef(-1)" aria-label="הקודם">${ic('chevron_right')}</button><span>${title}</span><button onclick="shiftSummaryRef(1)" aria-label="הבא" ${range[1]>=today?'disabled':''}>${ic('chevron_left')}</button></div>`;
+    + `<div class="hd a"><button onclick="shiftSummaryRef(-1)" aria-label="הקודם">${ic('chevron_right')}</button><span>${title}<small>${sub}</small></span><button onclick="shiftSummaryRef(1)" aria-label="הבא" ${range[1]>=today?'disabled':''}>${ic('chevron_left')}</button></div>`
+    + (table ? '<div class="tr h"><span>תלמיד</span><span>נכח</span><span>איחר</span><span>נעדר</span><span>נוכחות</span></div>' : '');
   let parts;
   if(!cls.students.length) parts = ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>'];
   else if(mode==='day'){
     const day = cls.attendance[UI.summaryRef] || {}, lessons = lessonsList();
-    parts = cls.students.map(s=>{
+    parts = cls.students.map((s,i)=>{
       const E = lessons.map(l=>normalizeEntry((day[s.id]||{})[l]));
-      return `<div class="c d"><div class="ro" style="gap:0"><span class="nm">${escapeHtml(s.name)}</span>${E.map((e,i)=>markView(lessonW(i),e,lessonLabel(lessons[i]))).join('')}</div>${E.map((e,i)=>e.noteText ? `<div class="nt">${ic(NOTE_ICON[e.noteType||'neutral'],'fill')}<span>${escapeHtml(e.noteText)}</span><button class="ib" aria-label="מחיקת ההערה" onclick="clearNote('${UI.summaryRef}','${s.id}','${lessons[i]}')">${ic('delete')}</button></div>` : '').join('')}</div>`;
+      return `<div class="c d"><div class="ro" style="gap:0"><span class="nm">${avatar(s,i)}<span>${escapeHtml(s.name)}</span></span>${E.map((e,i)=>markView(lessonW(i),e,lessonLabel(lessons[i]))).join('')}</div>${E.map((e,i)=>e.noteText ? `<div class="nt">${ic(NOTE_ICON[e.noteType||'neutral'],'fill')}<span>${escapeHtml(e.noteText)}</span><button class="ib" aria-label="מחיקת ההערה" onclick="clearNote('${UI.summaryRef}','${s.id}','${lessons[i]}')">${ic('delete')}</button></div>` : '').join('')}</div>`;
     });
   } else {
     const stats = computeSummary(range[0], range[1]);
-    parts = cls.students.map(s=>{
+    const num = (v,c)=>`<span class="n0 ${v?c:'n9'}">${v}</span>`;
+    parts = cls.students.map((s,i)=>{
       const z = stats[s.id], pct = z.totalLessons ? Math.round((z.present+z.late)/z.totalLessons*100) : null, miss = computeMissingExams(s.id, range).length;
       const note = (k,label)=>z[k] ? `<button aria-label="${label}: ${z[k]}" onclick="event.stopPropagation();openNotesFiltered('${s.id}','${k}')">${ic(NOTE_ICON[k],'fill')}<b>${z[k]}</b></button>` : '';
-      return `<div class="c" role="button" tabindex="0" onclick="openPersonalReport('${s.id}')"><div class="ro"><span class="nm">${escapeHtml(s.name)}</span><span class="pc">${pct==null?'–':pct+'<small>%</small>'}</span></div>
-        <div class="br"><i style="flex:${z.present}"></i><i style="flex:${z.late}"></i><i style="flex:${pct==null?1:z.absent}"></i></div>
-        <div class="ro st2"><span>נכח <b>${z.present}</b></span><span>איחר <b>${z.late}</b></span><span>נעדר <b>${z.absent}</b></span><em></em>${note('good','הערות טובות')}${note('neutral','הערות')}${note('bad','הערות רעות')}${miss?`<button aria-label="מבחנים חסרים: ${miss}" onclick="event.stopPropagation();openMissingExamsModal('${s.id}')">${ic('assignment_late','fill')}<b>${miss}</b></button>`:''}</div></div>`;
+      const extra = note('good','הערות טובות')+note('neutral','הערות')+note('bad','הערות רעות')+(miss?`<button aria-label="מבחנים חסרים: ${miss}" onclick="event.stopPropagation();openMissingExamsModal('${s.id}')">${ic('assignment_late','fill')}<b>${miss}</b></button>`:'');
+      return `<div class="c tr" role="button" tabindex="0" onclick="openPersonalReport('${s.id}')"><span class="nm">${avatar(s,i)}<span>${escapeHtml(s.name)}${extra?`<span class="ex">${extra}</span>`:''}</span></span>${num(z.present,'n1')}${num(z.late,'n2')}${num(z.absent,'n3')}<span class="pp">${pct==null?'–':pct+'%'}<i><b style="width:${pct||0}%"></b></i></span></div>`;
     });
   }
-  return [big, small, size, mid, 'a', parts];
+  return ['סיכומים', name, mid, table?'h':'', parts];
 }
 function setSummaryMode(mode){ UI.summaryMode=mode; pendingMotion='fade'; render(); }
 function getWeekRange(iso){
@@ -1630,23 +1715,23 @@ function setSettingsPart(p){ UI.setPart = p; UI.confirmRemoveStudent = null; pen
 function renderSettingsTab(){
   const cls = getClass(), part = hasAnyClass() ? (UI.setPart || (UI.setPart='students')) : (UI.setPart==='backup' ? 'backup' : (UI.setPart='classes'));
   const seg = segments([['students','תלמידים'],['classes','כיתות'],['backup','גיבוי']], part, 'setSettingsPart');
-  let small, parts;
+  let head, parts;
   if(part==='classes'){
-    small = 'הכיתות שלי';
     const L = Object.entries(DB.classes);
+    head = hd('school','הכיתות שלי', L.length===1 ? 'כיתה אחת' : L.length ? L.length+' כיתות' : '');
     parts = L.map(([id,c])=>`<div class="p t"><span class="k">${ic('school','fill')}</span><span class="tx">${escapeHtml(c.name)}${id===DB.activeClassId?'<span class="on2">פעילה</span>':''}<small>${c.lessonsPerDay===1?'שיעור אחד ביום':'שני שיעורים ביום'}</small></span><button class="ib" aria-label="שינוי שם" onclick="renameClass('${id}')">${ic('edit')}</button>${L.length>1?`<button class="ib" aria-label="מחיקת הכיתה" onclick="deleteClassPrompt('${id}')">${ic('delete')}</button>`:''}</div>`);
     if(!L.length) parts = [`<div class="c msg">עדיין אין כיתות.<button class="bt g" onclick="openAddClassModal()">${ic('add')}הוספת כיתה</button></div>`];
   } else if(part==='backup'){
-    small = 'גיבוי וחשבון';
+    head = hd('download','גיבוי וחשבון');
     const row = (icon, title, sub, fn)=>`<button class="p t" onclick="${fn}"><span class="k">${ic(icon,'fill')}</span><span class="tx">${title}<small>${sub}</small></span>${ic('chevron_left')}</button>`;
     parts = [row('download','הורדת גיבוי','קובץ עם כל הנתונים','downloadBackup()'), row('upload','שחזור מגיבוי','בחירת קובץ מהטלפון',"document.getElementById('restoreFileInput').click()")];
     if(auth) parts.push(row('account_circle', auth.currentUser?'החלפת חשבון':'כניסה עם Google', auth.currentUser?`<bdi>${escapeHtml(auth.currentUser.email)}</bdi>`:'לא מחובר','signInGoogle()'));
   } else {
-    small = 'תלמידים';
-    parts = cls.students.map(s=>`<div class="p" data-sid="${s.id}"><span class="dg">${ic('drag_indicator')}</span><span class="nm">${escapeHtml(s.name)}</span>${UI.confirmRemoveStudent===s.id ? `<button class="del" onclick="removeStudent('${s.id}')">למחוק בוודאות?</button>` : `<button class="ib" aria-label="הסרת ${escapeHtml(s.name)}" onclick="askRemoveStudent('${s.id}')">${ic('close')}</button>`}</div>`);
+    head = hd('group','תלמידים', cls.students.length===1 ? 'תלמיד אחד' : cls.students.length ? cls.students.length+' תלמידים' : '');
+    parts = cls.students.map((s,i)=>`<div class="p" data-sid="${s.id}"><span class="dg">${ic('drag_indicator')}</span><span class="nm">${avatar(s,i)}<span>${escapeHtml(s.name)}</span></span>${UI.confirmRemoveStudent===s.id ? `<button class="del" onclick="removeStudent('${s.id}')">למחוק בוודאות?</button>` : `<button class="ib" aria-label="הסרת ${escapeHtml(s.name)}" onclick="askRemoveStudent('${s.id}')">${ic('close')}</button>`}</div>`);
     parts = parts.length ? (parts.length>1 ? [...parts, '<div class="hint">לשינוי הסדר: לחיצה ארוכה על תלמיד וגרירה</div>'] : parts) : ['<div class="c msg">עדיין לא נוספו תלמידים.</div>'];
   }
-  return ['הגדרות', small, 'v', seg, 'b', parts];
+  return ['הגדרות', 'תלמידים, כיתות וגיבוי', seg+head, '', parts];
 }
 /* one small sheet for typing a name: a new student, or a class's new name */
 function openAddStudent(){ UI.nameSheet = {kind:'student', value:''}; render(); focusName(); }
@@ -1701,7 +1786,7 @@ function beginReorder(st){
   st.to = st.from;
   st.rects = st.rows.map(r=>r.getBoundingClientRect());
   st.h = st.rects[st.from].height;
-  st.step = st.h + 9;                                // a row and the space under it
+  st.step = st.h;
   st.row.classList.add('dragging');
   st.list.classList.add('reordering');
   if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(err){} }
@@ -2145,19 +2230,20 @@ function exportStudentGrades(mode, studentId, action='share'){
 /* -------- generic share menu -------- */
 function openShareMenu(context){ UI.shareMenu=context; render(); }
 function closeShareMenu(){ UI.shareMenu=null; render(); }
-function shareButtonRow(icon, label, format, only){
-  return `<div class="sh"><span class="k">${ic(icon,'fill')}</span><b>${label}</b>${only?'':`<button class="ib b" onclick="runShare('${format}','download')" aria-label="הורדה, ${label}">${ic('download')}</button><button class="ib b" onclick="runShare('${format}','print')" aria-label="הדפסה, ${label}">${ic('print')}</button>`}<button class="bt g" onclick="runShare('${format}')">${only||'שיתוף'}</button></div>`;
+/* one full-width row: a tap shares; the small icons at its ends print and download */
+function shareButtonRow(icon, label, format){
+  return `<div class="sb2"><button class="sb" onclick="runShare('${format}')">${ic(icon)}${label}</button><button class="se l" onclick="runShare('${format}','download')" aria-label="הורדה, ${label}">${ic('download')}</button><button class="se r" onclick="runShare('${format}','print')" aria-label="הדפסה, ${label}">${ic('print')}</button></div>`;
 }
 function renderShareMenuModal(){
   if(!UI.shareMenu) return '';
-  const ctx = UI.shareMenu, day = ctx.kind==='day';
+  const ctx = UI.shareMenu, one = (icon, label, format)=>`<button class="sb" onclick="runShare('${format}')">${ic(icon)}${label}</button>`;
+  const files = shareButtonRow('image','תמונה','image') + shareButtonRow('picture_as_pdf','מסמך (PDF)','pdf');
   return `
   <div class="modal-bg top" onclick="if(event.target===this) closeShareMenu()"><div class="modal-box">
     <h3>שיתוף</h3>
-    ${ctx.kind==='examResults' ? `<button class="bt g" style="width:100%;margin-bottom:8px" onclick="sendExamToWhatsApp('${ctx.examId}')">${ic('send','fill')}שליחה למענדי בוואטסאפ</button>${getWaNumber() ? `<button class="lk" onclick="openWaNumberSheet()"><bdi>${escapeHtml(getWaNumber())}</bdi>, שינוי מספר</button>` : ''}` : ''}
-    ${shareButtonRow('image','תמונה','image')}${shareButtonRow('picture_as_pdf','PDF','pdf')}
-    ${day ? shareButtonRow('content_copy','כל הרשימה כטקסט','textAll','העתקה')+shareButtonRow('person_off','רק מי שלא הגיע','textAbsent','העתקה') : ctx.kind==='summary' ? '' : shareButtonRow('content_copy','טקסט','text','העתקה')}
-    ${day || ctx.kind==='summary' ? shareButtonRow('table_view','אקסל','excel','הורדה') : ''}
+    ${files}${ctx.kind==='day' ? one('content_copy','העתק את כל הרשימה כטקסט','textAll')+one('person_off','העתק רק את מי שלא הגיע','textAbsent')+one('table_view','אקסל','excel')
+      : ctx.kind==='summary' ? one('table_view','אקסל','excel') : one('content_copy','העתק כטקסט','text')}
+    ${ctx.kind==='examResults' ? `<button class="bt g" style="width:100%" onclick="sendExamToWhatsApp('${ctx.examId}')">${ic('send')}שלח למענדי בוואטסאפ</button>${getWaNumber() ? `<button class="lk" onclick="openWaNumberSheet()"><bdi>${escapeHtml(getWaNumber())}</bdi>, שינוי מספר</button>` : ''}` : ''}
   </div></div>`;
 }
 /* -------- finger swipe between the screens (Android ViewPager physics) -------- */
@@ -2175,7 +2261,7 @@ function renderShareMenuModal(){
     if(e.touches.length!==1 || !t.closest || !t.closest('.scr') || document.querySelector('#ov > .modal-bg')) return;
     const p = e.touches[0];
     if(t.closest('.wk')){ WK = {x:p.clientX, y:p.clientY}; return; }
-    if(t.closest('input,textarea') || document.documentElement.classList.contains('typing')) return;
+    if(t.closest('input,textarea,.cs') || document.documentElement.classList.contains('typing')) return;
     const cur = TABS.findIndex(x=>x.id===UI.tab), on = scr(UI.tab);
     PG = {x0:p.clientX, y0:p.clientY, cur, on, side:0, tgt:-1, pane:null, x:0, W:on.offsetWidth, pts:[[performance.now(), p.clientX]], locked:false};
   }, {passive:true});
