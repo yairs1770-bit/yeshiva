@@ -23,6 +23,8 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -157,6 +159,10 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
             check(surface != EGL14.EGL_NO_SURFACE && EGL14.eglMakeCurrent(display, surface, surface, context)) { "surface" }
             if (ground == 0) {
                 ground = program(GROUND); mark = program(MARK); flood = program(FLOOD)
+                val id = IntArray(1); glGenBuffers(1, id, 0); glBindBuffer(GL_ARRAY_BUFFER, id[0])
+                val corners = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer().put(floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f)).apply { position(0) }
+                glBufferData(GL_ARRAY_BUFFER, 32, corners, GL_STATIC_DRAW)
+                glEnableVertexAttribArray(0); glVertexAttribPointer(0, 2, GL_FLOAT, false, 0, 0)
                 glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA)
             }
             if (width != w || height != h) {
@@ -190,7 +196,7 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
                 val ok = IntArray(1); glGetShaderiv(x, GL_COMPILE_STATUS, ok, 0); check(ok[0] != 0) { glGetShaderInfoLog(x) }
             }
             return glCreateProgram().also { p ->
-                glAttachShader(p, part(GL_VERTEX_SHADER, VERTEX)); glAttachShader(p, part(GL_FRAGMENT_SHADER, HEAD + fragment)); glLinkProgram(p)
+                glAttachShader(p, part(GL_VERTEX_SHADER, VERTEX)); glAttachShader(p, part(GL_FRAGMENT_SHADER, HEAD + fragment)); glBindAttribLocation(p, 0, "c"); glLinkProgram(p)
                 val ok = IntArray(1); glGetProgramiv(p, GL_LINK_STATUS, ok, 0); check(ok[0] != 0) { glGetProgramInfoLog(p) }
             }
         }
@@ -329,7 +335,8 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
 
         private const val VERTEX = """#version 300 es
 uniform vec4 uBox;
-void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(mix(uBox.x,uBox.z,c.x),mix(uBox.y,uBox.w,c.y),0.,1.);}"""
+in vec2 c;
+void main(){gl_Position=vec4(mix(uBox.x,uBox.z,c.x),mix(uBox.y,uBox.w,c.y),0.,1.);}"""
 
         private const val HEAD = """#version 300 es
 precision highp float;
