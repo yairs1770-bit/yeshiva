@@ -18,16 +18,19 @@ A shell am force-stop $P; sleep 1
 adb shell screenrecord --time-limit 9 --size 540x1200 /sdcard/open.mp4 & sleep 1.5
 A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/open.mp4 shots/open.mp4
 A shell dumpsys gfxinfo $P reset > /dev/null
-T 133 1190; T 300 1385; S 20                          # mark
-T 900 1190 2; S 21                                    # name -> its row opens in place
-T 800 1458 2; A shell input swipe 960 1650 700 1650 400; sleep 1; S 2a   # late: drag the minutes
-T 270 1458 2; T 640 1734 2; S 22                      # typing the note, with the keyboard
+T 297 1150; T 297 1440; S 20                          # mark
+T 692 1295 2; S 21                                    # name -> its row opens in place
+T 847 1558 2; S 2a                                    # late
+A shell input keyevent 4; sleep 1
+A shell am force-stop $P; sleep 1; A shell am start -W -n $P/.Main; sleep 12
+T 692 1295 2; T 233 1558 2; T 540 1634 3; S 22        # typing the note, with the keyboard
 A shell input text ok; sleep 1; S 23
-A shell input keyevent 4; sleep 1; S 2b; T 900 1190 2; S 24
+A shell input keyevent 4; sleep 2; S 2b
+T 540 2176 4; S 24; T 540 1724 2; S 2d; T 102 215 3; S 2e   # the roll call, and back
 T 760 2190 2; S 25; T 540 2130 2; S 26                # summary, share
 T 540 1878 9; S 27                                    # share an image: Android's own window
 A shell input keyevent 4; sleep 2; S 2c               # back closes Android's window
-T 283 2190 2; S 28; T 700 1080 2; S 29                 # grades, open an exam
+T 283 2190 2; S 28; T 540 1064 2; S 29                 # grades, open an exam
 A shell input swipe 200 1500 900 1500 200; sleep 2; S 30
 A shell dumpsys gfxinfo $P | sed -n '/Total frames/,/99th/p' | tee shots/frames.txt
 A logcat -d | grep -iE "AndroidRuntime|chromium.*(ERROR|Uncaught)|$P.*(Exception|FATAL)" | head -60 > shots/log.txt
