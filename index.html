@@ -524,6 +524,8 @@ const stage=document.getElementById('splash'),bar=document.querySelector('meta[n
 const APP_BAR='#3B74FB';
 const finish=()=>{bar.content=APP_BAR;stage.remove();};
 try{
+// the Android app draws this opening by itself, before the page is even loaded, and calls openApp when it is over
+if(window.KitaApp&&KitaApp.loaded){window.foldEngine=engine;finish();return new Promise(r=>{window.openApp=()=>r(()=>{});});}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!stage.animate){finish();return Promise.resolve(()=>{});}
 const T={in:.10,spin:1.50,flood0:2.05,flood1:2.70,app:2.58,end:2.75};
 window.foldEngine=engine;   // the roll call uses the same check
@@ -631,7 +633,7 @@ return begin.then(go=>{
 <script>
 (function(){
   var shown = false;
-  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready'); splashDone.then(function(open){ if(window.KitaApp) KitaApp.ready(); h.classList.add('boot-out'); open(); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }); }
+  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready'); if(window.KitaApp && KitaApp.loaded) KitaApp.loaded(); splashDone.then(function(open){ if(window.KitaApp) KitaApp.ready(); h.classList.add('boot-out'); open(); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }); }
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(show, 30); }); }catch(e){}
   setTimeout(show, 700);
 })();

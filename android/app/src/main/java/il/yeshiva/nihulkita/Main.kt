@@ -1,19 +1,13 @@
 package il.yeshiva.nihulkita
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorFilter
-import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.PixelFormat
-import android.graphics.Shader
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
@@ -44,19 +38,18 @@ import androidx.print.PrintHelper
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * The app: the site's page on the whole screen, under the status bar and the navigation bar.
- * The page plays its own opening, and the window behind it has the same blue, so there is no jump.
+ * The opening is drawn by the app itself (Opening.kt), and the page loads behind it.
  * Google does not allow signing in inside an app's own page, so signing in opens the browser and comes back.
  */
 class Main : Activity() {
     private lateinit var root: FrameLayout
     private lateinit var web: WebView
     private var errorBox: View? = null
+    private var opening: Opening? = null
+    private var asked = false
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pendingToken: String? = null
     private var pageReady = false
@@ -73,7 +66,7 @@ class Main : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         topPx = systemSize("status_bar_height"); bottomPx = systemSize("navigation_bar_height")
-        root = FrameLayout(this).apply { background = Opening() }
+        root = FrameLayout(this).apply { setBackgroundColor(Opening.FLAT) }
         setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -83,10 +76,41 @@ class Main : Activity() {
             sendInsets()
             WindowInsetsCompat.CONSUMED
         }
-        buildWeb()
         takeToken(intent)
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            opening = Opening(this, onStart = ::openPage, onOpen = ::showApp, onEnd = ::endOpening)
+            root.addView(opening, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            root.postDelayed(::openPage, 700)
+            root.postDelayed({ opening?.go() }, 15000)   // whatever happens, never stay on the opening
+        } else openPage()
+    }
+
+    /** The page starts loading once the opening is already moving. */
+    private fun openPage() {
+        if (::web.isInitialized || isDestroyed) return
+        buildWeb()
+        if (opening != null) web.alpha = 0f              // not drawn while the check spins
         web.loadUrl(BuildConfig.HOME)
     }
+
+    /** The page is loaded: it is drawn behind the resting check, and then the light opens onto it. */
+    private fun pageLoaded() {
+        val o = opening
+        if (o == null) { showApp(); return }
+        if (asked) return
+        asked = true
+        web.alpha = 1f
+        web.postVisualStateCallback(1, object : WebView.VisualStateCallback() {
+            override fun onComplete(id: Long) { web.postOnAnimation { web.postOnAnimation { o.go() } } }
+        })
+        root.postDelayed({ o.go() }, 1200)
+    }
+
+    private fun showApp() {
+        if (::web.isInitialized) { web.alpha = 1f; web.evaluateJavascript("window.openApp&&openApp()", null) }
+    }
+
+    private fun endOpening() { opening?.let { root.removeView(it) }; opening = null }
 
     @SuppressLint("DiscouragedApi", "InternalInsetResource")
     private fun systemSize(name: String): Int {
@@ -175,6 +199,9 @@ class Main : Activity() {
         @JavascriptInterface fun top(): Float = topPx / density
         @JavascriptInterface fun bottom(): Float = bottomPx / density
 
+        /** The page is loaded and may be shown; the app answers with openApp() when its opening is over. */
+        @JavascriptInterface fun loaded() = runOnUiThread { pageLoaded() }
+
         /** The opening is over and the app shows: dark icons on the light bottom. */
         @JavascriptInterface fun ready() = runOnUiThread {
             pageReady = true
@@ -248,6 +275,7 @@ class Main : Activity() {
     /** Only when the very first opening has no internet; later the page opens from its saved copy. */
     private fun showError() {
         if (errorBox != null) return
+        opening?.stop(); endOpening(); web.alpha = 1f
         web.visibility = View.INVISIBLE
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(32), 0, dp(32), 0) }
         box.addView(TextView(this).apply { text = "אין חיבור לאינטרנט"; textSize = 24f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setTypeface(typeface, android.graphics.Typeface.BOLD) })
@@ -264,28 +292,12 @@ class Main : Activity() {
     /** Back closes what is open in the app; from the main screen the app steps aside and stays ready. */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (errorBox == null && web.canGoBack()) web.goBack() else moveTaskToBack(true)
+        if (errorBox == null && ::web.isInitialized && web.canGoBack()) web.goBack() else moveTaskToBack(true)
     }
 
     override fun onDestroy() {
-        root.removeView(web); web.destroy()
+        opening?.stop()
+        if (::web.isInitialized) { root.removeView(web); web.destroy() }
         super.onDestroy()
-    }
-
-    /** The very same blue as the page's opening: linear-gradient(155deg,#2A5CFF,#1233B8). */
-    private class Opening : Drawable() {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-        override fun onBoundsChange(b: android.graphics.Rect) {
-            val a = Math.toRadians(155.0)
-            val w = b.width().toDouble(); val h = b.height().toDouble()
-            val half = (abs(w * sin(a)) + abs(h * cos(a))) / 2
-            val dx = (sin(a) * half).toFloat(); val dy = (-cos(a) * half).toFloat()
-            val cx = b.exactCenterX(); val cy = b.exactCenterY()
-            paint.shader = LinearGradient(cx - dx, cy - dy, cx + dx, cy + dy, Color.parseColor("#2A5CFF"), Color.parseColor("#1233B8"), Shader.TileMode.CLAMP)
-        }
-        override fun draw(c: Canvas) { c.drawRect(bounds, paint) }
-        override fun setAlpha(alpha: Int) {}
-        override fun setColorFilter(f: ColorFilter?) {}
-        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.OPAQUE
     }
 }
