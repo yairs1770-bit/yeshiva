@@ -14,16 +14,19 @@ A logcat -c
 A shell am start -W -n $P/.Main; S 00; sleep 1; S 01; sleep 1; S 02; sleep 8; S 03
 A shell am force-stop $P; sleep 1; A shell am start -W -n $P/.Main
 for i in 1 2 3 4 5 6; do S 1$i; done; sleep 4; S 17
+A shell am force-stop $P; sleep 1
+adb shell screenrecord --time-limit 9 --size 540x1200 /sdcard/open.mp4 & sleep 1.5
+A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/open.mp4 shots/open.mp4
 A shell dumpsys gfxinfo $P reset > /dev/null
-T 150 1100; T 300 1300; S 20                          # mark
-T 900 1100 2; S 21                                    # name -> late and note
+T 133 1190; T 300 1385; S 20                          # mark
+T 900 1190 2; S 21                                    # name -> late and note
 T 540 1900 2; S 22                                    # typing the note, with the keyboard
 A shell input text ok; sleep 1; S 23
 A shell input keyevent 4; sleep 1; A shell input keyevent 4; sleep 1; S 24
-T 760 2150 2; S 25; T 540 2130 2; S 26                # summary, share
-T 210 1700 6; S 27                                    # share an image: Android's own window
+T 760 2190 2; S 25; T 540 2130 2; S 26                # summary, share
+T 170 1837 8; S 27                                    # share an image: Android's own window
 A shell input keyevent 4; sleep 1; A shell input keyevent 4; sleep 1
-T 320 2150 2; S 28; T 540 980 2; S 29                 # grades, open an exam
+T 283 2190 2; S 28; T 700 1080 2; S 29                 # grades, open an exam
 A shell input swipe 200 1500 900 1500 200; sleep 2; S 30
 A shell dumpsys gfxinfo $P | sed -n '/Total frames/,/99th/p' | tee shots/frames.txt
 A logcat -d | grep -iE "AndroidRuntime|chromium.*(ERROR|Uncaught)|$P.*(Exception|FATAL)" | head -60 > shots/log.txt
