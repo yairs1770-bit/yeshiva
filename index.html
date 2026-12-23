@@ -150,8 +150,8 @@ button.m:active{filter:brightness(.94);}
 .sub2{font-size:15px;font-weight:400;color:var(--mut);display:block;line-height:22px;letter-spacing:0;}
 .modal-box h4{font-size:15px;font-weight:600;color:var(--mut);margin:18px 0 8px;}
 .mins{display:flex;gap:6px;overflow-x:auto;margin:0 -22px;padding:0 22px;touch-action:pan-x;}
-.mins button{border:none;flex:none;min-width:52px;height:48px;padding:0 12px;border-radius:16px;background:var(--field);color:var(--ink);font-size:17px;font-weight:600;}.mins .on,.nty .on{background:var(--grad)!important;color:#fff!important;}
-.nty{display:flex;gap:6px;margin-bottom:8px;}.nty button{border:none;flex:1;height:48px;border-radius:16px;background:var(--field);color:var(--mut);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;}.nty .msi{font-size:19px;}
+
+
 .sw{border:none;background:none;padding:0;display:flex;align-items:center;width:100%;height:56px;font-size:17px;font-weight:500;color:var(--ink);text-align:right;}.sw span:first-child{flex:1;}
 .tg{width:52px;height:32px;border-radius:16px;background:#D5DCEB;padding:4px;}.tg::after{content:"";display:block;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(16,42,120,.3);}.sw[aria-pressed=true] .tg{background:var(--bl);}.sw[aria-pressed=true] .tg::after{transform:translateX(-20px);}
 .lk{border:none;background:none;color:var(--bl);font-weight:600;font-size:14px;padding:10px;display:block;margin:4px auto 0;}
@@ -257,17 +257,21 @@ html.typing .sheet::after{top:14px;}html.typing .scr.on .ls{top:calc(var(--t) + 
 @media(max-height:720px){#roll{--b:150px;}.rs button{height:92px;padding-top:8px!important;}.rs i{height:28px;width:34px;border-radius:10px;margin-bottom:5px;}.rt{padding-top:12px;padding-bottom:7px;}.ra button{height:72px;}.rw b{font-size:52px;line-height:54px;}.rw span{font-size:27px;line-height:33px;}.rw svg{width:116px;}.rw{bottom:calc(48% + 12px);}}
 .rv2{position:absolute;left:50%;top:52%;pointer-events:none;}
 .sv.svn>*{animation:svS .24s cubic-bezier(.2,.8,.2,1);}@keyframes svS{from{opacity:0;transform:translateY(9px) scale(.8);}}
-/* a name opened in place */
-.an .mins{margin:0 -12px;padding:0 12px;}.an .mins button{height:44px;min-width:46px;border-radius:13px;padding:0 10px;font-size:16px;}.an .nty button{height:44px;border-radius:13px;}
-.an .mins .on,.an .nty .on{background:#DCE8FF!important;color:#1A4FD8!important;}
-.ntx{display:flex;align-items:center;gap:6px;}.ntx .ft{flex:1;min-width:0;min-height:48px;padding:12px 16px;border-radius:14px;}
+/* a name opened in place: its own piece of the same white card, with a small gap above and below */
 html.typing .scr.on .wk{display:none;}
-.an{box-shadow:inset 0 -1px 0 #E6EBF6;}.ls .an>.p{border-bottom:0;box-shadow:none;}.an>.p .nm>span{font-weight:600;}
-.an .fi{border-top:0;padding:0 12px 12px;}.na{display:flex;align-items:center;gap:8px;}
-.na>button{border:none;flex:1;min-width:0;height:42px;padding:0 4px;border-radius:13px;background:var(--field);color:#3C4766;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;}.na>button .msi{font-size:19px;color:#6B7796;}
-.na .set,.na .set .msi{color:#1A4FD8!important;}.na .on{background:#DCE8FF!important;color:#1A4FD8!important;font-weight:600!important;}.na .on .msi{color:#1A4FD8!important;}
-.nl{flex:none;width:109px;display:flex;}.nl button{position:relative;border:none;background:none;flex:1;height:42px;padding:0;font-size:14px;color:var(--mut);}.scr .nl .on{background:none!important;}.nl button::after{content:'';position:absolute;left:50%;bottom:5px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#1F57F0;transform:scaleX(0);transition:transform .18s;}.nl .on::after{transform:none;}
-.np{padding-top:10px;}.an .nty{margin-bottom:8px;}
+.ls .an{position:relative;padding:7px 0;overflow:visible;background:none;}.ls .an>.p{border-bottom:0;box-shadow:none;min-height:60px;}
+.gp{position:absolute;left:0;right:0;top:-16px;height:39px;z-index:1;pointer-events:none;--c:transparent 15.5px,var(--bg) 16px;background:radial-gradient(circle at 16px 0,var(--c)) 0 0/16px 16px,radial-gradient(circle at 0 0,var(--c)) 100% 0/16px 16px,linear-gradient(var(--bg),var(--bg)) 0 16px/100% 7px,radial-gradient(circle at 16px 16px,var(--c)) 0 100%/16px 16px,radial-gradient(circle at 0 16px,var(--c)) 100% 100%/16px 16px;background-repeat:no-repeat;}.gp:last-child{top:auto;bottom:-16px;}
+.an .nn{font-size:20.5px;font-weight:700;letter-spacing:-.2px;}.an>.p .nm>.msi{display:none;}.nn{transform-origin:100% 50%;}
+.an>.p .m{border-radius:12px;position:relative;}.an>.p .m0{margin-left:7px;}.pk::after{content:'';position:absolute;inset:-4px;border:2px solid var(--bl);border-radius:16px;}
+.an .fi{position:relative;border-top:0;padding:0 14px 18px;}.sub{margin:-4px 46px 0 0;font-size:14.5px;line-height:20px;color:var(--mut);}
+.na{display:flex;gap:10px;margin-top:14px;}
+.na>button{border:none;flex:1;min-width:0;height:56px;padding:0 4px;border-radius:28px;background:#fff;color:var(--ink);font-size:16.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;box-shadow:0 0 0 1px #E8EEFA,0 8px 18px -8px rgba(20,72,200,.38);transition:transform .14s;}.na>button:active{transform:scale(.97);}.na .msi{font-size:22px;color:#4C82F6;}
+.na .on{background:linear-gradient(120deg,#3B86FF,#1A50E6);color:#fff;box-shadow:0 8px 18px -8px rgba(20,72,200,.6);}.na .on .msi{color:#CFE6FF;}
+.np{padding-top:12px;}.np.note{padding-top:8px;}.np.gone{position:absolute;left:14px;right:14px;pointer-events:none;}
+.ru{display:block;width:100%;overflow:visible;direction:ltr;touch-action:none;cursor:pointer;outline-offset:4px;}.ru text{font-size:13.5px;fill:#5A6480;}.ru .on{font-size:16px;font-weight:700;fill:#1A4FD8;}
+.ty{display:flex;justify-content:center;gap:14px;}.ty button{border:none;background:none;height:46px;padding:0 6px;display:flex;align-items:center;gap:7px;font-size:15.5px;color:var(--mut);}.ty .msi{font-size:21px;color:#A9BADD;}.ty .on{color:var(--ink);font-weight:700;}.ty .on .msi{color:#5B6BEB;}.ty .good.on .msi{color:#12A483;}.ty .bad.on .msi{color:#DB4860;}
+.ntx{display:flex;align-items:center;gap:4px;border-bottom:1.5px solid #D3DEF4;}.ntx:focus-within{border-color:var(--bl);}.ntx textarea{flex:1;min-width:0;border:0;background:none;outline:0;resize:none;min-height:46px;padding:11px 4px;font-size:16.5px;line-height:24px;color:var(--ink);field-sizing:content;overflow:hidden;}.ntx textarea::placeholder{color:#7784A6;}
+.has-gone{position:relative;}.ls .an.gone{position:absolute;top:-7px;left:0;right:0;pointer-events:none;}.an.gone>.p{visibility:hidden;}
 /* ===== Sheets ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(10,24,84,.46);display:flex;align-items:flex-end;justify-content:center;z-index:900;animation:fadeIn .2s ease;}
 .modal-bg.top{z-index:960;}
@@ -899,7 +903,7 @@ function checkEnd(ls){ const room = listRoom(ls); if(room>PULL){ const left = ro
   let y0 = 0, x0 = 0, ls = null;
   document.addEventListener('scroll', e=>{ if(UI.tab==='attendance' && e.target.matches && e.target.matches('#s-attendance .ls')) checkEnd(e.target); }, {passive:true, capture:true});
   document.addEventListener('touchstart', e=>{
-    const s = e.touches.length===1 && e.target.closest && !e.target.closest('.wk,.top') && e.target.closest('#s-attendance');
+    const s = e.touches.length===1 && e.target.closest && !e.target.closest('.wk,.top,.ru') && e.target.closest('#s-attendance');
     ls = s ? s.querySelector('.ls') : null;
     if(ls && listRoom(ls)>PULL) ls = null;
     if(ls){ x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
@@ -1098,9 +1102,10 @@ function renderAttendanceTab(){
   cls.students.forEach((s,i)=>{
     const E = lessons.map(l=>getEntry(UI.date, s.id, l));
     const notes = E.filter(e=>e.noteText||e.noteType).map(e=>ic(NOTE_ICON[e.noteType||'neutral'],'fill')).join('');
-    const line = `<div class="p"><button class="nm" onclick="toggleNote(this,'${s.id}')" aria-expanded="${!!open && open.studentId===s.id}" aria-label="${escapeHtml(s.name)}, איחור והערה">${avatar(s,i)}<span>${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
-      `<button class="${markClass(lessonW(i),e)}" id="mk_${s.id}_${lessons[i]}" onclick="toggleArrived('${s.id}','${lessons[i]}')" aria-pressed="${e.arrived}" aria-label="${escapeHtml(s.name)}, ${lessonLabel(lessons[i])}">${markInner(e)}</button>`).join('')}</div>`;
-    parts.push(open && open.studentId===s.id ? `<div class="an x op">${line}${renderNoteFold()}</div>` : line);
+    const isOpen = !!open && open.studentId===s.id, pick = isOpen && lessons.length>1;
+    const line = `<div class="p"><button class="nm" onclick="toggleNote(this,'${s.id}')" aria-expanded="${isOpen}" aria-label="${escapeHtml(s.name)}, איחור והערה">${avatar(s,i)}<span class="nn">${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
+      `<button class="${markClass(lessonW(i),e)} ${pick&&open.lesson===lessons[i]?'pk':''}" id="mk_${s.id}_${lessons[i]}" onclick="${pick?'pickLesson':'toggleArrived'}('${s.id}','${lessons[i]}')" aria-pressed="${e.arrived}" aria-label="${escapeHtml(s.name)}, ${lessonLabel(lessons[i])}">${markInner(e)}</button>`).join('')}</div>`;
+    parts.push(isOpen ? `<div class="an x op"><i class="gp"></i>${line}${renderNoteFold()}<i class="gp"></i></div>` : line);
   });
   const all = l=>cls.students.every(s=>getEntry(UI.date,s.id,l).arrived);
   const bar = `<div class="hd">${hdTitle('how_to_reg','נוכחות')}
@@ -1141,13 +1146,17 @@ function markAllPresent(lesson){
   cls.students.forEach(s=>{ if(getEntry(UI.date, s.id, lesson).arrived!==before[s.id]) markArrivedAnim(s.id, lesson); });
   saveDB(); render();
 }
-const LATE_MINUTES = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,20,25,30,45,60];
-/* a tap on a name opens its row downwards: how late, and a note, for each lesson. Everything is saved at once */
+/* a tap on a name opens its row in place: how late, and a note, for the lesson that is framed. Everything is saved at once */
 function toggleNote(btn, studentId){
-  const card = btn.closest('.an') || btn.closest('.p'), same = UI.openNote && UI.openNote.studentId===studentId;
+  const same = UI.openNote && UI.openNote.studentId===studentId;
   if(document.activeElement && document.activeElement.id==='noteText') document.activeElement.blur();
-  toggleFold(card, ()=>{ commitNote(); UI.openNote = same ? null : {studentId, lesson:lessonsList()[0], date:UI.date, cls:DB.activeClassId, part:null, draft:null}; });
-  if(!same) revealNote();
+  noteMotion(()=>{ commitNote(); UI.openNote = same ? null : {studentId, lesson:lessonsList()[0], date:UI.date, cls:DB.activeClassId, part:null, draft:null}; render(); }, btn.closest('.p'));
+}
+function setNotePart(part){ noteMotion(()=>{ const n = UI.openNote; commitNote(); n.part = n.part===part ? null : part; render(); }); }
+/* in an open row with two lessons: the other check is chosen first, the framed one is marked */
+function pickLesson(studentId, lesson){
+  if(UI.openNote.lesson===lesson) toggleArrived(studentId, lesson);
+  else noteMotion(()=>{ commitNote(); UI.openNote.lesson = lesson; render(); });
 }
 function revealNote(){
   // a name low on the screen: bring all of its row above the bottom bar
@@ -1155,18 +1164,46 @@ function revealNote(){
   const by = Math.min(box.bottom - room, box.top - ls.getBoundingClientRect().top);
   if(by>0) ls.scrollBy({top:by, behavior:reduceMotion ? 'instant' : 'smooth'});
 }
-/* the two buttons of an open name: each opens only its own part, and the rows below move with it */
-function setNotePart(part){
-  const n = UI.openNote, h0 = document.querySelector('.an').offsetHeight;
-  commitNote(); n.part = n.part===part ? null : part; render();
-  const an = document.querySelector('.an'), d = an.offsetHeight - h0;
-  if(d && !reduceMotion){
-    const E = {duration:240, easing:'cubic-bezier(.2,.8,.2,1)'}, all = [...an.parentElement.children], i = all.indexOf(an);
-    if(d>0) an.animate([{clipPath:`inset(0 0 ${d}px 0)`},{clipPath:'inset(0)'}], E);
-    all.slice(i+1, i+12).forEach(x=>x.animate([{transform:`translateY(${-d}px)`},{transform:'none'}], E));
-    const p = an.querySelector('.np'); if(p) p.animate([{opacity:0},{opacity:1}], E);
+/* the row grows out of the student: its lower edge travels down, the rows below go with it, and what is inside arrives softly.
+   Only transform, opacity and clip-path move */
+function noteMotion(change, tapped){
+  const ls = scr('attendance').querySelector('.ls'), line = x=>x.classList.contains('an') ? x.querySelector('.p') : x;
+  const old = [...ls.children].map(x=>line(x).getBoundingClientRect().top), at = tapped ? [...ls.children].findIndex(x=>line(x)===tapped) : -1;
+  const was = ls.querySelector('.an'), wasAt = was ? [...ls.children].indexOf(was) : -1, wasH = was ? was.querySelector('.fi').offsetHeight : 0, wasPart = was && was.querySelector('.np'), partTop = wasPart ? wasPart.offsetTop : 0;
+  change();
+  const kids = [...ls.children], now = ls.querySelector('.an'), nowAt = now ? kids.indexOf(now) : -1;
+  if(wasAt>=0 && wasAt<at) ls.scrollTop += line(kids[at]).getBoundingClientRect().top - old[at];   // one above it closed: stay under the finger
+  const tops = kids.map(x=>line(x).getBoundingClientRect().top), seen = ls.getBoundingClientRect();
+  if(now) revealNote();
+  if(reduceMotion || kids.length!==old.length) return;
+  const E = {duration:320, easing:'cubic-bezier(.3,.7,.1,1)'}, hold = {...E, fill:'forwards'};
+  kids.forEach((x,i)=>{ const d = old[i]-tops[i]; if(Math.abs(d)>.5 && Math.min(old[i],tops[i])<seen.bottom+80 && Math.max(old[i],tops[i])>seen.top-400) x.animate([{transform:`translateY(${d}px)`},{transform:'none'}], E); });
+  const soft = (x, delay, from)=>x && x.animate([{opacity:0,transform:from},{opacity:1,transform:'none'}], {duration:240, delay, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards'});
+  if(wasAt>=0 && wasAt!==nowAt){   // the one that closes
+    const g = was, row = kids[wasAt], [a,b] = g.querySelectorAll('.gp');
+    g.classList.add('gone'); g.inert = true; g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+    row.append(g); row.classList.add('has-gone');
+    g.querySelector('.fi').animate([{clipPath:'inset(0)',opacity:1},{clipPath:`inset(0 0 ${wasH}px 0)`,opacity:0}], hold);
+    a.animate([{opacity:1},{opacity:0}], hold);
+    b.animate([{transform:'none',opacity:1},{opacity:1,offset:.6},{transform:`translateY(${-wasH}px)`,opacity:0}], hold).onfinish = ()=>{ g.remove(); row.classList.remove('has-gone'); };
+    row.querySelector('.nn').animate([{transform:'scale(1.2)'},{transform:'none'}], E);
   }
-  if(n.part){ showChosenMinutes(); revealNote(); }
+  if(!now) return;
+  const fi = now.querySelector('.fi'), h0 = wasAt===nowAt ? wasH : 0, d = fi.offsetHeight-h0, [a,b] = now.querySelectorAll('.gp');
+  if(d>0) fi.animate([{clipPath:`inset(0 -12px ${d}px -12px)`},{clipPath:'inset(0 -12px 0 -12px)'}], E);
+  if(d) b.animate([{transform:`translateY(${-d}px)`},{transform:'none'}], E);
+  if(wasAt!==nowAt){
+    [a,b].forEach(x=>x.animate([{opacity:0},{opacity:1}], {duration:150}));
+    now.querySelector('.nn').animate([{transform:'scale(.83)'},{transform:'none'}], E);
+    soft(now.querySelector('.sub'), 60, 'translateY(-4px)');
+    now.querySelectorAll('.na>button').forEach((x,i)=>soft(x, 90+i*55, 'translateY(-8px) scale(.94)'));
+    return;
+  }
+  const np = now.querySelector('.np');
+  if(d || !!np!==!!wasPart || (np && np.className!==wasPart.className)){
+    soft(np, 50, 'translateY(-6px)');
+    if(wasPart){ wasPart.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); wasPart.inert = true; wasPart.classList.add('gone'); wasPart.style.top = partTop+'px'; fi.append(wasPart); wasPart.animate([{opacity:1},{opacity:0}], {duration:130, fill:'forwards'}).onfinish = ()=>wasPart.remove(); }
+  }
 }
 function noteEntry(){ const n = UI.openNote; return getEntry(n.date, n.studentId, n.lesson); }
 function noteDraft(){
@@ -1181,12 +1218,37 @@ function commitNote(){
   n.draft = null;
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) commitNote(); });
-function showChosenMinutes(){
-  const m = document.querySelector('.an .mins'), on = m && m.querySelector('.on'); if(!on) return;
-  const a = on.getBoundingClientRect(), b = m.getBoundingClientRect(); m.scrollLeft += a.left+a.width/2-b.left-b.width/2;
+/* the minutes: a ruler to drag. Every minute up to 30, and then 45 and 60 */
+const rulerSpot = m=>m<=30 ? m : 30+(m-30)/3, rulerX = m=>324-rulerSpot(m)*7.8;
+function rulerInner(m){
+  const stops = [...Array(31).keys(),45,60], big = x=>x%5===0, s = rulerSpot(m);
+  return stops.map(x=>`<line x1="${rulerX(x)}" x2="${rulerX(x)}" y1="${big(x)?18:21}" y2="${big(x)?30:27}" stroke="${m&&x<=m?'#1F57F0':'#C6D3EE'}" stroke-width="${big(x)?1.8:1.2}" stroke-linecap="round"/>`+
+      (big(x) && Math.abs(rulerSpot(x)-s)>=(x===0||m===0?4:3) ? `<text x="${rulerX(x)}" y="53" text-anchor="middle">${x||'בזמן'}</text>` : '')).join('')+
+    `<text class="on" x="${rulerX(m)}" y="53" text-anchor="middle">${m||'בזמן'}</text><circle cx="${rulerX(m)}" cy="24" r="12" fill="#fff" stroke="#C9DAFF" stroke-width="1.5"/><circle cx="${rulerX(m)}" cy="24" r="6" fill="#1F57F0"/>`;
 }
-function redrawNote(){ const m = document.querySelector('.an .mins'), x = m ? m.scrollLeft : 0; render(); const k = document.querySelector('.an .mins'); if(k) k.scrollLeft = x; }
-function setNoteLesson(lesson){ commitNote(); UI.openNote.lesson = lesson; render(); showChosenMinutes(); }
+const lateWords = m=>m===1 ? 'דקה' : m+' דקות';
+const noteState = e=>e.late ? (e.minutesLate ? 'איחר '+lateWords(e.minutesLate) : 'איחר') : e.arrived ? 'הגיע בזמן' : 'לא סומן';
+let rulerDrag = null;
+function rulerMinute(ev){
+  const b = document.getElementById('lateRuler').getBoundingClientRect(), at = Math.max(0, Math.min(40, (324-(ev.clientX-b.left)/b.width*336)/7.8));
+  return at<=30 ? Math.round(at) : at<32.5 ? 30 : at<37.5 ? 45 : 60;
+}
+function rulerShow(m){
+  const el = document.getElementById('lateRuler'); if(!el || rulerDrag===m) return;
+  rulerDrag = m; el.innerHTML = rulerInner(m); el.setAttribute('aria-valuenow', m);
+  document.querySelector('.an .na button span').textContent = m ? lateWords(m) : 'איחור';
+}
+document.addEventListener('pointerdown', ev=>{ const el = ev.target.closest && ev.target.closest('#lateRuler'); if(!el) return; ev.preventDefault(); el.setPointerCapture(ev.pointerId); rulerDrag = null; rulerShow(rulerMinute(ev)); });
+document.addEventListener('pointermove', ev=>{ if(rulerDrag!==null) rulerShow(rulerMinute(ev)); });
+document.addEventListener('pointerup', ()=>{ if(rulerDrag!==null){ const m = rulerDrag; rulerDrag = null; if(UI.openNote) setLate(m); } });
+document.addEventListener('pointercancel', ()=>{ if(rulerDrag!==null){ rulerDrag = null; const m = UI.openNote && noteEntry(); if(m){ rulerShow(m.late ? m.minutesLate||0 : 0); rulerDrag = null; } } });
+document.addEventListener('keydown', ev=>{
+  if(ev.target.id!=='lateRuler' || !/^Arrow/.test(ev.key)) return;
+  ev.preventDefault(); const e = noteEntry(), m = e.late ? e.minutesLate||0 : 0, up = /Left|Up/.test(ev.key);
+  setLate(up ? (m<30 ? m+1 : m<45 ? 45 : 60) : (m>45 ? 45 : m>30 ? 30 : Math.max(0,m-1)));
+  document.getElementById('lateRuler').focus();
+});
+function redrawNote(){ render(); }
 function setNoteType(type){ const d = noteDraft(); d.type = d.type===type ? null : type; commitNote(); redrawNote(); }
 function setLate(val){
   const e = noteEntry(); commitNote();
@@ -1195,13 +1257,13 @@ function setLate(val){
 }
 function clearNoteAttendance(){ const d = noteDraft(); d.type = null; d.text = ''; commitNote(); redrawNote(); }
 function renderNoteFold(){
-  const n = UI.openNote, e = noteEntry(), d = noteDraft(), type = d.type, has = e.noteText||e.noteType;
-  const b = (part, icon, label, set)=>`<button class="${n.part===part?'on':''} ${set?'set':''}" aria-expanded="${n.part===part}" onclick="setNotePart('${part}')">${icon}<span>${label}</span></button>`;
-  const late = `<div class="np"><div class="mins"><button class="${e.late?'':'on'}" aria-pressed="${!e.late}" onclick="setLate(0)">ללא</button>${LATE_MINUTES.map(m=>`<button class="${e.late&&e.minutesLate===m?'on':''}" aria-pressed="${!!e.late&&e.minutesLate===m}" aria-label="${m} דקות" onclick="setLate(${m})">${m}</button>`).join('')}</div></div>`;
-  const note = `<div class="np"><div class="nty">${[['good','טובה'],['neutral','הערה'],['bad','רעה']].map(([t,l])=>`<button class="${type===t?'on':''}" aria-pressed="${type===t}" onclick="setNoteType('${t}')">${ic(NOTE_ICON[t],'fill')}${l}</button>`).join('')}</div>
-    <div class="ntx"><textarea class="ft" id="noteText" rows="1" placeholder="כתיבת הערה קצרה" oninput="noteDraft().text=this.value" onchange="commitNote()">${escapeHtml(d.text)}</textarea>${has ? `<button class="ib" onclick="clearNoteAttendance()" aria-label="מחיקת ההערה">${ic('delete')}</button>` : ''}</div></div>`;
-  return `<div class="fi"><div class="na">${b('late', ic('schedule'), e.late ? `איחור ${e.minutesLate||''}′` : 'איחור', e.late)}${b('note', ic(NOTE_ICON[e.noteType||'neutral'], has?'fill':''), 'הערה', has)}
-    ${lessonsList().length>1 ? `<div class="nl" role="group" aria-label="שיעור">${[['l1','ראשון'],['l2','שני']].map(([l,t])=>`<button class="${l===n.lesson?'on':''}" aria-pressed="${l===n.lesson}" onclick="setNoteLesson('${l}')">${t}</button>`).join('')}</div>` : ''}</div>${n.part==='late' ? late : n.part==='note' ? note : ''}</div>`;
+  const n = UI.openNote, e = noteEntry(), d = noteDraft(), type = d.type, has = e.noteText||e.noteType, m = e.late ? e.minutesLate||0 : 0;
+  const b = (part, icon, label)=>`<button class="${n.part===part?'on':''}" aria-expanded="${n.part===part}" onclick="setNotePart('${part}')">${icon}<span>${label}</span></button>`;
+  const late = `<div class="np late"><svg class="ru" id="lateRuler" viewBox="0 0 336 60" role="slider" tabindex="0" aria-label="דקות איחור" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${m}">${rulerInner(m)}</svg></div>`;
+  const note = `<div class="np note"><div class="ty">${[['good','טובה'],['neutral','הערה'],['bad','רעה']].map(([t,l])=>`<button class="${t} ${type===t?'on':''}" aria-pressed="${type===t}" onclick="setNoteType('${t}')">${ic(NOTE_ICON[t],'fill')}${l}</button>`).join('')}</div>
+    <div class="ntx"><textarea id="noteText" rows="1" aria-label="כתיבת הערה" placeholder="כתיבת הערה קצרה" oninput="noteDraft().text=this.value" onchange="commitNote()">${escapeHtml(d.text)}</textarea>${has ? `<button class="ib" onclick="clearNoteAttendance()" aria-label="מחיקת ההערה">${ic('delete')}</button>` : ''}</div></div>`;
+  const which = lessonsList().length>1 ? `שיעור ${n.lesson==='l2'?'שני':'ראשון'}, ` : '';
+  return `<div class="fi"><p class="sub">${which}${noteState(e)}</p><div class="na">${b('late', ic('schedule'), e.late ? (m ? lateWords(m) : 'איחור') : 'איחור')}${b('note', ic(has ? NOTE_ICON[e.noteType||'neutral'] : 'edit', has?'fill':''), has ? {good:'הערה טובה',bad:'הערה רעה'}[e.noteType]||'הערה' : 'הערה')}</div>${n.part==='late' ? late : n.part==='note' ? note : ''}</div>`;
 }
 
 /* ===================== GRADES TAB ===================== */
@@ -2447,7 +2509,7 @@ function renderShareMenuModal(){
     if(e.touches.length!==1 || !t.closest || !t.closest('.scr') || document.querySelector('#ov > .modal-bg')) return;
     const p = e.touches[0];
     if(t.closest('.wk')){ WK = {x:p.clientX, y:p.clientY}; return; }
-    if(t.closest('input,textarea,.cs,.mins') || document.documentElement.classList.contains('typing')) return;
+    if(t.closest('input,textarea,.cs,.mins,.ru') || document.documentElement.classList.contains('typing')) return;
     const cur = TABS.findIndex(x=>x.id===UI.tab), on = scr(UI.tab);
     PG = {x0:p.clientX, y0:p.clientY, cur, on, side:0, tgt:-1, pane:null, x:0, W:on.offsetWidth, pts:[[performance.now(), p.clientX]], locked:false};
   }, {passive:true});
