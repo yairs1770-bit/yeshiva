@@ -255,6 +255,7 @@ html.typing .sheet::after{top:14px;}html.typing .scr.on .ls{top:calc(var(--t) + 
 .rs b,.rs small{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:19px;}.rs b{font-size:15px;font-weight:600;}.rs small{font-size:13px;color:var(--mut);}
 .rs i{font-style:normal;width:36px;height:36px;border-radius:12px;margin-bottom:8px;display:grid;place-items:center;font-size:14px;font-weight:600;background:#E4EAF6;flex:none;}.rs i.y{background:#DCE8FF;color:#1F57F0;}.rs i.l{background:#fff;color:#1A4FD8;box-shadow:inset 0 0 0 1.5px #B9CEFB;direction:ltr;}.rs i.n{background:#FFE3E3;color:#B3261E;}
 @media(max-height:720px){#roll{--b:150px;}.rs button{height:92px;padding-top:8px!important;}.rs i{height:28px;width:34px;border-radius:10px;margin-bottom:5px;}.rt{padding-top:12px;padding-bottom:7px;}.ra button{height:72px;}.rw b{font-size:52px;line-height:54px;}.rw span{font-size:27px;line-height:33px;}.rw svg{width:116px;}.rw{bottom:calc(48% + 12px);}}
+.rv2{position:absolute;left:50%;top:52%;pointer-events:none;}
 /* ===== Sheets ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(10,24,84,.46);display:flex;align-items:flex-end;justify-content:center;z-index:900;animation:fadeIn .2s ease;}
 .modal-bg.top{z-index:960;}
@@ -322,6 +323,7 @@ const finish=()=>{bar.content=APP_BAR;stage.remove();};
 try{
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!stage.animate){finish();return Promise.resolve(()=>{});}
 const T={in:.10,spin:1.50,flood0:2.05,flood1:2.70,app:2.58,end:2.75};
+window.foldEngine=engine;   // the roll call uses the same check
 function engine(T){
   const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t, sm=t=>{t=cl(t);return t*t*(3-2*t)};
   const rgb=(a,b,t)=>a.map((v,i)=>Math.round(mix(v,b[i],t))), css=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -1782,6 +1784,8 @@ function seenIn(lesson){ return rollSeen[rollKey(lesson)] || (rollSeen[rollKey(l
 function lessonDone(lesson){
   if(isDayLocked(UI.date)) return true;
   const st = getClass().students, seen = seenIn(lesson);
+  // a roll call that was closed in the middle goes on before the next lesson begins
+  if(seen.size && st.some(s=>!seen.has(s.id) && !getEntry(UI.date, s.id, lesson).arrived)) return false;
   return st.every(s=>seen.has(s.id)) || st.filter(s=>getEntry(UI.date, s.id, lesson).arrived).length*2 >= st.length;
 }
 function dayDone(){ return lessonsList().every(lessonDone); }
@@ -1795,6 +1799,7 @@ function openRoll(){
   rollStart(lessonsList().find(l=>!lessonDone(l)) || lessonsList()[0]);
   let el = document.getElementById('roll');
   if(!el){ el = document.createElement('section'); el.id = 'roll'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','רישום נוכחות'); document.getElementById('app').appendChild(el); }
+  foldReady();
   drawRoll();
   void el.offsetWidth;
   el.classList.add('x');
@@ -1803,6 +1808,7 @@ function openRoll(){
 function closeRoll(){
   if(!ROLL) return;
   clearTimeout(ROLL.t); ROLL = null;
+  if(FOLD){ const w = FOLD.w; FOLD = null; setTimeout(()=>w.terminate(), 500); }
   document.getElementById('roll').classList.remove('x');
   render();
 }
@@ -1819,7 +1825,32 @@ function rollMark(kind, minutes){
   if(end && dayDone()){ if(!cls.locks) cls.locks = {}; cls.locks[UI.date] = true; }
   saveDB();
   ROLL.i++; ROLL.late = false; drawRoll('in');
-  if(end) ROLL.t = setTimeout(closeRoll, 1250);
+  if(end) ROLL.t = setTimeout(closeRoll, foldPlay() ? 2350 : 1250);
+}
+/* the folded check of the opening screen, drawn by the same code in a worker. It is prepared while names are called */
+let FOLD = null;
+function foldReady(){
+  if(reduceMotion || !window.foldEngine || !window.Worker || !HTMLCanvasElement.prototype.transferControlToOffscreen) return;
+  const S = .44, w = 580*S, h = 570*S, dpr = Math.min(window.devicePixelRatio||1, 2.5), cv = document.createElement('canvas');
+  cv.className = 'rv2'; cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  cv.style.cssText = `width:${w}px;height:${h}px;margin:${150*S-h}px 0 0 ${-w/2}px;transform-origin:50% ${h-150*S}px`;
+  try{
+    const code = `const T={in:0,spin:1.5,flood0:98,flood1:99},E=(${foldEngine})(T);let t0=0,run=0;const now=()=>performance.timeOrigin+performance.now();
+      const loop=n=>{if(n!==run)return;const t=(now()-t0)/1000;E.draw(Math.max(0,Math.min(t,2.3)));if(t<2.3)requestAnimationFrame(()=>loop(n));};
+      onmessage=e=>{if(e.data.cv){E.init(e.data.cv,e.data.s);for(const t of [.3,.9,2.2,0])E.draw(t);postMessage(1);}else{t0=e.data.t0;loop(++run);}};`;
+    const url = URL.createObjectURL(new Blob([code],{type:'text/javascript'})), wk = new Worker(url), off = cv.transferControlToOffscreen(), f = FOLD = {w:wk, cv, ok:false};
+    wk.onmessage = ()=>{ f.ok = true; URL.revokeObjectURL(url); };
+    wk.postMessage({cv:off, s:S*dpr}, [off]);
+  }catch(_){ FOLD = null; }
+}
+function foldPlay(){
+  if(!FOLD || !FOLD.ok) return false;
+  const el = document.getElementById('roll');
+  el.querySelectorAll('.rw').forEach(x=>x.remove());
+  el.appendChild(FOLD.cv);
+  FOLD.w.postMessage({t0:performance.timeOrigin+performance.now()+30});
+  FOLD.cv.animate([{opacity:0,transform:'translateY(-110px) scale(.62)'},{opacity:1,offset:.4},{opacity:1,transform:'none'}], {duration:420, delay:30, easing:'cubic-bezier(.215,.61,.355,1)', fill:'both'});
+  return true;
 }
 function splitName(name){ const w = name.trim().split(/\s+/); return w.length<2 ? [name, ''] : [w.slice(0,-1).join(' '), w[w.length-1]]; }
 function drawRoll(move){
@@ -1833,7 +1864,7 @@ function drawRoll(move){
   el.innerHTML = `<div class="rg"></div><div class="rv"></div>
     <div class="rh"><span>${escapeHtml(cls.name)}<small>${hebrewDateStr(isoToDate(UI.date))}</small></span>${lessons.length>1 ? `<div class="rl">${lessons.map((l,i)=>`<button class="${l===L?'on':''}" aria-pressed="${l===L}" onclick="rollLesson('${l}')">${i?'שני':'ראשון'}</button>`).join('')}</div>` : ''}<button class="rc" onclick="closeRoll()" aria-label="חזרה לרשימה">${ic('close')}</button></div>
     <div class="rf"></div><div class="rw ${long?'lg':''} mr" aria-hidden="true">${who}</div><div class="rw ${long?'lg':''} ${move||''}" aria-live="polite">${who}</div>${act}
-    <div class="rb"><div class="rt"><b>${s ? `${ROLL.i+1} מתוך ${st.length}` : 'הרישום הושלם'}</b>נשמר אוטומטית</div><div class="rs">${st.map((t,k)=>{
+    <div class="rb"><div class="rt"><b>${s ? `${ROLL.i+1} מתוך ${st.length}` : (lessons.length>1 ? lessonLabel(L)+' נרשם' : 'הרישום הושלם')}</b>נשמר אוטומטית</div><div class="rs">${st.map((t,k)=>{
       const e = getEntry(UI.date, t.id, L), m = e.arrived ? (e.late ? `<i class="l">${e.minutesLate||''}′</i>` : `<i class="y">${ic('check')}</i>`) : (seen.has(t.id)||done) ? `<i class="n">${ic('close')}</i>` : '<i></i>', [f,g] = splitName(t.name);
       return `<button class="${k===ROLL.i?'cur':''}" onclick="rollTo(${k})" aria-label="${escapeHtml(t.name)}">${m}<b>${escapeHtml(f)}</b><small>${escapeHtml(g)}</small></button>`; }).join('')}</div></div>`;
   const n = el.querySelector('.rs'), c = n.querySelector('.cur');
