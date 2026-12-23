@@ -19,10 +19,11 @@ adb shell screenrecord --time-limit 9 --size 540x1200 /sdcard/open.mp4 & sleep 1
 A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/open.mp4 shots/open.mp4
 A shell dumpsys gfxinfo $P reset > /dev/null
 T 133 1190; T 300 1385; S 20                          # mark
-T 900 1190 2; S 21                                    # name -> late and note
-T 540 1900 2; S 22                                    # typing the note, with the keyboard
+T 900 1190 2; S 21                                    # name -> its row opens in place
+T 800 1458 2; A shell input swipe 960 1650 700 1650 400; sleep 1; S 2a   # late: drag the minutes
+T 270 1458 2; T 640 1734 2; S 22                      # typing the note, with the keyboard
 A shell input text ok; sleep 1; S 23
-A shell input keyevent 4; sleep 1; A shell input keyevent 4; sleep 1; S 24
+A shell input keyevent 4; sleep 1; S 2b; T 900 1190 2; S 24
 T 760 2190 2; S 25; T 540 2130 2; S 26                # summary, share
 T 170 1837 8; S 27                                    # share an image: Android's own window
 A shell input keyevent 4; sleep 1; A shell input keyevent 4; sleep 1
