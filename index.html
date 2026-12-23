@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>יומן נוכחות</title>
+<title>ניהול כיתה</title>
 <meta name="theme-color" content="#2A5CFF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -15,53 +15,23 @@
 <link rel="preconnect" href="https://www.gstatic.com">
 <style>
 :root{
-  /* Layout: soft color-wash background, glass cards, week strip on top, floating bottom nav */
-  --bg:#F4F5FB;
-  --surface:rgba(255,255,255,.82);
-  --surface-solid:#FFFFFF;
-  --surface-alt:#F1F2F8;
-  --surface-high:#E6E8F2;
-  --line:rgba(20,22,50,.07);
-  --text:#15172E;
-  --text-muted:#6C7089;
-  --primary:#5B4FE8;
-  --primary-dark:#3A2FB8;
-  --primary-light:#B9B3FA;
-  --primary-pale:#EEECFF;
-  --cyan:#14B8D4;
-  --grad:linear-gradient(135deg,#6D5BFF 0%,#4F7BFF 55%,#14B8D4 100%);
-  --success:#12B76A; --success-pale:#E3F8EE; --success-ink:#067647;
-  --warning:#E3A008; --warning-pale:#FEF6DC; --warning-ink:#8A6200;
-  --danger:#F04438;  --danger-pale:#FEE9E7;  --danger-ink:#B42318;
-  --pink:#EE46BC; --pink-pale:#FDEAF7;
-  --outline:#CDD0E0;
-  --border:#E3E5EF;
-  --radius:24px;
-  --radius-sm:12px;
-  --shadow:0 1px 2px rgba(21,23,46,.04),0 8px 24px rgba(21,23,46,.06);
-  --shadow-lg:0 12px 40px rgba(44,40,120,.18);
-  --font:'Rubik','Heebo',Arial,sans-serif;
+  --bg:#F0F4FC;--ink:#111B38;--mut:#5A6480;--bl:#1F57F0;--field:#EDF1F9;
+  --grad:linear-gradient(155deg,#4A8BFF,#1F57F0 55%,#1440CC);
+  --e1:0 1px 2px rgba(16,42,120,.05),0 6px 16px -6px rgba(16,42,120,.13);
+  --e2:0 2px 4px rgba(16,42,120,.08),0 16px 32px -8px rgba(16,42,120,.28);
+  --surface-solid:#fff;--text:#111B38;--text-muted:#5A6480;--primary:#1F57F0;--shadow-lg:0 12px 40px rgba(16,42,120,.2);
+  --font:'Google Sans','Rubik',Arial,sans-serif;
+  --sab:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;}
-body{
-  background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;
-  padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));
-}
-body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:
-    /* top edge in one even colour, the same as the phone's top bar (theme-color), so they join seamlessly */
-    linear-gradient(180deg, #DDE0F9 0px, rgba(221,224,249,0) 150px),
-    radial-gradient(520px 380px at 100% -5%, rgba(20,184,212,.20), transparent 70%),
-    radial-gradient(520px 420px at -10% 0%, rgba(109,91,255,.20), transparent 70%),
-    radial-gradient(500px 400px at 50% 110%, rgba(238,70,188,.10), transparent 70%);}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;}
 h1,h2,h3,.display{font-family:var(--font);}
 button{font-family:inherit;cursor:pointer;}
 input,select,textarea{font-family:inherit;}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 html:not(.app-ready) #app{opacity:0;}
 #app{transition:opacity .22s ease;}
-#app{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));}
 
 /* Material Symbols */
 .msi{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;
@@ -71,431 +41,166 @@ html:not(.app-ready) #app{opacity:0;}
 .msi.fill{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;}
 .msi.sm{font-size:18px;}
 
-/* ===== Top area ===== */
-.app-header{padding:18px 0 6px;position:relative;}
-.app-bar{display:flex;align-items:center;gap:10px;}
-.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--text-muted);flex:1;}
-.brand .logo{width:30px;height:30px;border-radius:10px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 12px rgba(91,79,232,.35);}
-.brand .logo .msi{font-size:18px;}
-.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);
-  display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;transition:transform .15s,background .15s;
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--shadow);}
-.icon-btn:active{transform:scale(.94);}
-.icon-btn .msi{font-size:22px;}
-.icon-btn.plain{border:none;background:transparent;box-shadow:none;backdrop-filter:none;}
-.hero-date{margin:18px 0 14px;}
-.hero-date .eyebrow{font-size:14px;color:var(--text-muted);font-weight:500;}
-.hero-date h1{margin:2px 0 0;font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-.3px;text-wrap:balance;}
-.hero-date h1 .today-tag{display:inline-block;vertical-align:middle;font-size:12px;font-weight:600;color:var(--primary);
-  background:var(--primary-pale);padding:4px 10px;border-radius:999px;margin-inline-start:8px;letter-spacing:0;}
-.class-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px -10px;padding:2px 16px 14px;}
-.class-chips::-webkit-scrollbar{display:none;}
-.class-chip{flex-shrink:0;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
-  color:var(--text);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(12px);}
-.class-chip.active{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(91,79,232,.28);}
-.class-chip.add{color:var(--text-muted);border-style:dashed;background:transparent;}
-
-/* week strip */
-.week{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 6px;
-  box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;gap:2px;}
-.week-days{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
-.wd{border:none;background:transparent;border-radius:16px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:3px;
-  color:var(--text);transition:background .15s;min-width:0;}
-.wd .l{font-size:11px;color:var(--text-muted);font-weight:500;}
-.wd .n{font-size:17px;font-weight:600;line-height:1.1;}
-.wd .g{font-size:10px;color:var(--text-muted);}
-.wd:hover{background:var(--surface-alt);}
-.wd.sel{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(91,79,232,.35);}
-.wd.sel .l,.wd.sel .g{color:rgba(255,255,255,.85);}
-.wd.today:not(.sel) .n{color:var(--primary);}
-.wd.today:not(.sel)::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--primary);}
-.wd.off{opacity:.4;}
-.wd.future{opacity:.25;pointer-events:none;}
-.week .nav{width:30px;height:30px;border:none;background:transparent;color:var(--text-muted);border-radius:50%;padding:0;
-  display:flex;align-items:center;justify-content:center;}
-.week .nav:disabled{opacity:.25;}
-.week .nav .msi{font-size:20px;}
-
-/* legacy header parts still used elsewhere */
-.date-nav{display:flex;align-items:center;gap:4px;background:var(--surface-alt);border-radius:999px;padding:4px;}
-.date-nav button{background:var(--surface-solid);border:none;color:var(--text);width:36px;height:36px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 2px rgba(21,23,46,.08);}
-.date-info{flex:1;text-align:center;}
-.date-info .greg{font-size:12px;color:var(--text-muted);}
-.date-info .heb{font-size:14px;font-weight:600;color:var(--text);}
-
-/* ===== Tabs ===== */
-.tabs{display:flex;gap:4px;margin:16px 0 14px;padding:5px;border-radius:20px;background:var(--surface);border:1px solid var(--line);
-  box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
-.tab-btn{flex:1;border:none;background:transparent;color:var(--text-muted);height:46px;padding:0 8px;border-radius:15px;
-  display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;transition:background .2s,color .2s;}
-.tab-btn .msi{font-size:21px;}
-.tab-btn.active{background:transparent;color:var(--primary-dark);}
-.tabs{position:relative;}
-.tab-btn{position:relative;z-index:1;}
-.tab-ind{position:absolute;top:5px;bottom:5px;right:5px;width:calc((100% - 18px)/3);border-radius:15px;background:var(--primary-pale);
-  transform:translateX(calc(var(--i,0) * -1 * (100% + 4px)));transition:transform .34s cubic-bezier(.2,.8,.2,1);pointer-events:none;}
-.tab-btn.active .msi{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;color:var(--primary);}
+/* ===== Layout: four screens side by side (one shown), each with its own blue picture, floating card and list ===== */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;background:var(--bg);}
+.scr{position:absolute;inset:0;visibility:hidden;contain:layout style paint;}
+.scr.on,.scr.side{visibility:visible;}
+html.pg-on .scr.on,.scr.side{will-change:transform;}
+.scr{--t:calc(var(--sat,0px) + 6px);}
+.hero{position:absolute;top:0;left:0;right:0;height:calc(var(--t) + 330px);background:#2A62F4 var(--art) 0 calc(var(--t) - 52px)/max(412px,100%) auto no-repeat;}
+html:not(.native) .hero::before{content:'';position:absolute;inset:0 0 auto;height:64px;background:linear-gradient(#3B74FB,rgba(59,116,251,0));}
+#s-attendance{--art:url(hero-0.webp);}#s-summary{--art:url(hero-1.webp);}#s-grades{--art:url(hero-2.webp);}#s-settings{--art:url(hero-3.webp);}
+.sheet{position:absolute;top:calc(var(--t) + 254px);left:0;right:0;bottom:0;background:var(--bg);border-radius:30px 30px 0 0;}
+.scr>.top{position:absolute;top:calc(var(--t) + 10px);left:0;right:0;padding:0 24px;color:#fff;display:flex;flex-direction:column;align-items:flex-start;}
+.scr>.top button{border:none;background:none;color:inherit;padding:0;}
+.cl{display:flex;align-items:center;gap:2px;height:44px;font-size:17px;font-weight:500;max-width:70%;}
+.cl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.scr>.top h1{margin:2px 0 0;font-size:92px;line-height:84px;font-weight:700;letter-spacing:-3px;text-shadow:0 6px 24px rgba(8,30,130,.28);white-space:nowrap;text-align:right;}
+.scr>.top h1 small{display:block;font-size:31px;line-height:38px;font-weight:500;letter-spacing:0;}
+.scr>.top h1.w{font-size:62px;letter-spacing:-1.5px;}.scr>.top h1.w small,.scr>.top h1.v small{font-size:24px;line-height:34px;}
+.scr>.top h1.v{font-size:54px;letter-spacing:-1.5px;}.scr>.top h1.r{font-size:62px;letter-spacing:-2px;}.scr>.top h1.q{font-size:46px;letter-spacing:-1.5px;}
+.scr>.top h1 button{font:inherit;letter-spacing:inherit;text-shadow:inherit;text-align:right;display:block;}
+.wk,.sg{position:absolute;left:14px;right:14px;padding:8px;background:#fff;box-shadow:var(--e2);z-index:3;display:flex;justify-content:space-between;}
+.wk{top:calc(var(--t) + 206px);height:92px;border-radius:28px;padding:8px 2px;touch-action:pan-y;}
+.wk button{border:none;background:none;padding:0;}
+.wk .d{flex:1;min-width:0;height:76px;border-radius:21px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;}
+.wk i{font-style:normal;line-height:1;}.wk b{font-size:20px;font-weight:600;line-height:1;color:var(--ink);}
+.wk .d.off,.wk .d.off b,.wk .d.future,.wk .d.future b{color:#9BA5BF;}
+.wk .d.today:not(.sel) b{color:var(--bl);}
+.wk .d.sel,.sg .on{background:var(--grad);color:#fff;box-shadow:0 8px 16px -4px rgba(24,72,220,.55),inset 0 1px 0 rgba(255,255,255,.45);}
+.wk .d.sel{color:#D8E7FF;}.wk .d.sel b{color:#fff;font-size:23px;font-weight:700;}
+.wk .nv{width:28px;flex:none;color:#A3AEC8;display:grid;place-items:center;}.wk .nv:disabled{opacity:.3;}
+.sg{top:calc(var(--t) + 220px);height:66px;border-radius:24px;gap:4px;}
+.sg button{border:none;background:none;padding:0;flex:1;height:50px;border-radius:17px;font-size:16px;font-weight:600;color:var(--mut);white-space:nowrap;}
+.sg.in{position:static;height:54px;padding:4px;border-radius:18px;background:var(--field);box-shadow:none;margin:0 0 16px;}.sg.in button{height:46px;border-radius:15px;}
+.hd{position:absolute;top:calc(var(--t) + 306px);left:0;right:0;height:56px;display:flex;align-items:center;padding:0 28px 0 26px;}
+.hd button{border:none;background:none;padding:0;color:var(--ink);}
+.hd .st{flex:1;font-size:15px;font-weight:500;color:var(--mut);display:flex;align-items:center;gap:8px;height:48px;text-align:right;}.hd .st .msi{font-size:20px;}.hd .st .ok{color:#1E9E57;}
+.hd .st u{text-decoration:none;color:var(--bl);font-weight:600;margin-right:4px;}
+.hd .ma{width:55px;height:48px;font-size:14px;font-weight:600;line-height:18px;white-space:nowrap;display:block;}.hd .ma+.ma{margin-right:2px;}
+.hd .ma.one{width:70px;}
+.hd small{display:block;font-size:12.5px;color:var(--bl);font-weight:500;}
+.hd.a{top:calc(var(--t) + 294px);padding:0 16px;}.hd.a>span{flex:1;text-align:center;font-size:16px;font-weight:600;color:var(--ink);}
+.hd.a button{width:48px;height:48px;display:grid;place-items:center;color:var(--bl);}.hd.a button:disabled{opacity:.25;}
+.ls{position:absolute;top:calc(var(--t) + 354px);left:0;right:0;bottom:calc(44px + var(--sab,0px));overflow-y:auto;overflow-x:hidden;padding:12px 14px 90px;
+  -webkit-mask:linear-gradient(transparent,#000 10px);mask:linear-gradient(transparent,#000 10px);overscroll-behavior:contain;}
+.ls.a{top:calc(var(--t) + 342px);}.ls.b{top:calc(var(--t) + 294px);}
+.ls,.modal-box,.mins,.gt-wrap{scrollbar-width:none;}.ls::-webkit-scrollbar,.modal-box::-webkit-scrollbar,.mins::-webkit-scrollbar{display:none;}
+/* typing in a list: the picture folds away, so the keyboard leaves room for the names */
+html.typing .scr.on .top,html.typing .scr.on .sg,html.typing .scr.on .hd,html.typing .nav{display:none;}
+html.typing .scr.on .sheet{top:calc(var(--t) + 24px);}html.typing .scr.on .ls{top:calc(var(--t) + 26px);bottom:0;}
 
 /* ===== Cards ===== */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;
-  box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
-.card h2{font-size:19px;margin:0 0 14px;color:var(--text);display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.2px;}
-.card h3{font-size:16px;margin:0 0 12px;color:var(--text);font-weight:600;}
-.section-icon{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.section-icon .msi{font-size:20px;}
-.section-icon.teal{background:var(--primary-pale);color:var(--primary);}
-.section-icon.amber{background:var(--warning-pale);color:var(--warning-ink);}
-.section-icon.indigo{background:#E0F7FB;color:#0E7C90;}
-.section-icon.slate{background:var(--surface-alt);color:var(--text-muted);}
-.section-icon.rose{background:var(--pink-pale);color:#B0168A;}
-
-.non-school-banner{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);
-  padding:22px 16px;text-align:center;font-weight:500;margin:0 0 14px;box-shadow:var(--shadow);}
-.non-school-banner.info{background:var(--primary-pale);color:var(--primary-dark);border-color:transparent;}
-.non-school-banner button{margin-top:12px;background:var(--grad);border:none;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:500;}
-
-/* ===== Attendance list ===== */
-.att-table{width:100%;border-collapse:collapse;table-layout:fixed;}
-.att-table thead th{padding-bottom:10px;border-bottom:1px solid var(--line);}
-.att-row td{border-bottom:1px solid var(--line);vertical-align:middle;}
-.att-row:last-child td{border-bottom:none;}
-.att-name-cell{padding:14px 2px;font-weight:600;font-size:15px;}
-.att-name-cell .nm{overflow-wrap:break-word;line-height:1.25;min-width:0;}
-.att-lesson-header{padding:0 4px;text-align:center;font-weight:500;color:var(--text-muted);font-size:12px;width:27%;}
-.att-lesson-header .lh{margin-bottom:6px;}
-.mark-all-btn{border:none;background:var(--surface-solid);color:var(--primary);border-radius:999px;padding:6px 10px;
-  font-size:12px;font-weight:600;white-space:normal;line-height:1.2;text-align:center;justify-content:center;display:inline-flex;align-items:center;gap:4px;box-shadow:0 1px 3px rgba(21,23,46,.08);max-width:100%;}
-.mark-all-btn .msi{font-size:16px;}
-.mark-all-btn.on{background:var(--success-pale);color:var(--success-ink);box-shadow:none;}
-.day-lock-btn{border:none;background:var(--surface-alt);color:var(--text);border-radius:999px;padding:8px 14px 8px 12px;
-  font-size:13px;font-weight:600;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;}
-.day-lock-btn .msi{font-size:18px;}
-.day-lock-btn.locked{background:var(--warning-pale);color:var(--warning-ink);}
-.mini-share-icon-inset{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;background:transparent;
-  color:var(--text-muted);border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;}
-.mini-share-icon-inset .msi{font-size:20px;}
-.mini-share-icon-inset:hover{background:rgba(21,23,46,.06);}
-.mini-share-icon-inset.left{left:6px;}
-.mini-share-icon-inset.right{right:6px;}
-.split-btn{position:relative;}
-.split-btn > .btn-secondary{padding:0 48px;}
-.mini-share-icon{width:34px;flex-shrink:0;border:none;background:var(--surface-alt);color:var(--text-muted);border-radius:10px;font-size:13px;}
-.locked-table .arrived-btn,.locked-table .mini-icon-btn,.locked-table .late-pill,.locked-table .mark-all-btn{opacity:.45;}
-.lesson-block{padding:12px 4px;text-align:center;}
-.check-row{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;}
-.arrived-btn{width:100%;height:40px;border:1.5px dashed var(--outline);background:transparent;border-radius:999px;padding:0 4px;
-  font-size:14px;font-weight:600;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  transition:background .15s,color .15s,transform .1s;}
-.arrived-btn:active{transform:scale(.96);}
-.arrived-btn .msi{font-size:18px;}
-/* "arrived": pale purple-to-mint blend of the app's gradient, faded in via an overlay so it can animate */
-.arrived-btn{position:relative;isolation:isolate;}
-.arrived-btn::before{content:'';position:absolute;inset:-1.5px;z-index:-1;border-radius:inherit;opacity:0;
-  background:linear-gradient(135deg,#E9EBFF 0%,#DDF1F8 50%,#DAF5EA 100%);}
-.arrived-btn.on{border:1.5px solid transparent;color:#2D7385;box-shadow:0 1px 2px rgba(45,115,133,.30);}
-.arrived-btn.on::before{opacity:1;}
-.arrived-btn.anim-on{animation:arrivedOn .32s cubic-bezier(.2,.7,.3,1);}
-.arrived-btn.anim-on::before{animation:overlayIn .32s cubic-bezier(.2,.7,.3,1);}
-.arrived-btn.anim-on .msi{animation:checkIn .36s cubic-bezier(.2,.7,.3,1);}
-.arrived-btn.anim-off{animation:arrivedOff .26s ease-out;}
-.arrived-btn.anim-off::before{animation:overlayOut .26s ease-out;}
-@keyframes arrivedOn{
-  from{border-color:var(--outline);color:var(--text-muted);box-shadow:0 0 0 rgba(45,115,133,0);}
-  to{border-color:transparent;color:#2D7385;box-shadow:0 1px 2px rgba(45,115,133,.30);}
-}
-@keyframes overlayIn{from{opacity:0;}to{opacity:1;}}
-@keyframes overlayOut{from{opacity:1;}to{opacity:0;}}
-@keyframes checkIn{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:scale(1);}}
-@keyframes arrivedOff{
-  from{border-color:transparent;color:#2D7385;}
-  to{border-color:var(--outline);color:var(--text-muted);}
-}
-@media (prefers-reduced-motion:reduce){.arrived-btn.anim-on,.arrived-btn.anim-on::before,.arrived-btn.anim-on .msi,.arrived-btn.anim-off,.arrived-btn.anim-off::before{animation:none;}}
-.mini-icon-row{display:flex;gap:4px;justify-content:center;align-items:center;margin-top:8px;min-height:28px;}
-.mini-icon-btn{width:28px;height:28px;border-radius:50%;border:none;background:transparent;display:flex;align-items:center;
-  justify-content:center;color:var(--text-muted);position:relative;transition:background .15s,transform .1s;padding:0;}
-.mini-icon-btn:active{transform:scale(.92);}
-.mini-icon-btn .msi{font-size:18px;}
-.mini-icon-btn:hover{background:var(--surface-alt);}
-.late-pill{position:relative;height:28px;padding:0 8px 0 9px;border-radius:999px;background:var(--warning-pale);color:var(--warning-ink);
-  display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;}
-.late-pill .msi{color:var(--warning);font-size:15px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 20;}
-.late-pill select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px;}
-.mini-icon-btn.on-note{background:var(--primary-pale);color:var(--primary);}
-.mini-icon-btn.on-late .msi,.mini-icon-btn.on-note .msi{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;}
-.mini-icon-btn .note-dot{position:absolute;top:-2px;left:-2px;margin:0;border:2px solid var(--surface-solid);width:11px;height:11px;}
-.note-toggle{margin-top:6px;font-size:12px;background:none;border:none;color:var(--primary);font-weight:500;padding:2px;}
-.note-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px;vertical-align:middle;}
-.note-dot.good{background:var(--success);}
-.note-dot.neutral{background:#9A9DB3;}
-.note-dot.bad{background:var(--danger);}
-.note-editor{margin-top:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;text-align:right;}
-.note-type-row{display:flex;gap:4px;margin-bottom:14px;background:var(--surface-alt);border-radius:999px;padding:4px;}
-.note-type-btn{flex:1;border:none;background:transparent;padding:10px 4px;border-radius:999px;font-size:14px;font-weight:600;
-  color:var(--text-muted);display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s;}
-.note-type-btn.selected{background:var(--surface-solid);color:var(--text);box-shadow:0 2px 6px rgba(21,23,46,.1);}
-.note-type-btn .note-dot{margin:0;}
-.note-textarea{width:100%;border:1.5px solid var(--border);border-radius:16px;padding:14px;font-size:15px;resize:vertical;min-height:96px;
-  font-family:inherit;color:var(--text);background:var(--surface-solid);}
-.note-textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-pale);}
-.note-save-btn{margin-top:6px;background:var(--primary);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;}
-
-/* ===== Buttons ===== */
-.btn-primary,.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:999px;
-  padding:0 24px;font-size:15px;font-weight:600;transition:transform .1s,box-shadow .15s,background .15s;white-space:nowrap;}
-.btn-primary:active,.btn-secondary:active{transform:scale(.97);}
-.btn-primary .msi,.btn-secondary .msi{font-size:20px;}
-.btn-primary{background:var(--grad);color:#fff;border:none;box-shadow:0 6px 16px rgba(91,79,232,.28);}
-.btn-secondary{background:var(--surface-alt);color:var(--text);border:none;}
-.btn-secondary:hover{background:var(--surface-high);}
-.btn-secondary.danger{color:var(--danger-ink);background:var(--danger-pale);}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
-.input-line{width:100%;border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;font-size:16px;margin-bottom:12px;
-  color:var(--text);background:var(--surface-solid);}
-.input-line:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-pale);}
-
-/* ===== Lists ===== */
-.student-row{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;min-height:56px;
-  border-bottom:1px solid var(--line);font-size:15px;font-weight:500;}
-.student-row:last-child{border-bottom:none;}
-.student-row .chev{color:var(--text-muted);}
-.student-row.reorderable{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--surface-solid);
-  position:relative;transition:transform .18s cubic-bezier(.2,.7,.3,1),box-shadow .15s;}
-.drag-handle{color:var(--outline);display:inline-flex;cursor:grab;touch-action:none;margin-inline-end:-4px;}
-.drag-handle .msi{font-size:20px;}
-#studentReorderList.reordering .student-row{transition:transform .18s cubic-bezier(.2,.7,.3,1);}
-#studentReorderList .student-row.dragging{transition:box-shadow .15s;z-index:5;border-radius:16px;border-bottom-color:transparent;
-  box-shadow:0 10px 28px rgba(44,40,120,.20);cursor:grabbing;}
-#studentReorderList .student-row.dragging .drag-handle{color:var(--primary);}
-.remove-btn{background:none;border:none;color:var(--text-muted);padding:7px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
-.remove-btn .msi{font-size:20px;}
-.remove-btn:hover{background:rgba(21,23,46,.06);}
-.remove-btn.confirming{color:#fff;font-weight:600;font-size:13px;background:var(--danger);border-radius:999px;padding:7px 14px;}
-
-/* ===== Grades ===== */
-.exam-list{display:flex;flex-direction:column;gap:8px;margin-bottom:4px;}
-.exam-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface-solid);border:1px solid var(--line);
-  border-radius:18px;padding:14px 16px;font-size:15px;font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none;
-  -webkit-touch-callout:none;touch-action:manipulation;transition:transform .1s,border-color .15s;}
-.exam-item:active{transform:scale(.98);}
-.exam-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
-.exam-item.active{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-pale);}
-.exam-item .exam-hint{font-size:12px;color:var(--primary);background:var(--primary-pale);font-weight:600;white-space:nowrap;
-  padding:4px 10px;border-radius:999px;}
-.scores-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
-.scores-head h3{margin:0;}
-.exam-title-input{flex:1;min-width:0;border:1.5px solid var(--border);border-radius:12px;padding:8px 12px;font-size:16px;font-weight:600;
-  color:var(--text);background:var(--surface-solid);}
-.exam-title-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-pale);}
-.edit-toggle{flex-shrink:0;height:38px;min-width:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface-solid);
-  color:var(--primary);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 9px;font-family:inherit;font-size:14px;font-weight:600;}
-.edit-toggle .msi{font-size:20px;}
-.edit-toggle.save{background:var(--grad);color:#fff;border-color:transparent;padding:0 14px;}
-.score-view{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--line);}
-.sv-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.sv-name{font-weight:600;cursor:pointer;}
-.sv-effort{font-size:13px;color:var(--text-muted);overflow-wrap:break-word;}
-.sv-score{flex-shrink:0;min-width:48px;height:34px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#F3F4FF 0%,#ECF7FB 50%,#EBF9F3 100%);color:#1A5363;
-  font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;}
-.sv-score.none{background:var(--surface-alt);color:var(--text-muted);font-weight:500;font-size:13px;}
-.score-row{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line);gap:8px;}
-.score-row span{flex:1;overflow-wrap:break-word;font-weight:500;}
-.score-input,.effort-input{border:1.5px solid var(--border);border-radius:12px;padding:9px;text-align:center;font-size:15px;
-  color:var(--text);background:var(--surface-solid);font-variant-numeric:tabular-nums;}
-.score-input{width:66px;font-weight:600;}
-.score-row.has-nb{gap:6px;}
-.score-row.has-nb .score-input{width:52px;padding:9px 4px;}
-.score-row.has-nb .effort-input{width:72px;padding:9px 4px;}
-.score-row.has-nb .nb-input{width:44px;flex-shrink:0;padding:9px 2px;}
-/* no up/down arrows in number boxes: type the number */
-.score-input{-moz-appearance:textfield;appearance:textfield;}
-.score-input::-webkit-inner-spin-button,.score-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
-.nb-input::placeholder{font-size:10px;font-weight:600;}
-.nb-toggle{flex-shrink:0;border:1.5px dashed var(--outline);background:transparent;color:var(--text-muted);border-radius:12px;
-  width:44px;height:42px;padding:0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-family:inherit;}
-.score-row .nb-toggle .msi{flex:none;font-size:18px;}
-.nb-toggle small{font-size:10px;font-weight:600;line-height:1.1;}
-.nb-option{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 14px;
-  background:var(--surface-alt);border-radius:16px;min-height:56px;}
-.nb-check{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;cursor:pointer;}
-.nb-check input{position:absolute;opacity:0;pointer-events:none;}
-.nb-box{width:24px;height:24px;border-radius:8px;border:2px solid var(--outline);display:inline-flex;align-items:center;justify-content:center;color:transparent;background:var(--surface-solid);}
-.nb-box .msi{font-size:18px;}
-.nb-check input:checked + .nb-box{background:var(--grad);border-color:transparent;color:#fff;}
-.confirm-text{color:var(--text-muted);font-size:14px;line-height:1.6;margin:-6px 0 6px;}
-.btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:999px;padding:0 24px;
-  font-size:15px;font-weight:600;border:none;background:var(--danger-pale);color:var(--danger-ink);font-family:inherit;}
-.effort-input{width:88px;}
-.score-input:focus,.effort-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-pale);}
-
-/* ===== Summary ===== */
-.summary-toggle{display:flex;gap:4px;margin-bottom:14px;background:var(--surface-alt);border-radius:999px;padding:4px;}
-.summary-toggle button{flex:1;min-width:70px;height:40px;border:none;border-radius:999px;background:transparent;font-size:14px;
-  font-weight:600;color:var(--text-muted);transition:background .15s,color .15s;}
-.summary-toggle button.active{background:var(--surface-solid);color:var(--text);box-shadow:0 2px 6px rgba(21,23,46,.1);}
-.summary-table{width:100%;border-collapse:collapse;font-size:13px;}
-.summary-table th{padding:8px 4px;font-size:12px;color:var(--text-muted);font-weight:500;border-bottom:1px solid var(--line);}
-.summary-table td{padding:12px 4px;text-align:center;border-bottom:1px solid var(--line);}
-.summary-table tr:last-child td{border-bottom:none;}
-.summary-table td:first-child,.summary-table th:first-child{text-align:right;font-weight:600;}
-.summary-table .note-badge{cursor:pointer;padding:2px 4px;border-radius:10px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
-.summary-table .note-badge:active{background:var(--primary-pale);}
-.num-chip{display:inline-block;min-width:28px;padding:4px 7px;border-radius:10px;font-weight:700;font-variant-numeric:tabular-nums;}
-.num-chip.present{background:var(--success-pale);color:var(--success-ink);}
-.num-chip.late{background:var(--warning-pale);color:var(--warning-ink);}
-.num-chip.absent{background:var(--danger-pale);color:var(--danger-ink);}
-.num-chip.zero{background:transparent;color:var(--text-muted);font-weight:500;}
-.missing-exam-badge{cursor:pointer;background:var(--warning-pale);color:var(--warning-ink);padding:4px 9px;border-radius:999px;font-size:12px;
-  font-weight:600;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;display:inline-flex;align-items:center;gap:3px;}
-.missing-exam-badge .msi{font-size:16px;}
-.pct-bar{background:var(--surface-high);border-radius:4px;height:5px;width:100%;overflow:hidden;margin-top:5px;}
-.pct-fill{background:var(--success);height:100%;border-radius:4px;}
-.pct-fill.mid{background:var(--warning);}
-.pct-fill.low{background:var(--danger);}
-.pm-notes{margin-top:16px;border-top:1px solid var(--line);padding-top:6px;}
-.pm-row{padding:10px 0;border-bottom:1px solid var(--line);}
-.pm-name{font-weight:600;margin-bottom:6px;}
-.note-textarea.pm-note{field-sizing:content;min-height:48px;padding:10px 12px;border-radius:14px;resize:none;overflow:hidden;}
-.wa-number{text-align:center;font-size:12px;color:var(--text-muted);margin-top:8px;direction:rtl;}
-.wa-number button{border:none;background:none;color:var(--primary);font-weight:600;font-size:12px;padding:4px;}
-/* all-grades table: always fits the screen width, no sideways scrolling */
-.gt-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;}
-.gt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;}
-.gt th,.gt td{padding:9px 2px;text-align:center;border-bottom:1px solid var(--line);overflow-wrap:anywhere;}
-.gt tbody tr:last-child td{border-bottom:none;}
-.gt th{background:var(--surface-alt);font-weight:600;vertical-align:bottom;}
-.gt-title{font-size:12px;line-height:1.25;}
-.gt-date{font-size:10px;color:var(--text-muted);font-weight:500;margin-top:2px;line-height:1.2;}
-.gt .gt-name{width:32%;text-align:right;font-weight:600;padding-right:10px;font-size:13px;line-height:1.3;border-left:1px solid var(--line);}
-.gt-val{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 4px;border-radius:999px;font-size:13px;
-  background:linear-gradient(135deg,#F3F4FF 0%,#ECF7FB 50%,#EBF9F3 100%);color:#1A5363;font-weight:700;font-variant-numeric:tabular-nums;}
-.gt-none{color:var(--text-muted);}
-.gt-title,.gt-date{overflow-wrap:normal;word-break:keep-all;}
-.gt.compact .gt-name{width:30%;}
-.gt-val{white-space:nowrap;}
-.gt.compact td:not(.gt-name){padding:9px 0;}
-.gt.compact .gt-val{background:none;min-width:0;padding:0;font-size:12px;letter-spacing:-.4px;}
-.hint-text{font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.6;}
-
-.daily-review-row{background:var(--surface-solid);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;}
-.drr-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
-.drr-avatar{width:34px;height:34px;border-radius:12px;color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;
-  justify-content:center;flex-shrink:0;background:var(--primary);}
-.drr-name{font-weight:600;font-size:15px;}
-.drr-lesson{font-size:13px;color:var(--text-muted);margin-bottom:3px;}
-.drr-lesson b{color:var(--text);font-weight:600;}
-.drr-note{margin-top:6px;padding:9px 12px;border-radius:12px;font-size:13px;}
-.drr-note.good{background:var(--success-pale);color:var(--success-ink);}
-.drr-note.neutral{background:var(--surface-alt);color:var(--text);}
-.drr-note.bad{background:var(--danger-pale);color:var(--danger-ink);}
-.drr-note .remove-btn{float:left;padding:2px;color:inherit;}
-.drr-note .remove-btn .msi{font-size:18px;}
-
-.name-with-avatar{display:flex;align-items:center;gap:10px;}
-.mini-avatar{width:42px;height:42px;border-radius:15px;color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;
-  justify-content:center;flex-shrink:0;background:var(--primary);}
-
-.empty-state{text-align:center;color:var(--text-muted);padding:32px 10px;font-size:14px;line-height:1.6;}
-.empty-state::before{content:'inbox';font-family:'Material Symbols Rounded';font-feature-settings:'liga';-webkit-font-feature-settings:'liga';
-  display:block;font-size:48px;line-height:1;margin-bottom:10px;color:var(--primary-light);}
-
-/* export template (offscreen) */
-#exportTemplate{position:fixed;top:-9999px;right:-9999px;width:520px;background:#fff;padding:22px;font-family:var(--font);direction:rtl;color:#15172E;}
-#exportTemplate h2{color:#15172E;margin:0 0 4px;font-size:20px;font-weight:700;}
-#exportTemplate .sub{color:#6C7089;font-size:12px;margin-bottom:14px;}
-#exportTemplate table{width:100%;border-collapse:collapse;font-size:12px;}
-#exportTemplate th{background:#EEECFF;padding:8px 6px;font-size:11px;color:#3A2FB8;font-weight:600;}
-#exportTemplate td{padding:7px 6px;border-bottom:1px solid #E6E8F2;text-align:center;}
-#exportTemplate td:first-child,#exportTemplate th:first-child{text-align:right;font-weight:600;}
-
-.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;margin:0 auto;width:max-content;transform:translateY(16px);opacity:0;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;background:#2F2E3E;color:#F4F3FA;
-  padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:999;box-shadow:var(--shadow-lg);max-width:calc(100vw - 32px);text-align:center;}
-
-/* ===== Sheets / dialogs ===== */
-.modal-bg{position:fixed;inset:0;background:rgba(21,23,46,.35);display:flex;align-items:flex-end;justify-content:center;z-index:900;
-  padding:0;animation:fadeIn .2s ease;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+.p,.c{background:#fff;border-radius:24px;margin-bottom:9px;box-shadow:var(--e1);border:none;color:var(--ink);}
+.p{display:flex;align-items:center;width:100%;min-height:66px;padding:0 20px 0 11px;text-align:right;}
+.nm{flex:1;min-width:0;font-size:19px;font-weight:500;color:var(--ink);line-height:1.2;overflow-wrap:break-word;text-align:right;}
+.p button.nm{border:none;background:none;padding:0;min-height:66px;display:flex;align-items:center;gap:8px;}.p button.nm:active{color:var(--bl);}
+.nm .msi{font-size:18px;color:var(--bl);}
+.p>.msi,.xh>.msi{color:#A3AEC8;font-size:24px;}
+.m{border:none;padding:0;width:55px;height:44px;flex:none;display:grid;place-items:center;background:var(--field);color:#fff;box-shadow:inset 0 1px 3px rgba(30,60,140,.1);}
+.m0{border-radius:0 15px 15px 0;margin-left:2px;}.m1{border-radius:15px 0 0 15px;}.m2{border-radius:15px;width:70px;}
+.m .msi{font-size:26px;font-variation-settings:'FILL' 0,'wght' 700,'GRAD' 0,'opsz' 24;}
+.m0.y,.m2.y{background:linear-gradient(155deg,#3F7DFF,#1F57F0 50%,#1440CC);box-shadow:0 5px 10px -3px rgba(24,72,220,.45),inset 0 1px 0 rgba(255,255,255,.4);}
+.m1.y{background:linear-gradient(155deg,#7CC4FF,#4796FF 55%,#2E77F2);box-shadow:0 5px 10px -3px rgba(46,119,242,.45),inset 0 1px 0 rgba(255,255,255,.5);}
+.m.l{background:#DFEAFF;color:#1A4FD8;font-size:15px;font-weight:700;direction:ltr;}
+button.m:active{filter:brightness(.94);}
+.m.pop .msi{animation:ck .26s cubic-bezier(.2,.9,.3,1.3);}@keyframes ck{from{transform:scale(.3);opacity:0;}}
+.c{display:block;width:100%;padding:14px 20px 14px 18px;text-align:right;}
+.c.msg{padding:30px 24px;text-align:center;font-size:17px;line-height:1.6;color:var(--mut);}.c.msg .bt{margin:18px auto 0;width:max-content;}
+.c.info{display:flex;align-items:center;padding:12px 20px 12px 14px;font-size:15px;color:var(--mut);}.c.info span{flex:1;}.c.info button{border:none;background:none;color:var(--bl);font-weight:600;height:40px;padding:0 8px;}
+.ro{display:flex;align-items:center;gap:8px;}.pc{font-size:24px;font-weight:700;color:var(--bl);direction:ltr;letter-spacing:-.5px;}.pc small{font-size:15px;font-weight:600;margin-left:1px;}
+.br{display:flex;gap:2px;height:8px;margin:9px 0 9px;border-radius:4px;overflow:hidden;}.br i{display:block;min-width:0;}
+.br i:nth-child(1){background:linear-gradient(270deg,#1F57F0,#3F7DFF);}.br i:nth-child(2){background:#8DBEFF;}.br i:nth-child(3){background:#E6EBF5;}
+.st2{font-size:14px;font-weight:500;color:var(--mut);gap:12px;min-height:28px;}.st2 b{color:var(--ink);font-weight:700;font-size:15px;}.st2>span{white-space:nowrap;}.st2 em{flex:1;}
+.st2 button{border:none;background:none;padding:4px 3px;margin:-4px 0;display:flex;align-items:center;gap:4px;color:inherit;}.st2 .msi{font-size:17px;color:#8A96B4;}
+.s:has(+.nt){border:0;}
+.nt{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--mut);line-height:21px;}.nt>span:nth-child(2){flex:1;overflow-wrap:anywhere;}.nt .msi{font-size:18px;color:var(--bl);}.nt small{display:block;font-size:13px;}
+.c.d{padding:11px 20px 11px 11px;}
+/* exams and meetings open in place */
+.x{padding:0;overflow:hidden;}.xh{border:none;background:none;color:var(--ink);display:flex;align-items:center;gap:8px;width:100%;min-height:74px;padding:10px 20px 10px 14px;text-align:right;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;}
+.xh>span:first-child{flex:1;min-width:0;}.xh b{display:block;font-size:18px;font-weight:500;line-height:1.25;}.xh small{font-size:14px;color:var(--mut);}.ct{font-size:14px;font-weight:500;color:var(--mut);white-space:nowrap;}
+.xh>.msi{transition:transform .25s;}.op>.xh>.msi{transform:rotate(180deg);}
+.fi{padding:2px 20px 16px 14px;border-top:1px solid #EBEFF8;}
+.s{display:flex;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid #EFF3FA;}.s.z{border:0;}
+.s .n{flex:1;min-width:0;border:none;background:none;padding:6px 0;text-align:right;color:var(--ink);font-size:17px;font-weight:500;line-height:1.25;}.s small{display:block;font-size:13.5px;color:var(--mut);font-weight:400;}
+.gr{flex:none;min-width:50px;height:36px;padding:0 8px;display:grid;place-items:center;border-radius:13px;background:#E6EEFF;color:#1A4FD8;font-size:18px;font-weight:700;}.gr.no{background:none;color:#8490AE;font-size:14px;font-weight:500;padding:0;}
+.f1{width:56px;height:44px;flex:none;border:none;border-radius:14px;background:var(--field);text-align:center;font-weight:600;font-size:17px;color:var(--ink);padding:0 4px;-moz-appearance:textfield;appearance:textfield;}.f1.e{width:104px;font-size:15px;font-weight:500;}.nb .f1.e{width:84px;}
+.f1::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}.f1::placeholder{font-size:13px;}
+.ft{display:block;width:100%;border:none;border-radius:18px;background:var(--field);padding:15px 18px;font-size:17px;font-weight:500;color:var(--ink);line-height:24px;}textarea.ft{font-size:16px;resize:none;min-height:54px;field-sizing:content;overflow:hidden;}
+.f1:focus,.ft:focus{outline:2px solid var(--bl);outline-offset:-2px;}::placeholder{color:#8490AE;font-weight:400;}
+.fi label{display:block;font-size:16px;font-weight:500;padding-top:12px;}.fi label .ft{margin-top:5px;}
+.hint{font-size:13.5px;color:var(--mut);text-align:center;margin:12px 0;}
+.ib{border:none;background:none;padding:0;width:44px;height:44px;flex:none;display:grid;place-items:center;color:#8490AE;border-radius:14px;}.ib .msi{font-size:22px;}.ib.b{background:var(--field);color:#1A4FD8;}
+.dg{color:#B4BED4;margin-left:10px;height:44px;display:grid;place-items:center;touch-action:none;cursor:grab;}.dg .msi{font-size:24px;}
+.p[data-sid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}.reordering .p{transition:transform .18s cubic-bezier(.2,.7,.3,1);}.reordering .p.dragging{transition:none;position:relative;z-index:4;box-shadow:var(--e2);}
+.del{border:none;height:40px;padding:0 14px;border-radius:14px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;}
+.k{width:46px;height:46px;border-radius:16px;background:#E6EEFF;color:#1A4FD8;display:grid;place-items:center;margin-left:14px;flex:none;}.k .msi{font-size:24px;}
+.p.t{min-height:76px;}.tx{flex:1;min-width:0;font-size:18px;font-weight:500;overflow-wrap:break-word;}.tx small{display:block;font-size:14px;color:var(--mut);font-weight:400;overflow:hidden;text-overflow:ellipsis;}
+.on2{display:inline-block;font-size:13px;font-weight:600;color:#1A4FD8;background:#E6EEFF;border-radius:10px;padding:3px 9px;margin-right:8px;}
+.bt{border:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:18px;font-size:16px;font-weight:600;background:#E6EEFF;color:#1A4FD8;flex:1;transition:transform .12s;}.bt:active,.p.t:active,button.p:active{transform:scale(.985);}.bt .msi{font-size:21px;}
+.bt.g{background:var(--grad);color:#fff;box-shadow:0 8px 16px -5px rgba(24,72,220,.5),inset 0 1px 0 rgba(255,255,255,.45);}.bts{display:flex;gap:8px;margin-top:14px;}
+/* ===== Bottom bar ===== */
+.nav{position:absolute;z-index:5;left:14px;right:14px;bottom:calc(14px + var(--sab,0px));height:74px;border-radius:26px;background:#fff;display:grid;grid-template-columns:1fr 1fr 100px 1fr 1fr;align-items:center;color:var(--mut);box-shadow:0 1px 3px rgba(16,42,120,.1),0 14px 34px rgba(16,42,120,.22);}
+.n5{border:none;background:none;padding:0;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;height:64px;}.n5 .msi{font-size:24px;}.n5.on{color:var(--bl);}
+.sv{border:none;padding:0;width:88px;height:88px;margin:-38px auto 0;border-radius:30px;background:linear-gradient(155deg,#4A8BFF,#1F57F0 50%,#1238BE);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;box-shadow:0 0 0 6px #fff,0 14px 24px 2px rgba(16,50,180,.42),inset 0 1.5px 0 rgba(255,255,255,.5);transition:transform .15s;white-space:nowrap;}
+.sv:active{transform:scale(.95);}.sv svg{width:38px;}.sv .msi{font-size:32px;}
+/* ===== Inside the sheets ===== */
+.sh{display:flex;align-items:center;gap:8px;min-height:66px;width:100%;border:none;background:none;padding:0;color:var(--ink);text-align:right;}.sh .k{margin-left:8px;}.sh>b{flex:1;font-size:18px;font-weight:500;}.sh .bt{flex:none;min-height:44px;border-radius:15px;}
+.sub2{font-size:15px;font-weight:400;color:var(--mut);display:block;line-height:22px;letter-spacing:0;}
+.modal-box h4{font-size:15px;font-weight:600;color:var(--mut);margin:18px 0 8px;}
+.mins{display:flex;gap:6px;overflow-x:auto;margin:0 -22px;padding:0 22px;touch-action:pan-x;}
+.mins button{border:none;flex:none;min-width:52px;height:48px;padding:0 12px;border-radius:16px;background:var(--field);color:var(--ink);font-size:17px;font-weight:600;}.mins .on,.nty .on{background:var(--grad)!important;color:#fff!important;}
+.nty{display:flex;gap:6px;margin-bottom:8px;}.nty button{border:none;flex:1;height:48px;border-radius:16px;background:var(--field);color:var(--mut);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;}.nty .msi{font-size:19px;}
+.sw{border:none;background:none;padding:0;display:flex;align-items:center;width:100%;height:56px;font-size:17px;font-weight:500;color:var(--ink);text-align:right;}.sw span:first-child{flex:1;}
+.tg{width:52px;height:32px;border-radius:16px;background:#D5DCEB;padding:4px;}.tg::after{content:"";display:block;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(16,42,120,.3);}.sw[aria-pressed=true] .tg{background:var(--bl);}.sw[aria-pressed=true] .tg::after{transform:translateX(-20px);}
+.lk{border:none;background:none;color:var(--bl);font-weight:600;font-size:14px;padding:10px;display:block;margin:4px auto 0;}
+/* all-grades table: always fits the screen width */
+.gt-wrap{margin:0 -6px;}.gt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;}
+.gt th{font-weight:600;color:var(--mut);padding:4px 2px 10px;vertical-align:bottom;}.gt td{height:44px;text-align:center;border-top:1px solid #EBEFF8;font-weight:600;font-variant-numeric:tabular-nums;}
+.gt-title{font-size:13px;line-height:1.25;}.gt-date{font-size:11px;font-weight:400;margin-top:2px;line-height:1.2;}
+.gt .gt-name{width:32%;text-align:right;padding-right:6px;font-weight:500;line-height:1.25;}.gt-none{color:#A3AEC8;font-weight:400;}.gt.compact{font-size:13px;}
+.empty{ text-align:center;color:var(--mut);padding:18px 0;font-size:16px;}
+/* ===== Motion: only moves and fades, which the phone draws without redoing the layout ===== */
+.go-fwd>*{animation:goF .26s cubic-bezier(.2,.8,.2,1);}.go-back>*{animation:goB .26s cubic-bezier(.2,.8,.2,1);}.go-fade>*{animation:goU .26s cubic-bezier(.2,.8,.2,1);}
+@keyframes goF{from{opacity:0;transform:translateX(-22px);}}@keyframes goB{from{opacity:0;transform:translateX(22px);}}@keyframes goU{from{opacity:0;transform:translateY(10px);}}
+@keyframes boot-rise{from{transform:translateY(16px);opacity:0;}}
+html.boot-out .scr.on .ls>*{animation:boot-rise .42s cubic-bezier(.2,.8,.2,1) backwards;}
+html.boot-out .scr.on .ls>*:nth-child(2){animation-delay:.04s;}html.boot-out .scr.on .ls>*:nth-child(3){animation-delay:.08s;}html.boot-out .scr.on .ls>*:nth-child(4){animation-delay:.12s;}html.boot-out .scr.on .ls>*:nth-child(n+5){animation-delay:.16s;}
+body:has(#ov>.modal-bg) .toast{bottom:auto;top:calc(var(--sat,0px) + 24px);}
+/* ===== Sheets ===== */
+.modal-bg{position:fixed;inset:0;background:rgba(10,24,84,.46);display:flex;align-items:flex-end;justify-content:center;z-index:900;animation:fadeIn .2s ease;}
 .modal-bg.top{z-index:960;}
 @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
 @keyframes slideUp{from{transform:translateY(100%);}to{transform:none;}}
-.modal-box{background:var(--surface-solid);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom,0px));
-  max-width:560px !important;width:100%;box-shadow:var(--shadow-lg);animation:slideUp .32s cubic-bezier(.22,1,.36,1);max-height:88vh;overflow-y:auto;}
-.modal-box::before{content:'';display:block;width:32px;height:4px;border-radius:4px;background:var(--outline);opacity:.7;margin:0 auto 14px;}
-.modal-box{will-change:transform;}
-html,body,.modal-box,.settings-overlay{scrollbar-width:none;}
-html::-webkit-scrollbar,body::-webkit-scrollbar,.modal-box::-webkit-scrollbar,.settings-overlay::-webkit-scrollbar{display:none;width:0;height:0;}
-@media (min-width:700px){
-  .modal-bg{align-items:center;padding:24px;}
-  .modal-box{border-radius:28px;padding:24px;}
-  .modal-box::before{display:none;}
-}
-/* ===== Motion (the yair-app-motion skill) ===== */
-/* sheets: a sheet that stays open is not animated again on a redraw; a closed one slides down */
+.modal-box{background:#fff;color:var(--ink);border-radius:32px 32px 0 0;padding:12px 22px calc(26px + var(--sab,0px));max-width:520px;width:100%;animation:slideUp .32s cubic-bezier(.22,1,.36,1);max-height:88%;overflow-y:auto;overscroll-behavior:contain;will-change:transform;}
+.modal-box::before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#CFD7E8;margin:0 auto 16px;}
+.modal-box h3{margin:0 0 16px;font-weight:700;font-size:25px;letter-spacing:-.4px;line-height:32px;}
 .modal-bg.stay,.modal-bg.stay .modal-box{animation:none;}
 .modal-bg.leaving{animation:fadeOut .22s ease forwards;pointer-events:none;}
 .modal-bg.leaving .modal-box{animation:sheetDown .24s cubic-bezier(.3,.6,.5,1) forwards;}
 @keyframes fadeOut{from{opacity:1;}to{opacity:0;}}
 @keyframes sheetDown{from{transform:none;}to{transform:translateY(105%);}}
-/* settings: a sub-screen that slides in over the main screen, like WhatsApp */
-::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,0,0,1);mix-blend-mode:normal;}
-html.vt-fwd::view-transition-old(root){animation-name:vt-under-out;z-index:0;}
-html.vt-fwd::view-transition-new(root){animation-name:vt-top-in;z-index:1;box-shadow:0 0 24px rgba(0,0,0,.18);}
-html.vt-back::view-transition-old(root){animation-name:vt-top-out;z-index:1;box-shadow:0 0 24px rgba(0,0,0,.18);}
-html.vt-back::view-transition-new(root){animation-name:vt-under-in;z-index:0;}
-@keyframes vt-top-in{from{transform:translateX(-100%);}to{transform:none;}}
-@keyframes vt-top-out{from{transform:none;}to{transform:translateX(-100%);}}
-@keyframes vt-under-out{from{transform:none;filter:none;}to{transform:translateX(22%);filter:brightness(.8);}}
-@keyframes vt-under-in{from{transform:translateX(22%);filter:brightness(.8);}to{transform:none;filter:none;}}
-/* day and class changes: the content comes in from the side of the new day */
-.tab-body.enter-fwd{animation:enterFwd .26s cubic-bezier(.2,.8,.2,1);}
-.tab-body.enter-back{animation:enterBack .26s cubic-bezier(.2,.8,.2,1);}
-.tab-body.enter-fade,.enter-panel{animation:enterFade .24s cubic-bezier(.2,.8,.2,1);}
-@keyframes enterFwd{from{opacity:0;transform:translateX(-26px);}to{opacity:1;transform:none;}}
-@keyframes enterBack{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:none;}}
-@keyframes enterFade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-/* finger swipe between tabs: the neighbour page waits beside the screen */
-.pg-pane{position:fixed;overflow:hidden;pointer-events:none;z-index:5;will-change:transform;}
-html.pg-on .tab-body{will-change:transform;}
-/* opening in place (Samsung dialer) */
-.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.2,.9,.3,1);}
-.fold.open{grid-template-rows:1fr;}
-.fold>*{min-height:0;overflow:hidden;}
-.exam-list .fold>.exam-panel{margin:2px 0 6px;padding:14px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surface-solid);box-shadow:none;}
-.exam-list .fold:not(.open)>.exam-panel{border-color:transparent;}
-/* the cards rise into place when the app opens */
-@keyframes boot-rise{from{transform:translateY(14px);opacity:0;}to{transform:none;opacity:1;}}
-html.boot-out .tab-body>*{animation:boot-rise .42s cubic-bezier(.2,.8,.2,1) both;}
-html.boot-out .tab-body>*:nth-child(2){animation-delay:.04s;}
-html.boot-out .tab-body>*:nth-child(3){animation-delay:.08s;}
-html.boot-out .tab-body>*:nth-child(4){animation-delay:.12s;}
-html.boot-out .tab-body>*:nth-child(n+5){animation-delay:.16s;}
-/* touch: no window stretch (the content stretches by itself), a quick press */
-html,body{overscroll-behavior-y:none;}
-.class-chip,.day,.btn-primary,.btn-secondary,.student-row,.tab-btn{transition:transform .12s, background .15s, color .15s;}
-.class-chip:active,.btn-primary:active,.btn-secondary:active,.student-row:active,.tab-btn:active{transform:scale(.98);}
+.cal-head{display:flex;align-items:center;margin-top:10px;}.cal-head b{flex:1;text-align:center;font-weight:600;font-size:17px;}.cal-head button{border:none;background:none;padding:0;width:44px;height:44px;display:grid;place-items:center;color:var(--bl);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-weekday{text-align:center;font-size:13px;color:var(--mut);padding:6px 0;}
+.cal-day{background:none;border:none;border-radius:15px;height:44px;font-size:16px;font-weight:500;color:var(--ink);padding:0;}
+.cal-day:disabled{color:#B4BED4;}.cal-day.today{color:var(--bl);font-weight:700;}.cal-day.selected{background:var(--grad);color:#fff;font-weight:700;}
 @media (prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important;}}
-.modal-box h3{margin:0 0 16px;color:var(--text);font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;}
+/* export template (offscreen) */
+#exportTemplate{position:fixed;top:-9999px;right:-9999px;width:520px;background:#fff;padding:22px;font-family:var(--font);direction:rtl;color:#15172E;}
+#exportTemplate h2{color:#15172E;margin:0 0 4px;font-size:20px;font-weight:700;}
+#exportTemplate .sub{color:#6C7089;font-size:12px;margin-bottom:14px;}
+#exportTemplate table{width:100%;border-collapse:collapse;font-size:12px;}
+#exportTemplate th{background:#E6EEFF;padding:8px 6px;font-size:11px;color:#1A4FD8;font-weight:600;}
+#exportTemplate td{padding:7px 6px;border-bottom:1px solid #E6E8F2;text-align:center;}
+#exportTemplate td:first-child,#exportTemplate th:first-child{text-align:right;font-weight:600;}
 
-.settings-overlay{position:fixed;inset:0;background:var(--bg);z-index:800;overflow-y:auto;
-  padding:0 max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));}
-.settings-bar{display:flex;align-items:center;gap:12px;min-height:72px;max-width:728px;margin:0 auto 4px;}
-.settings-bar h2{margin:0;font-size:28px;font-weight:700;flex:1;letter-spacing:-.3px;}
-.settings-overlay .card{max-width:728px;margin-inline:auto;margin-bottom:14px;}
-
-.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
-.cal-head b{font-weight:600;color:var(--text);}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-.cal-weekday{text-align:center;font-size:12px;font-weight:500;color:var(--text-muted);padding:6px 0;}
-.cal-day{background:transparent;border:none;border-radius:14px;aspect-ratio:1;font-size:14px;font-weight:500;color:var(--text);padding:0;}
-.cal-day:hover{background:var(--surface-alt);}
-.cal-day.today{box-shadow:inset 0 0 0 1.5px var(--primary);color:var(--primary);}
-.cal-day.selected{background:var(--grad);color:#fff;font-weight:600;}
-.cal-selected-label{text-align:center;font-size:13px;color:var(--primary);font-weight:600;margin-top:10px;}
+.toast{position:fixed;bottom:calc(142px + var(--sab,0px));left:0;right:0;margin:0 auto;width:max-content;transform:translateY(16px);opacity:0;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;background:#111B38;color:#F4F3FA;
+  padding:12px 18px;border-radius:18px;font-size:14px;font-weight:500;z-index:999;box-shadow:var(--shadow-lg);max-width:calc(100vw - 32px);text-align:center;}
 #loginPage{position:fixed;inset:0;z-index:900;background:var(--surface-solid);display:flex;flex-direction:column;overflow-y:auto;}
 .login-top{background:var(--grad);height:42vh;min-height:240px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:0 0 50% 50%/0 0 56px 56px;}
-.login-logo{width:104px;height:104px;border-radius:32px;background:#fff;color:#5B4FE8;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(21,23,46,.24);}
+.login-logo{width:104px;height:104px;border-radius:32px;background:#fff;color:var(--bl);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(21,23,46,.24);}
 .login-logo .msi{font-size:56px;}
 .login-body{flex:1;width:100%;max-width:420px;margin:0 auto;padding:36px 28px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;}
 .login-body h1{font-size:28px;font-weight:700;margin:0 0 10px;letter-spacing:-.3px;}
@@ -516,6 +221,7 @@ html,body{overscroll-behavior-y:none;}
 </style>
 </head>
 <body>
+<script>if(window.KitaApp){document.documentElement.classList.add("native");window.setInsets=(t,b)=>{const r=document.documentElement.style;r.setProperty("--sat",t+"px");r.setProperty("--sab",b+"px");};setInsets(KitaApp.top(),KitaApp.bottom());}</script>
 <div id="splash" aria-hidden="true"><div id="spBack" class="r"></div><div id="spFloor" class="r"></div><canvas id="spMark"></canvas><div id="spFlood" class="r"></div><div id="spWash"></div></div>
 <script>
 /* ===================== OPENING SCREEN =====================
@@ -524,7 +230,7 @@ html,body{overscroll-behavior-y:none;}
    so loading the app behind it can't make it stutter. splashDone resolves when the app may show. */
 var splashDone=(function(){
 const stage=document.getElementById('splash'),bar=document.querySelector('meta[name="theme-color"]');
-const APP_BAR='#DDE0F9';
+const APP_BAR='#3B74FB';
 const finish=()=>{bar.content=APP_BAR;stage.remove();};
 try{
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!stage.animate){finish();return Promise.resolve(()=>{});}
@@ -624,8 +330,8 @@ return begin.then(go=>{
 }catch(e){finish();return Promise.resolve(()=>{});}
 })();
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500..700,0..1,0&icon_names=account_circle,add,assignment_late,chat_bubble,check,check_circle,chevron_left,chevron_right,close,content_copy,delete,download,drag_indicator,edit,expand_more,fact_check,grading,how_to_reg,image,insights,keyboard_arrow_down,lock,menu_book,person_add,person_off,picture_as_pdf,print,radio_button_unchecked,school,send,settings,share,table_view,thumb_down,thumb_up,upload&display=block" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -633,12 +339,13 @@ return begin.then(go=>{
 <script>
 (function(){
   var shown = false;
-  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready'); splashDone.then(function(open){ h.classList.add('boot-out'); open(); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }); }
+  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready'); splashDone.then(function(open){ if(window.KitaApp) KitaApp.ready(); h.classList.add('boot-out'); open(); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }); }
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(show, 30); }); }catch(e){}
   setTimeout(show, 700);
 })();
 </script>
 <div id="exportTemplate"></div>
+<input type="file" id="restoreFileInput" accept="application/json,.json" hidden>
 <script>
 /* ===================== DATA LAYER (Firebase Firestore) ===================== */
 const firebaseConfig = {
@@ -751,7 +458,6 @@ let UI = {
   openNote: null,
   confirmRemoveStudent: null,
   activeExamId: null,
-  showSettings: false,
   classDraft: null,
   examDraft: null,
   detailModal: null,
@@ -773,26 +479,42 @@ function lessonLabel(lesson){
 const LOGIN_REQUIRED = true;
 const auth = firebase.auth ? firebase.auth() : null;
 let loginBusy = false;
+/* The Android app shows this page inside itself, where Google does not allow signing in. So the app opens
+   this same page in the browser (?signin=code), and Google's answer goes straight back to the app by name. */
+const NATIVE = window.KitaApp || null;
+const SIGNIN_PAGE = NATIVE ? null : new URLSearchParams(location.search).get('signin');
+window.nativeSignIn = async token=>{
+  try{ await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(token)); hideLogin(); startCloud(); showToast('נכנסת בהצלחה'); }
+  catch(e){ console.error('sign-in failed', e); loginMsg('הכניסה לא הצליחה. נסה שוב.'); }
+};
+function backToApp(token){
+  const go = `intent://signin#Intent;scheme=nihulkita;package=il.yeshiva.nihulkita;S.state=${encodeURIComponent(SIGNIN_PAGE)};S.token=${encodeURIComponent(token)};end`;
+  document.querySelector('.login-body').innerHTML = `<h1>נכנסת בהצלחה</h1><p>אפשר לחזור לאפליקציה.</p><a class="google-btn" style="text-decoration:none" href="${escapeHtml(go)}">חזרה לאפליקציה</a>`;
+  location.href = go;
+}
 function initSignIn(){
+  if(SIGNIN_PAGE){ showLogin('phone'); return; }
   if(!auth){ startCloud(); return; }
   auth.onAuthStateChanged(user=>{
-    if(user){ hideLogin(); startCloud(); if(UI.showSettings) render(); }
+    if(user){ hideLogin(); startCloud(); if(UI.tab==='settings') render(); }
     else { if(!LOGIN_REQUIRED) startCloud(); showLogin('welcome'); }
   });
 }
 async function signInGoogle(){
+  if(NATIVE){ NATIVE.signIn(); return; }
   if(loginBusy) return;
   loginBusy = true; loginMsg('');
   const btn = document.getElementById('googleBtn'); if(btn) btn.disabled = true;
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
   try{
-    await auth.signInWithPopup(provider);
+    const res = await auth.signInWithPopup(provider);
+    if(SIGNIN_PAGE){ backToApp(res.credential.idToken); loginBusy = false; return; }
     hideLogin(); startCloud(); showToast('נכנסת בהצלחה');
   }catch(e){
     console.error('sign-in failed', e);
     const code = (e && e.code) || '';
-    if(code==='auth/popup-blocked'){ auth.signInWithRedirect(provider).catch(()=>loginMsg('הכניסה לא הצליחה. נסה שוב.')); }
+    if(code==='auth/popup-blocked' && !SIGNIN_PAGE){ auth.signInWithRedirect(provider).catch(()=>loginMsg('הכניסה לא הצליחה. נסה שוב.')); }
     else if(code==='auth/popup-closed-by-user' || code==='auth/cancelled-popup-request') loginMsg('החלון נסגר לפני שהכניסה הושלמה.');
     else if(code==='auth/network-request-failed') loginMsg('אין חיבור לאינטרנט, או שהסינון חוסם את הכניסה.');
     else loginMsg('הכניסה לא הצליחה. ('+(code||'שגיאה')+')');
@@ -809,7 +531,7 @@ function showLogin(mode){
   el.innerHTML = `
     <div class="login-top"><span class="login-logo">${ic(denied?'lock':'fact_check')}</span></div>
     <div class="login-body">
-      <h1>${denied?'לחשבון הזה אין גישה':'יומן נוכחות'}</h1>
+      <h1>${denied?'לחשבון הזה אין גישה':'ניהול כיתה'}</h1>
       <p>${denied?`${email?`נכנסת עם <b dir="ltr">${escapeHtml(email)}</b>. `:''}צריך להיכנס עם החשבון שמורשה ליומן.`:'כניסה עם חשבון הגוגל שלך, כדי שרק אתה תראה את הנתונים של התלמידים.'}</p>
       <button id="googleBtn" class="google-btn" onclick="signInGoogle()">
         <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.500c0-1.600-.2-3.100-.4-4.500H24v9h12.900c-.6 2.900-2.300 5.400-4.800 7.100l7.700 6C44.400 38 47 31.800 47 24.500z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.400-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>
@@ -954,72 +676,25 @@ function toggleArrived(studentId, lesson){
   markArrivedAnim(studentId, lesson);
   saveDB(); render();
 }
-/* which "arrived" buttons should play their soft transition on the next render */
-let arrivedAnim = new Set();
+/* the check that was just marked pops in (after the redraw) */
 function markArrivedAnim(studentId, lesson){
-  arrivedAnim.add(`${studentId}_${lesson}`);
-  clearTimeout(markArrivedAnim.t);
-  markArrivedAnim.t = setTimeout(()=>arrivedAnim.clear(), 0);
-}
-function toggleLate(studentId, lesson){
-  if(isDayLocked(UI.date)){ showToast('הרישום נעול - לחץ "ערוך" כדי לשנות'); return; }
-  const entry = getEntry(UI.date, studentId, lesson);
-  entry.late = !entry.late;
-  if(entry.late){ entry.arrived = true; if(!entry.minutesLate) entry.minutesLate = 3; }
-  saveDB(); render();
-}
-function setMinutesLate(studentId, lesson, val){
-  if(isDayLocked(UI.date)){ showToast('הרישום נעול - לחץ "ערוך" כדי לשנות'); return; }
-  const entry = getEntry(UI.date, studentId, lesson);
-  entry.minutesLate = Number(val);
-  saveDB();
+  requestAnimationFrame(()=>{ const el = document.getElementById(`mk_${studentId}_${lesson}`); if(el && el.classList.contains('y')) el.classList.add('pop'); });
 }
 function attendanceLabel(e){
   if(!e || !e.arrived) return 'לא הגיע';
   if(e.late) return `איחר (${e.minutesLate||'?'} דק')`;
   return 'הגיע';
 }
-function noteDot(type){ return `<span class="note-dot ${type||'neutral'}" style="margin:0 0 0 6px"></span>`; }
 function noteIcon(type){ return type==='good'?'🟢':type==='bad'?'🔴':'⚪'; }
 function noteLabel(type){ return type==='good'?'טובה':type==='bad'?'רעה':'הערה'; }
 function noteTypeTitle(type){ return type==='good'?'טובות':type==='bad'?'רעות':'הערה'; }
 
-function toggleNote(studentId, lesson){
-  if(isDayLocked(UI.date)){ showToast('הרישום נעול - לחץ "ערוך" כדי לשנות'); return; }
-  if(UI.openNote && UI.openNote.studentId===studentId && UI.openNote.lesson===lesson){
-    UI.openNote = null;
-  } else {
-    UI.openNote = {studentId, lesson};
-  }
-  render();
-}
-function setNoteType(studentId, lesson, type){
-  const entry = getEntry(UI.date, studentId, lesson);
-  entry.noteType = type;
-  saveDB();
-  render();
-  const ta = document.getElementById(`noteText_${studentId}_${lesson}`);
-  if(ta) ta.focus();
-}
-function submitNote(studentId, lesson){
-  const ta = document.getElementById(`noteText_${studentId}_${lesson}`);
-  const entry = getEntry(UI.date, studentId, lesson);
-  entry.noteType = entry.noteType || 'neutral';
-  entry.noteText = ta ? ta.value : '';
-  saveDB();
-  UI.openNote = null;
-  render();
-}
 function clearNote(iso, studentId, lesson){
   if(isDayLocked(iso)){ showToast('הרישום נעול - לחץ "ערוך" כדי לשנות'); return; }
   const entry = getEntry(iso, studentId, lesson);
   entry.noteType = null;
   entry.noteText = '';
   saveDB(); render();
-}
-function clearNoteAttendance(studentId, lesson){
-  UI.openNote = null;
-  clearNote(UI.date, studentId, lesson);
 }
 function overrideDay(mode){
   const cls = getClass();
@@ -1061,316 +736,247 @@ async function copyText(text){
   }
 }
 
-/* ===================== RENDER ROOT ===================== */
-function render(){
+/* ===================== RENDER ROOT =====================
+   The frame (four screens and the bottom bar) is built once and stays. A redraw replaces
+   only the pieces whose content changed, so marking one name touches one row. */
+const NOTE_ICON = {good:'thumb_up', neutral:'chat_bubble', bad:'thumb_down'};
+const TABS = [
+  {id:'attendance', label:'נוכחות', icon:'how_to_reg'},
+  {id:'summary', label:'סיכומים', icon:'insights'},
+  {id:'grades', label:'ציונים', icon:'grading'},
+  {id:'settings', label:'הגדרות', icon:'settings'}
+];
+const CHECK_SVG = '<svg viewBox="0 0 320 312" aria-hidden="true"><defs><linearGradient id="ckA" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#8FB4FF"/><stop offset=".55" stop-color="#6C9DFF"/><stop offset="1" stop-color="#2F55C4"/></linearGradient><linearGradient id="ckB" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#48B0FF"/><stop offset="1" stop-color="#A8F4FF"/></linearGradient></defs><path fill="url(#ckA)" d="M118 312 0 198V84L118 198Z"/><path fill="url(#ckB)" d="M118 312 320 114V0L118 198Z"/></svg>';
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scr = id=>document.getElementById('s-'+id);
+function buildFrame(){
   const app = document.getElementById('app');
-  const before = overlaysIn(app);
-  if(!hasAnyClass()){
-    app.innerHTML = renderEmptyStateScreen() + renderAddClassModal() + renderSettingsOverlay();
-    afterRenderMotion(app, before);
-    attachGlobalHandlers();
-    return;
+  app.innerHTML = TABS.map(t=>`<section class="scr" id="s-${t.id}"><div class="hero"></div><div class="top"></div><div class="sheet"></div><div class="mid"></div><div class="ls"></div></section>`).join('')
+    + '<nav class="nav"></nav><div id="ov"></div>';
+}
+const tplEl = document.createElement('template');
+/* parts: the wanted children, one element each */
+function patch(el, parts){
+  const old = el._parts || [];
+  if(old.length===parts.length){
+    for(let i=0;i<parts.length;i++) if(parts[i]!==old[i]){ tplEl.innerHTML = parts[i]; el.children[i].replaceWith(tplEl.content.firstElementChild); }
+  } else el.innerHTML = parts.join('');
+  el._parts = parts;
+}
+function setHtml(el, html){ if(el._html!==html){ el.innerHTML = html; el._html = html; } }
+
+/* each screen: [big word, small word, size class, card above the list, list class, list parts] */
+function screenOf(tab){
+  const cls = getClass();
+  if(!cls && tab!=='settings') return ['ברוך הבא','','v','','b',[`<div class="c msg">כדי להתחיל, צריך להוסיף כיתה ראשונה.<button class="bt g" onclick="openAddClassModal()">${ic('add')}הוספת כיתה</button></div>`]];
+  return {attendance:renderAttendanceTab, summary:renderSummaryTab, grades:renderGradesTab, settings:renderSettingsTab}[tab]();
+}
+function drawScreen(tab){
+  const el = scr(tab), cls = getClass(), [big, small, size, mid, lsCls, parts] = screenOf(tab);
+  const [, top, , midEl, ls] = el.children;
+  const word = tab==='attendance' && cls ? `<button onclick="openDatePicker()" aria-label="בחירת תאריך">${big}<small>${small}</small></button>` : `${big}<small>${small}</small>`;
+  setHtml(top, `<button class="cl" onclick="openClassPicker()"><span>${cls?escapeHtml(cls.name):'אין כיתה'}</span>${ic('keyboard_arrow_down')}</button><h1 class="${size}">${word}</h1>`);
+  setHtml(midEl, mid);
+  const want = 'ls '+lsCls;
+  if(ls._cls!==want){ ls.className = want; ls._cls = want; }
+  patch(ls, parts);
+  return ls;
+}
+/* the one main button of every screen */
+function mainButton(){
+  const cls = getClass(), none = cls && !cls.students.length;
+  if(!cls) return [ic('add'),'כיתה','openAddClassModal()'];
+  if(UI.tab==='settings') return UI.setPart==='classes' ? [ic('add'),'כיתה','openAddClassModal()'] : UI.setPart==='backup' ? [ic('download'),'גיבוי','downloadBackup()'] : [ic('person_add','fill'),'תלמיד','openAddStudent()'];
+  if(none) return [ic('person_add','fill'),'תלמיד','openAddStudent()'];
+  if(UI.tab==='grades') return UI.gradesPart==='students' ? [ic('table_view'),'כל הציונים','openGradesTable()'] : UI.gradesPart==='meetings' ? [ic('add'),'אסיפה','openAddMeetingModal()'] : [ic('add'),'מבחן חדש','openAddExamModal()'];
+  if(UI.tab==='summary') return [ic('share','fill'),'שיתוף', UI.summaryMode==='day' ? "openShareMenu({kind:'day', iso:UI.summaryRef})" : "openShareMenu({kind:'summary'})"];
+  if(isNonSchoolDay(UI.date) || isDayLocked(UI.date)) return [ic('share','fill'),'שיתוף',"openShareMenu({kind:'day', iso:UI.date})"];
+  return [CHECK_SVG,'שמירה','toggleDayLock()'];
+}
+function drawNav(){
+  const M = mainButton(), b = i=>{ const t = TABS[i], on = t.id===UI.tab; return `<button class="n5 ${on?'on':''}" aria-current="${on?'page':'false'}" onclick="setTab('${t.id}')">${ic(t.icon, on && t.id!=='summary' ? 'fill' : '')}${t.label}</button>`; };
+  patch(document.querySelector('.nav'), [b(0), b(1), `<button class="sv" onclick="${M[2].replace(/"/g,'&quot;')}">${M[0]}${M[1]}</button>`, b(2), b(3)]);
+}
+function render(){
+  if(SIGNIN_PAGE) return;
+  const app = document.getElementById('app'), ov = ()=>document.getElementById('ov');
+  if(!ov()) buildFrame();
+  TABS.forEach(t=>{ const on = t.id===UI.tab, el = scr(t.id); if(el._on!==on){ el.classList.toggle('on', on); el._on = on; } });
+  const ls = drawScreen(UI.tab);
+  drawNav();
+  const before = overlaysIn(ov());
+  const html = !hasAnyClass() ? renderAddClassModal() + renderConfirmSheet() :
+    renderDetailModal() + renderGradesTable() + renderClassPicker() + renderNoteModal() + renderAddClassModal() + renderNameSheet()
+    + renderAddExamModal() + renderShareMenuModal() + renderConfirmSheet() + renderWaNumberSheet();
+  if(ov()._html!==html){
+    const keep = {}; before.forEach((el,k)=>{ const b = el.querySelector('.modal-box'); keep[k] = b ? b.scrollTop : 0; const m = el.querySelector('.mins'); if(m) keep[k+'m'] = m.scrollLeft; });
+    ov().innerHTML = html; ov()._html = html;
+    afterOverlays(before, keep);
   }
-  app.innerHTML = renderHeader() + renderTabs() + `<div class="tab-body">${renderBody()}</div>`
-    + renderDetailModal() + renderShareMenuModal() + renderNoteModal()
-    + renderAddClassModal() + renderAddExamModal() + renderConfirmSheet() + renderWaNumberSheet() + renderGradesTable()
-    + renderSettingsOverlay();
-  afterRenderMotion(app, before);
-  attachGlobalHandlers();
-  if(UI.tab==='attendance' || UI.tab==='summary'){
+  syncHistory(ov().children.length + (UI.tab==='settings' ? 1 : 0));
+  if(pendingMotion==='fade') ls.scrollTop = 0;
+  if(pendingMotion && !reduceMotion){
+    ls.classList.remove('go-fwd','go-back','go-fade'); void ls.offsetWidth; ls.classList.add('go-'+pendingMotion);
+    clearTimeout(ls._go); ls._go = setTimeout(()=>ls.classList.remove('go-fwd','go-back','go-fade'), 320);
+  }
+  pendingMotion = null;
+  if(hasAnyClass() && (UI.tab==='attendance' || UI.tab==='summary')){
     const year = new Date().getFullYear();
     if(!DB.holidaysCache[year]){
       ensureHolidaysLoaded(year).then(()=>{ ensureHolidaysLoaded(year+1).then(render); });
     }
   }
 }
-/* ===================== MOTION =====================
-   The screen is redrawn from scratch on every change, so animations are added here:
-   - a sheet or page that stays open is not animated again on a redraw;
-   - one that was just closed is kept for a moment and slides away;
-   - tab, day and class changes slide the content in. */
-let pendingMotion = null, tabIndFrom = null, panelMotion = false;
-const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function overlayKey(el){ return el.classList.contains('settings-overlay') ? 'settings' : (el.getAttribute('onclick')||''); }
-function overlaysIn(app){
-  const m = new Map();
-  app.querySelectorAll(':scope > .modal-bg, :scope > .settings-overlay').forEach(el=>m.set(overlayKey(el), el));
-  return m;
-}
-/* the phone's Back button: every open sheet or sub-screen has a history step, so Back closes it */
-let navDepth = 0, popSkip = 0;
-function syncHistory(count){
-  while(navDepth < count){ history.pushState({nav:navDepth+1}, ''); navDepth++; }
-  if(navDepth > count){ popSkip += navDepth - count; history.go(count - navDepth); navDepth = count; }
-}
-window.addEventListener('popstate', ()=>{
-  if(popSkip > 0){ popSkip--; return; }
-  if(navDepth > 0) navDepth--;
-  const app = document.getElementById('app');
-  const sheets = app.querySelectorAll(':scope > .modal-bg');
-  if(sheets.length){
-    const top = Array.from(sheets).sort((x,y)=>(x.classList.contains('top')?1:0)-(y.classList.contains('top')?1:0)).pop();
-    top.dispatchEvent(new MouseEvent('click', {bubbles:true}));
-    return;
-  }
-  if(UI.showSettings) closeSettings();
-});
-/* a sub-screen (settings) slides in over the main screen, like WhatsApp */
-function navGo(change, dir){
-  const h = document.documentElement;
-  if(!document.startViewTransition || reduceMotion || h.classList.contains('vt-busy')){ change(); return; }
-  h.classList.add('vt-busy', 'vt-'+dir);
-  try{ document.startViewTransition(change).finished.finally(()=>h.classList.remove('vt-busy','vt-fwd','vt-back')); }
-  catch(e){ h.classList.remove('vt-busy','vt-fwd','vt-back'); change(); }
-}
-function afterRenderMotion(app, before){
-  const now = overlaysIn(app);
-  now.forEach((el,k)=>{ if(before.has(k)) el.classList.add('stay'); });
+/* ===================== MOTION ===================== */
+let pendingMotion = null;
+function overlayKey(el){ return el.dataset.key || el.getAttribute('onclick') || ''; }
+function overlaysIn(ov){ const m = new Map(); [...ov.children].forEach(el=>m.set(overlayKey(el), el)); return m; }
+/* a sheet that stays open is not animated again; one that was just closed slides away */
+function afterOverlays(before, keep){
+  const now = overlaysIn(document.getElementById('ov'));
+  now.forEach((el,k)=>{ if(!before.has(k)) return; el.classList.add('stay'); const b = el.querySelector('.modal-box'); if(b) b.scrollTop = keep[k]; const m = el.querySelector('.mins'); if(m) m.scrollLeft = keep[k+'m']||0; });
   if(!reduceMotion) before.forEach((el,k)=>{
-    if(now.has(k) || k==='settings') return;
+    if(now.has(k)) return;
     const box = el.querySelector('.modal-box');
     if(box && box.style.transform) return;            // already pulled down by the finger
     el.classList.remove('stay'); el.classList.add('leaving');
     el.removeAttribute('onclick');
     el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
     document.body.appendChild(el);
-    setTimeout(()=>el.remove(), 280);
+    setTimeout(()=>el.remove(), 240);
   });
-  const body = app.querySelector('.tab-body');
-  if(body && pendingMotion && !reduceMotion) body.classList.add('enter-'+pendingMotion);
-  const ind = app.querySelector('.tab-ind');
-  if(ind && tabIndFrom!==null){
-    void ind.offsetWidth;
-    ind.style.setProperty('--i', TABS.findIndex(t=>t.id===UI.tab));
-  }
-  if(panelMotion && !reduceMotion){
-    const panel = app.querySelector('.exam-panel, .pm-notes');
-    if(panel) panel.classList.add('enter-panel');
-  }
-  const fold = app.querySelector('.fold:not(.open)');
-  if(fold){
-    if(reduceMotion) fold.classList.add('open');
-    else { void fold.offsetHeight; requestAnimationFrame(()=>fold.classList.add('open')); }
-  }
-  syncHistory(now.size);
-  pendingMotion = null; tabIndFrom = null; panelMotion = false; foldOpening = false;
 }
-let foldOpening = false;
-/* open a row in place, or close it (the second tap): the closing animates first, then the screen is redrawn */
-function toggleFold(isOpen, setState){
-  if(isOpen){
-    const fold = document.querySelector('.fold.open');
-    if(fold && !reduceMotion){
-      fold.classList.remove('open');
-      const item = fold.previousElementSibling; if(item) item.classList.remove('active');
-      setTimeout(()=>{ setState(); render(); }, 280);
-      return;
-    }
-    setState(); render(); return;
+/* the phone's Back button: every open sheet, and the settings screen, has a history step, so Back closes it */
+let navDepth = 0, popSkip = 0;
+function syncHistory(count){
+  while(navDepth < count){ history.pushState({nav:navDepth+1}, ''); navDepth++; }
+  if(navDepth > count){ popSkip++; history.go(count - navDepth); navDepth = count; }
+}
+window.addEventListener('popstate', ()=>{
+  if(popSkip > 0){ popSkip--; return; }
+  if(navDepth > 0) navDepth--;
+  const sheets = document.querySelectorAll('#ov > .modal-bg');
+  if(sheets.length){ sheets[sheets.length-1].dispatchEvent(new MouseEvent('click', {bubbles:true})); return; }
+  if(UI.tab==='settings') setTab(UI.backTab || 'attendance');
+});
+/* a row opens in place, or closes (the second tap). The new content is laid out once; only a clip and a move are animated */
+function toggleFold(card, setState){
+  const ls = scr(UI.tab).querySelector('.ls'), E = {duration:280, easing:'cubic-bezier(.2,.8,.2,1)'};
+  const idx = [...ls.children].indexOf(card);
+  const closing = ls.querySelector('.x.op');
+  const slide = (from, to, h, cardFrom)=>{
+    const c = ls.children[idx], H = c.offsetHeight;
+    c.animate([{clipPath:`inset(0 0 ${from}px 0 round 24px)`},{clipPath:`inset(0 0 ${to}px 0 round 24px)`}], {...E, fill:'forwards'}).onfinish = e=>e.target.cancel();
+    return [...ls.children].slice(idx+1, idx+8).map(n=>n.animate([{transform:`translateY(${-from}px)`},{transform:`translateY(${-to}px)`}], {...E, fill:'forwards'}));
+  };
+  if(reduceMotion || idx<0){ setState(); render(); return; }
+  if(closing===card){
+    const h = card.querySelector('.fi').offsetHeight;
+    card.classList.remove('op');
+    const A = slide(0, h);
+    setTimeout(()=>{ setState(); render(); A.forEach(a=>a.cancel()); }, 275);
+    return;
   }
-  foldOpening = true; setState(); render();
+  const y0 = card.getBoundingClientRect().top;
+  setState(); render();
+  const c = ls.children[idx];
+  ls.scrollTop += c.getBoundingClientRect().top - y0;   // one above it closed: stay under the finger
+  slide(c.querySelector('.fi').offsetHeight, 0).forEach(a=>{ a.onfinish = ()=>a.cancel(); });
 }
 function dateMotion(next){ if(next!==UI.date) pendingMotion = next>UI.date ? 'fwd' : 'back'; }
+/* typing in a list folds the picture away and leaves room for the keyboard */
+let typingT = 0;
+document.addEventListener('focusin', e=>{ if(e.target.matches('.ls input,.ls textarea')){ clearTimeout(typingT); const h = document.documentElement; if(!h.classList.contains('typing')){ h.classList.add('typing'); e.target.scrollIntoView({block:'center'}); } } });
+document.addEventListener('focusout', e=>{ if(e.target.matches && e.target.matches('.ls input,.ls textarea')){ clearTimeout(typingT); typingT = setTimeout(()=>{ if(!document.activeElement || !document.activeElement.matches('.ls input,.ls textarea')) document.documentElement.classList.remove('typing'); }, 120); } });
+document.getElementById('restoreFileInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try{
+      const parsed = JSON.parse(ev.target.result);
+      if(parsed.classes){
+        DB = parsed;
+        saveDB();
+        showToast('הגיבוי שוחזר בהצלחה');
+        render();
+      }else{ showToast('קובץ לא תקין'); }
+    }catch(err){ showToast('שגיאה בקריאת הקובץ'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
 
-function renderEmptyStateScreen(){
-  return `
-  <div class="app-header">
-    <div class="app-bar"><div class="brand"><span class="logo">${ic('fact_check')}</span>יומן נוכחות</div></div>
-  </div>
-  <div class="card" style="text-align:center;padding:48px 20px;">
-    <div class="section-icon teal" style="width:72px;height:72px;margin:0 auto 16px;">${ic('school')}</div>
-    <h2 style="justify-content:center;font-size:26px;">ברוך הבא</h2>
-    <p style="color:var(--text-muted);font-size:14px;margin-bottom:24px;">כדי להתחיל, צריך להוסיף כיתה ראשונה.</p>
-    <button class="btn-primary" onclick="openSettings()">${ic('add')}הוסף כיתה</button>
-  </div>`;
-}
-function attachGlobalHandlers(){
-  setupStudentReorder();
-  keepActiveClassInView();
-  const backupInput = document.getElementById('restoreFileInput');
-  if(backupInput){
-    backupInput.addEventListener('change', function(e){
-      const file = e.target.files[0];
-      if(!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev){
-        try{
-          const parsed = JSON.parse(ev.target.result);
-          if(parsed.classes){
-            DB = parsed;
-            saveDB();
-            showToast('הגיבוי שוחזר בהצלחה');
-            render();
-          }else{ showToast('קובץ לא תקין'); }
-        }catch(err){ showToast('שגיאה בקריאת הקובץ'); }
-      };
-      reader.readAsText(file);
-    });
-  }
-}
-
-/* ===================== HEADER ===================== */
-function renderHeader(){
-  const d = isoToDate(UI.date);
-  const isToday = UI.date===todayISO();
-  const chips = Object.entries(DB.classes).map(([id,c])=>
-    `<button class="class-chip ${id===DB.activeClassId?'active':''}" onclick="switchClass('${id}')">${escapeHtml(c.name)}</button>`).join('');
-  return `
-  <div class="app-header">
-    <div class="app-bar">
-      <div class="brand"><span class="logo">${ic('fact_check')}</span>יומן נוכחות</div>
-      <button class="icon-btn" onclick="document.getElementById('hiddenDateInput').showPicker && document.getElementById('hiddenDateInput').showPicker()" title="בחר תאריך">${ic('calendar_month')}</button>
-      <input type="date" id="hiddenDateInput" max="${todayISO()}" style="position:absolute;opacity:0;width:0;height:0;" value="${UI.date}" onchange="setDate(this.value)">
-      <button class="icon-btn settings-gear" onclick="openSettings()" title="הגדרות">${ic('settings')}</button>
-    </div>
-    <div class="hero-date">
-      <div class="eyebrow">${d.toLocaleDateString('he-IL',{weekday:'long'})} · ${d.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'})}</div>
-      <h1>${hebrewDateStr(d)}${isToday?'<span class="today-tag">היום</span>':''}</h1>
-    </div>
-    <div class="class-chips">${chips}<button class="class-chip add" onclick="openSettings()">${ic('add','sm')}כיתה</button></div>
-    ${renderWeekStrip()}
-  </div>`;
-}
+/* ===================== TOP CARD ===================== */
 const WEEKDAY_LETTERS = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const WEEKDAY_NAMES = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 function renderWeekStrip(){
-  const sel = isoToDate(UI.date);
-  const start = addDaysISO(UI.date, -sel.getDay());
-  const today = todayISO();
-  const days = [];
-  for(let i=0;i<7;i++){
-    const iso = addDaysISO(start, i);
-    const dd = isoToDate(iso);
-    const cls = ['wd'];
-    if(iso===UI.date) cls.push('sel');
-    if(iso===today) cls.push('today');
-    if(iso>today) cls.push('future');
-    else if(isNonSchoolDay(iso)) cls.push('off');
-    days.push(`<button class="${cls.join(' ')}" onclick="setDate('${iso}')"><span class="l">${WEEKDAY_LETTERS[i]}</span><span class="n">${hebDayLabel(dd)}</span><span class="g">${dd.getDate()}/${dd.getMonth()+1}</span></button>`);
+  const sel = isoToDate(UI.date), start = addDaysISO(UI.date, -sel.getDay()), today = todayISO();
+  let days = '';
+  for(let i=0;i<(sel.getDay()===6?7:6);i++){
+    const iso = addDaysISO(start, i), heb = hebDayLabel(isoToDate(iso));
+    const c = ['d']; if(iso===UI.date) c.push('sel'); if(iso===today) c.push('today');
+    if(iso>today) c.push('future'); else if(isNonSchoolDay(iso)) c.push('off');
+    days += `<button class="${c.join(' ')}" onclick="setDate('${iso}')" aria-label="יום ${WEEKDAY_NAMES[i]}, ${heb}"><i>${WEEKDAY_LETTERS[i]}</i><b>${heb}</b></button>`;
   }
-  const canNext = addDaysISO(start,7) <= today;
-  return `<div class="week">
-    <button class="nav" onclick="shiftWeek(-1)" title="שבוע קודם">${ic('chevron_right')}</button>
-    <div class="week-days">${days.join('')}</div>
-    <button class="nav" onclick="shiftWeek(1)" title="שבוע הבא" ${canNext?'':'disabled'}>${ic('chevron_left')}</button>
-  </div>`;
+  return `<div class="wk"><button class="nv" onclick="shiftWeek(-1)" aria-label="שבוע קודם">${ic('chevron_right')}</button>${days}<button class="nv" onclick="shiftWeek(1)" aria-label="שבוע הבא" ${addDaysISO(start,7)<=today?'':'disabled'}>${ic('chevron_left')}</button></div>`;
+}
+function segments(list, cur, fn, cls=''){
+  return `<div class="sg ${cls}">${list.map(([id,label])=>`<button class="${id===cur?'on':''}" aria-pressed="${id===cur}" onclick="${fn}('${id}')">${label}</button>`).join('')}</div>`;
 }
 function shiftWeek(n){
   let next = addDaysISO(UI.date, 7*n);
   if(next>todayISO()) next = todayISO();
   dateMotion(next); UI.date = next; render();
 }
-/* with many classes the chip row scrolls sideways: keep the user's scroll position
-   between redraws, and bring the selected class into view if it is off screen */
-let classChipsScroll = null;
-function keepActiveClassInView(){
-  const row = document.querySelector('.class-chips');
-  if(!row) return;
-  if(classChipsScroll!==null) row.scrollLeft = classChipsScroll;
-  const active = row.querySelector('.class-chip.active');
-  if(active){
-    const r = row.getBoundingClientRect(), a = active.getBoundingClientRect();
-    if(a.left < r.left + 8 || a.right > r.right - 8){
-      row.scrollLeft += (a.left + a.width/2) - (r.left + r.width/2);
-    }
-  }
-  classChipsScroll = row.scrollLeft;
-  row.addEventListener('scroll', ()=>{ classChipsScroll = row.scrollLeft; }, {passive:true});
-}
-function switchClass(id){ if(id!==DB.activeClassId) pendingMotion='fade'; DB.activeClassId=id; if(UI.tab==='grades') renumberExams(getClass()); saveDB(); render(); }
-function shiftDate(n){
-  const next = addDaysISO(UI.date, n);
-  if(next>todayISO()){ showToast('לא ניתן לרשום נוכחות לתאריך עתידי'); return; }
-  dateMotion(next); UI.date = next; render();
-}
+function switchClass(id){ if(id!==DB.activeClassId) pendingMotion='fade'; DB.activeClassId=id; UI.classPick=false; if(UI.tab==='grades') renumberExams(getClass()); saveDB(); render(); }
 function setDate(v){
   if(!v) return;
-  if(v>todayISO()){ showToast('לא ניתן לרשום נוכחות לתאריך עתידי'); render(); return; }
+  if(v>todayISO()){ showToast('לא ניתן לרשום נוכחות לתאריך עתידי'); return; }
   dateMotion(v); UI.date=v; render();
 }
-
-/* ===================== TABS ===================== */
-const TABS = [
-  {id:'attendance', label:'נוכחות', icon:'how_to_reg'},
-  {id:'summary', label:'סיכומים', icon:'insights'},
-  {id:'grades', label:'ציונים', icon:'grading'}
-];
-function renderTabs(){
-  const cur = TABS.findIndex(t=>t.id===UI.tab);
-  return `<div class="tabs"><span class="tab-ind" style="--i:${tabIndFrom!==null?tabIndFrom:cur}"></span>${TABS.map(t=>
-    `<button class="tab-btn t-${t.id} ${UI.tab===t.id?'active':''}" onclick="setTab('${t.id}')">${ic(t.icon)}<span>${t.label}</span></button>`
-  ).join('')}</div>`;
+function openDatePicker(){ UI.examDraft = {kind:'date', anchorISO:UI.date, selectedISO:UI.date}; render(); }
+function openClassPicker(){ if(!hasAnyClass()){ openAddClassModal(); return; } UI.classPick = true; render(); }
+function closeClassPicker(){ UI.classPick = false; render(); }
+function renderClassPicker(){
+  if(!UI.classPick) return '';
+  return `<div class="modal-bg" onclick="if(event.target===this) closeClassPicker()"><div class="modal-box"><h3>בחירת כיתה</h3>
+    ${Object.entries(DB.classes).map(([id,c])=>`<button class="sh" onclick="switchClass('${id}')"><span class="k">${ic('school','fill')}</span><b>${escapeHtml(c.name)}</b>${id===DB.activeClassId?`<span style="color:var(--bl)">${ic('check_circle','fill')}</span>`:''}</button>`).join('')}
+  </div></div>`;
 }
 function setTab(id){
-  const a = TABS.findIndex(t=>t.id===UI.tab), b = TABS.findIndex(t=>t.id===id);
-  if(a!==b) tabIndFrom = a;
+  if(id===UI.tab) return;
+  if(id==='settings') UI.backTab = UI.tab;
   if(id==='grades' && hasAnyClass() && renumberExams(getClass())) saveDB();
-  UI.tab=id; UI.openNote=null; render();
-}
-function renderBody(){
-  if(UI.tab==='attendance') return renderAttendanceTab();
-  if(UI.tab==='grades') return renderGradesTab();
-  if(UI.tab==='summary') return renderSummaryTab();
-  return '';
+  UI.tab=id; UI.openNote=null; UI.confirmRemoveStudent=null; render();
 }
 
 /* ===================== ATTENDANCE TAB ===================== */
-function initials(name){ const t=String(name||'').trim(); return t?t[0]:'?'; }
-const AVATAR_COLORS = ['linear-gradient(135deg,#6D5BFF,#4F7BFF)','linear-gradient(135deg,#14B8D4,#0E8FB0)','linear-gradient(135deg,#F79009,#F04438)','linear-gradient(135deg,#12B76A,#0E9384)','linear-gradient(135deg,#EE46BC,#9E3FE0)','linear-gradient(135deg,#4F7BFF,#14B8D4)','linear-gradient(135deg,#FF6B6B,#EE46BC)','linear-gradient(135deg,#3BC47A,#14B8D4)'];
-function avatarColor(name){ let h=0; const t=String(name||''); for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))>>>0; return AVATAR_COLORS[h%AVATAR_COLORS.length]; }
-
+const markClass = (w,e)=>`m m${w} ${e.arrived?(e.late?'l':'y'):''}`;
+const markInner = e=>e.arrived ? (e.late ? (e.minutesLate||'?')+'′' : ic('check')) : '';
+const markView = (w,e,label)=>`<span class="${markClass(w,e)}" role="img" aria-label="${label}: ${attendanceLabel(e)}">${markInner(e)}</span>`;
+function lessonW(i){ return lessonsList().length===1 ? 2 : i; }
 function renderAttendanceTab(){
-  const cls = getClass();
-  const nonSchool = isNonSchoolDay(UI.date);
-  const d = isoToDate(UI.date);
-  let banner = '';
+  const cls = getClass(), d = isoToDate(UI.date), nonSchool = isNonSchoolDay(UI.date);
+  const head = [hebDayLabel(d), 'ב'+hebMonthNameOnly(d), ''];
+  const week = renderWeekStrip();
+  if(cls.students.length===0) return [...head, week, 'a', [`<div class="c msg">אין עדיין תלמידים בכיתה זו.<button class="bt g" onclick="openAddStudent()">${ic('person_add')}הוספת תלמיד</button></div>`]];
   if(nonSchool){
     const reason = isShabbat(d) ? 'שבת' : (getHolidayNameSync(UI.date) ? 'חג' : 'יום חופש');
-    banner = `<div class="non-school-banner">
-      אין רישום נוכחות ביום זה (${reason}).
-      <div><button onclick="overrideDay('school')">בכל זאת לרשום נוכחות היום</button></div>
-    </div>`;
-  } else {
-    const override = cls.dayOverrides[UI.date];
-    if(override==='school'){
-      banner = `<div class="non-school-banner info">
-        יום זה סומן ידנית כיום לימודים.
-        <div><button onclick="clearOverride()">בטל סימון</button></div>
-      </div>`;
-    }
+    return [...head, week, 'a', [`<div class="c msg">אין רישום נוכחות ביום זה (${reason}).<button class="bt" onclick="overrideDay('school')">בכל זאת לרשום נוכחות היום</button></div>`]];
   }
-  if(cls.students.length===0){
-    return `<div class="card"><div class="empty-state">אין עדיין תלמידים בכיתה זו.<br>אפשר להוסיף מההגדרות.</div></div>`;
-  }
-  if(nonSchool){ return banner; }
-
-  const rows = cls.students.map(s => renderStudentRow(s)).join('');
-  const lessons = lessonsList();
-  const locked = isDayLocked(UI.date);
-  const headerCells = lessons.map(lesson=>{
-    const allArrived = cls.students.every(s=>{ const e=getEntry(UI.date,s.id,lesson); return e.arrived; });
-    return `<th class="att-lesson-header">
-      <div class="lh">${lessonLabel(lesson)}</div>
-      <button class="mark-all-btn ${allArrived?'on':''}" onclick="markAllPresent('${lesson}')">${allArrived?ic('done_all')+'כולם הגיעו':'סמן הכל'}</button>
-    </th>`;
-  }).join('');
-  return `
-    ${banner}
-    <div class="card">
-      <h2 style="justify-content:space-between;">
-        <span style="display:flex;align-items:center;gap:9px;"><span class="section-icon teal">${ic('how_to_reg')}</span>נוכחות ליום זה</span>
-        <button class="day-lock-btn ${locked?'locked':''}" onclick="toggleDayLock()">${locked?ic('edit')+'ערוך':ic('lock')+'שמור'}</button>
-      </h2>
-      <div style="overflow-x:auto;" class="${locked?'locked-table':''}">
-      <table class="att-table">
-        <thead><tr><th></th>${headerCells}</tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" style="width:100%;" onclick="openShareMenu({kind:'day', iso:UI.date})">${ic('share')}שיתוף</button>
-      </div>
-    </div>
-  `;
+  const lessons = lessonsList(), locked = isDayLocked(UI.date);
+  const parts = cls.dayOverrides[UI.date]==='school' ? [`<div class="c info"><span>יום זה סומן ידנית כיום לימודים</span><button onclick="clearOverride()">ביטול</button></div>`] : [];
+  cls.students.forEach(s=>{
+    const E = lessons.map(l=>getEntry(UI.date, s.id, l));
+    const notes = E.filter(e=>e.noteText||e.noteType).map(e=>ic(NOTE_ICON[e.noteType||'neutral'],'fill')).join('');
+    parts.push(`<div class="p"><button class="nm" onclick="toggleNote('${s.id}','${lessons[0]}')" aria-label="${escapeHtml(s.name)}, איחור והערה"><span>${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
+      `<button class="${markClass(lessonW(i),e)}" id="mk_${s.id}_${lessons[i]}" onclick="toggleArrived('${s.id}','${lessons[i]}')" aria-pressed="${e.arrived}" aria-label="${escapeHtml(s.name)}, ${lessonLabel(lessons[i])}">${markInner(e)}</button>`).join('')}</div>`);
+  });
+  const all = l=>cls.students.every(s=>getEntry(UI.date,s.id,l).arrived);
+  const hd = `<div class="hd">${locked ? `<button class="st" onclick="toggleDayLock()"><span class="ok">${ic('check_circle','fill')}</span>נשמר<u>ערוך</u></button>` : `<span class="st">${ic('radio_button_unchecked')}עוד לא נשמר</span>`}
+    ${lessons.map((l,i)=>`<button class="ma ${lessons.length===1?'one':''}" onclick="markAllPresent('${l}')">${lessons.length===1?'שיעור':(i?'שני':'ראשון')}<small>${all(l)?'בטל הכל':'סמן הכל'}</small></button>`).join('')}</div>`;
+  return [...head, week+hd, '', parts];
 }
 let markAllSnapshots = {};
 function markAllPresent(lesson){
@@ -1407,188 +1013,92 @@ function markAllPresent(lesson){
   cls.students.forEach(s=>{ if(getEntry(UI.date, s.id, lesson).arrived!==before[s.id]) markArrivedAnim(s.id, lesson); });
   saveDB(); render();
 }
-function renderStudentRow(s){
-  const lessons = lessonsList();
-  const cells = lessons.map(lesson=>{
-    const e = getEntry(UI.date, s.id, lesson);
-    return `<td class="lesson-block">${renderLessonCell(s.id,lesson,e)}</td>`;
-  }).join('');
-  return `
-  <tr class="att-row">
-    <td class="att-name-cell"><div class="name-with-avatar"><span class="mini-avatar" style="background:${avatarColor(s.name)}">${initials(s.name)}</span>
-      <span class="nm">${escapeHtml(s.name)}</span></div></td>
-    ${cells}
-  </tr>`;
-}
 const LATE_MINUTES = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,20,25,30,45,60];
-function renderLessonCell(studentId, lesson, entry){
-  const dot = entry.noteType ? `<span class="note-dot ${entry.noteType}"></span>` : (entry.noteText ? `<span class="note-dot neutral"></span>` : '');
-  const lateCtl = entry.late
-    ? `<label class="late-pill" title="שינוי דקות איחור">${ic('schedule')}${entry.minutesLate||0}′
-        <select onchange="onLateSelect('${studentId}','${lesson}', this.value)">
-          ${LATE_MINUTES.map(m=>`<option value="${m}" ${entry.minutesLate===m?'selected':''}>${m} דק׳ איחור</option>`).join('')}
-          <option value="off">ביטול איחור</option>
-        </select></label>`
-    : `<button class="mini-icon-btn" onclick="toggleLate('${studentId}','${lesson}')" title="איחור">${ic('schedule')}</button>`;
-  return `
-    <button class="arrived-btn ${entry.arrived?'on':''} ${arrivedAnim.has(`${studentId}_${lesson}`)?(entry.arrived?'anim-on':'anim-off'):''}" onclick="toggleArrived('${studentId}','${lesson}')">${entry.arrived?ic('check','sm'):''}הגיע</button>
-    <div class="mini-icon-row">
-      ${lateCtl}
-      <button class="mini-icon-btn ${entry.noteText||entry.noteType?'on-note':''}" onclick="toggleNote('${studentId}','${lesson}')" title="הערה">${ic('sticky_note_2')}${dot}</button>
-    </div>
-  `;
-}
-function onLateSelect(studentId, lesson, val){
-  if(val==='off'){ toggleLate(studentId, lesson); return; }
-  setMinutesLate(studentId, lesson, val);
+/* a tap on a name: how late, and a note, for each lesson. Everything is kept when the sheet closes */
+function toggleNote(studentId, lesson){
+  if(isDayLocked(UI.date)){ showToast('הרישום נעול - לחץ "ערוך" כדי לשנות'); return; }
+  UI.openNote = {studentId, lesson, draft:null};
   render();
 }
+function noteDraft(){
+  const n = UI.openNote;
+  if(!n.draft){ const e = getEntry(UI.date, n.studentId, n.lesson); n.draft = {type:e.noteType, text:e.noteText||''}; }
+  return n.draft;
+}
+function commitNote(){
+  const n = UI.openNote; if(!n || !n.draft) return;
+  const e = getEntry(UI.date, n.studentId, n.lesson), text = n.draft.text.trim(), type = n.draft.type || (text ? 'neutral' : null);
+  if((e.noteText||'')!==text || (e.noteType||null)!==type){ e.noteText = text; e.noteType = type; saveDB(); }
+  n.draft = null;
+}
+function setNoteLesson(lesson){ commitNote(); UI.openNote.lesson = lesson; render(); }
+function setNoteType(type){ const d = noteDraft(); d.type = d.type===type ? null : type; render(); }
+function setLate(val){
+  const e = getEntry(UI.date, UI.openNote.studentId, UI.openNote.lesson);
+  if(val){ e.arrived = true; e.late = true; e.minutesLate = Number(val); } else { e.late = false; e.minutesLate = null; }
+  saveDB(); render();
+}
+function clearNoteAttendance(){ const d = noteDraft(); d.type = null; d.text = ''; commitNote(); render(); }
+function closeNoteModal(){ commitNote(); UI.openNote=null; render(); }
 function renderNoteModal(){
   if(!UI.openNote) return '';
-  const {studentId, lesson} = UI.openNote;
-  const cls = getClass();
-  const student = cls.students.find(s=>s.id===studentId);
+  const {studentId, lesson} = UI.openNote, student = getClass().students.find(s=>s.id===studentId);
   if(!student) return '';
-  const entry = getEntry(UI.date, studentId, lesson);
+  const e = getEntry(UI.date, studentId, lesson), d = noteDraft(), type = d.type;
   return `
-  <div class="modal-bg top" onclick="if(event.target===this) closeNoteModal()">
-    <div class="modal-box">
-      <h3>${escapeHtml(student.name)} · ${lessonLabel(lesson)}</h3>
-      <div class="note-type-row">
-        <button class="note-type-btn good ${entry.noteType==='good'?'selected':''}" onclick="setNoteType('${studentId}','${lesson}','good')"><span class="note-dot good"></span>טובה</button>
-        <button class="note-type-btn neutral ${entry.noteType==='neutral'||!entry.noteType?'selected':''}" onclick="setNoteType('${studentId}','${lesson}','neutral')"><span class="note-dot neutral"></span>הערה</button>
-        <button class="note-type-btn bad ${entry.noteType==='bad'?'selected':''}" onclick="setNoteType('${studentId}','${lesson}','bad')"><span class="note-dot bad"></span>רעה</button>
-      </div>
-      <textarea class="note-textarea" id="noteText_${studentId}_${lesson}" placeholder="כתוב הערה קצרה...">${escapeHtml(entry.noteText||'')}</textarea>
-      <div class="btn-row">
-        <button class="btn-primary" style="flex:1;" onclick="submitNote('${studentId}','${lesson}')">שמור</button>
-        <button class="btn-secondary danger" style="flex:0 0 auto;" onclick="clearNoteAttendance('${studentId}','${lesson}')">מחק</button>
-      </div>
-    </div>
-  </div>`;
+  <div class="modal-bg" onclick="if(event.target===this) closeNoteModal()"><div class="modal-box">
+    <h3><span>${escapeHtml(student.name)}<span class="sub2">יום ${WEEKDAY_NAMES[isoToDate(UI.date).getDay()]}, ${hebrewDateStr(isoToDate(UI.date))}</span></span></h3>
+    ${lessonsList().length>1 ? segments([['l1','שיעור ראשון'],['l2','שיעור שני']], lesson, 'setNoteLesson', 'in') : ''}
+    <h4>איחור בדקות</h4>
+    <div class="mins" data-no-swipe><button class="${e.late?'':'on'}" onclick="setLate(0)">ללא</button>${LATE_MINUTES.map(m=>`<button class="${e.late&&e.minutesLate===m?'on':''}" onclick="setLate(${m})">${m}</button>`).join('')}</div>
+    <h4>הערה</h4>
+    <div class="nty">${[['good','טובה'],['neutral','הערה'],['bad','רעה']].map(([t,l])=>`<button class="${type===t?'on':''}" aria-pressed="${type===t}" onclick="setNoteType('${t}')">${ic(NOTE_ICON[t],'fill')}${l}</button>`).join('')}</div>
+    <textarea class="ft" id="noteText" placeholder="כתיבת הערה קצרה" oninput="noteDraft().text=this.value">${escapeHtml(d.text)}</textarea>
+    <div class="bts"><button class="bt g" onclick="closeNoteModal()">סיום</button>${e.noteText||e.noteType ? `<button class="bt" style="flex:none" onclick="clearNoteAttendance()">${ic('delete')}מחיקת ההערה</button>` : ''}</div>
+  </div></div>`;
 }
-function closeNoteModal(){ UI.openNote=null; render(); }
 
 /* ===================== GRADES TAB ===================== */
+function setGradesPart(p){ UI.gradesPart = p; UI.editingExamId = null; pendingMotion = 'fade'; render(); }
 function renderGradesTab(){
-  const cls = getClass();
-  if(cls.students.length===0){
-    return `<div class="card"><div class="empty-state">אין תלמידים בכיתה זו עדיין.</div></div>`;
+  const cls = getClass(), part = UI.gradesPart || (UI.gradesPart='exams'), n = cls.students.length;
+  const seg = segments([['exams','מבחנים'],['students','תלמידים'],['meetings','אסיפת הורים']], part, 'setGradesPart');
+  const out = (small, parts)=>['ציונים', small, 'w', seg, 'b', parts];
+  if(!n) return out('', ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>']);
+  if(part==='students') return out('לפי תלמיד', cls.students.map(s=>`<button class="p" onclick="openStudentGradesModal('${s.id}')"><span class="nm">${escapeHtml(s.name)}</span>${ic('chevron_left')}</button>`));
+  if(part==='meetings'){
+    const list = (cls.parentMeetings||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>{
+      const open = UI.activeMeetingId===m.id, filled = Object.keys(m.notes||{}).filter(k=>(m.notes[k]||'').trim()).length;
+      return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectMeeting('${m.id}',this)" ${longPressAttrs(m.id,'meeting')}><span><b>אסיפת הורים</b><small>${hebrewDateStr(isoToDate(m.date))}</small></span><span class="ct">${filled} הערות</span>${ic('expand_more')}</button>${open ? `<div class="fi">
+        ${cls.students.map(s=>`<label>${escapeHtml(s.name)}<textarea class="ft pm-note" rows="1" placeholder="הערה" oninput="setMeetingNote('${m.id}','${s.id}', this.value); autoGrow(this)">${escapeHtml((m.notes||{})[s.id]||'')}</textarea></label>`).join('')}
+        <div class="bts"><button class="bt" onclick="openShareMenu({kind:'meetingNotes', meetingId:'${m.id}'})">${ic('share')}שיתוף</button></div></div>` : ''}</div>`;
+    });
+    return out('אסיפת הורים', list.length ? [...list, '<div class="hint">לחיצה ארוכה על אסיפה למחיקה</div>'] : ['<div class="c msg">אין עדיין הערות לאסיפת הורים.</div>']);
   }
-  const examsSorted = cls.exams.slice().sort((a,b)=>a.date.localeCompare(b.date));
-  const examsHtml = examsSorted.length===0 ? `<div class="empty-state">אין עדיין מבחנים רשומים.</div>` :
-    `<div class="exam-list">${examsSorted.map(ex=>{
-      const scored = Object.keys(ex.scores||{}).length;
-      return `<div class="exam-item ${UI.activeExamId===ex.id?'active':''}"
-        onclick="selectExam('${ex.id}')"
-        ${longPressAttrs(ex.id,'exam')}>
-        <span>${escapeHtml(ex.title)} — ${hebrewDateStr(isoToDate(ex.date))}</span>
-        <span class="exam-hint">${scored}/${cls.students.length} ציונים</span>
-      </div>${UI.activeExamId===ex.id ? '%%EXAMPANEL%%' : ''}`;
-    }).join('')}</div>`;
-
-  let scoresBlock = '';
-  const activeExam = cls.exams.find(e=>e.id===UI.activeExamId);
-  if(activeExam){
-    if(!activeExam.effort) activeExam.effort = {};
-    const editing = UI.editingExamId===activeExam.id;
-    const head = `
-      <div class="scores-head">
-        ${editing
-          ? `<input type="text" class="exam-title-input" value="${escapeHtml(activeExam.title)}" placeholder="שם המבחן"
-              onchange="setExamTitle('${activeExam.id}', this.value)">`
-          : `<h3>ציונים והשקעה — ${escapeHtml(activeExam.title)}</h3>`}
-        ${editing
-          ? `<button class="edit-toggle save" onclick="finishExamEdit()">${ic('check')}שמור</button>`
-          : `<button class="edit-toggle" onclick="startExamEdit('${activeExam.id}')" title="עריכה">${ic('edit')}</button>`}
-      </div>`;
-    const shareBtn = `
-      <div class="btn-row">
-        <button class="btn-primary" style="width:100%;" onclick="openShareMenu({kind:'examResults', examId:'${activeExam.id}'})">${ic('share')}שיתוף תוצאות</button>
-      </div>`;
-    scoresBlock = !editing ? `
-    <div class="exam-panel">
-      ${head}
-      ${cls.students.map(s=>renderScoreView(activeExam, s)).join('')}
-      ${shareBtn}
-    </div>` : `
-    <div class="exam-panel">
-      ${head}
-      ${cls.students.map(s=>`
-        <div class="score-row ${examHasNotebook(activeExam)?'has-nb':''}">
-          <span onclick="openStudentGradesModal('${s.id}')" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;">${escapeHtml(s.name)}</span>
-          ${examHasNotebook(activeExam) ? renderNotebookCell(activeExam, s.id) : ''}
-          <input type="number" min="0" max="100" class="score-input" value="${activeExam.scores[s.id] ?? ''}"
-            placeholder="ציון" onchange="setScore('${activeExam.id}','${s.id}', this.value)">
-          <input type="text" class="effort-input" value="${escapeHtml(activeExam.effort[s.id]||'')}"
-            placeholder="השקעה" onchange="setEffort('${activeExam.id}','${s.id}', this.value)">
-        </div>`).join('')}
-      ${shareBtn}
-    </div>`;
-  }
-
-  const examsBlock = examsHtml.replace('%%EXAMPANEL%%', scoresBlock ? `<div class="fold${foldOpening?'':' open'}">${scoresBlock}</div>` : '');
-  const studentGradesListHtml = `
-  <div class="card">
-    <h2><span class="section-icon rose">${ic('person_search')}</span>כל הציונים לפי תלמיד</h2>
-    ${cls.students.map(s=>`
-      <div class="student-row" style="cursor:pointer;" onclick="openStudentGradesModal('${s.id}')">
-        <span class="name-with-avatar"><span class="mini-avatar" style="background:${avatarColor(s.name)}">${initials(s.name)}</span>${escapeHtml(s.name)}</span>
-        <span class="chev">${ic('chevron_left')}</span>
-      </div>`).join('')}
-    ${cls.exams.length ? `<div class="btn-row"><button class="btn-secondary" style="width:100%;" onclick="openGradesTable()">${ic('table_view')}טבלת כל הציונים</button></div>` : ''}
-  </div>`;
-
-  return `
-  <div class="card">
-    <h2><span class="section-icon amber">${ic('assignment')}</span>מבחנים</h2>
-    ${examsBlock}
-    ${examsSorted.length ? '<div class="hint-text">לחיצה ארוכה על מבחן למחיקה</div>' : ''}
-    <div class="btn-row"><button class="btn-primary" onclick="openAddExamModal()">${ic('add')}מבחן חדש</button></div>
-  </div>
-  ${studentGradesListHtml}
-  ${renderParentMeetingsCard()}
-  `;
+  const exams = cls.exams.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(ex=>{
+    const open = UI.activeExamId===ex.id;
+    return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectExam('${ex.id}',this)" ${longPressAttrs(ex.id,'exam')}><span><b>${escapeHtml(ex.title)}</b><small>${hebrewDateStr(isoToDate(ex.date))}</small></span><span class="ct">${Object.keys(ex.scores||{}).length} מתוך ${n}</span>${ic('expand_more')}</button>${open ? renderExamPanel(ex, cls) : ''}</div>`;
+  });
+  return out('כל המבחנים', exams.length ? [...exams, '<div class="hint">לחיצה ארוכה על מבחן למחיקה</div>'] : ['<div class="c msg">אין עדיין מבחנים רשומים.</div>']);
 }
-/* -------- parent-teacher meeting notes -------- */
-function renderParentMeetingsCard(){
-  const cls = getClass();
-  const meetings = (cls.parentMeetings||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
-  const listHtml = meetings.length===0 ? `<div class="empty-state">אין עדיין הערות לאסיפת הורים.</div>` :
-    `<div class="exam-list">${meetings.map(m=>{
-      const filled = Object.keys(m.notes||{}).filter(k=>(m.notes[k]||'').trim()).length;
-      return `<div class="exam-item ${UI.activeMeetingId===m.id?'active':''}"
-        onclick="selectMeeting('${m.id}')"
-        ${longPressAttrs(m.id,'meeting')}>
-        <span>אסיפת הורים — ${hebrewDateStr(isoToDate(m.date))}</span>
-        <span class="exam-hint">${filled}/${cls.students.length} הערות</span>
-      </div>${UI.activeMeetingId===m.id ? '%%MEETINGPANEL%%' : ''}`;
-    }).join('')}</div>`;
-  const active = meetings.find(m=>m.id===UI.activeMeetingId);
-  const notesHtml = active ? `
-    <div class="pm-notes exam-panel">
-      ${cls.students.map(s=>`
-        <div class="pm-row">
-          <div class="pm-name">${escapeHtml(s.name)}</div>
-          <textarea class="note-textarea pm-note" placeholder="הערה על ${escapeHtml(s.name)}..."
-            oninput="setMeetingNote('${active.id}','${s.id}', this.value); autoGrow(this)">${escapeHtml((active.notes||{})[s.id]||'')}</textarea>
-        </div>`).join('')}
-      <div class="btn-row">
-        <button class="btn-primary" style="width:100%;" onclick="openShareMenu({kind:'meetingNotes', meetingId:'${active.id}'})">${ic('share')}שיתוף</button>
-      </div>
-    </div>` : '';
-  return `
-  <div class="card">
-    <h2><span class="section-icon indigo">${ic('groups')}</span>אסיפת הורים</h2>
-    ${listHtml.replace('%%MEETINGPANEL%%', notesHtml ? `<div class="fold${foldOpening?'':' open'}">${notesHtml}</div>` : '')}
-    ${meetings.length ? '<div class="hint-text">לחיצה ארוכה למחיקה</div>' : ''}
-    <div class="btn-row"><button class="btn-primary" onclick="openAddMeetingModal()">${ic('add')}הערות חדשות לאסיפה</button></div>
-  </div>`;
+function renderExamPanel(ex, cls){
+  if(!ex.effort) ex.effort = {};
+  if(!ex.scores) ex.scores = {};
+  if(UI.editingExamId!==ex.id) return `<div class="fi">${cls.students.map((s,i)=>{
+      const t = examTotal(ex, s.id), ef = ex.effort[s.id]||'';
+      return `<div class="s ${i===cls.students.length-1?'z':''}"><button class="n" onclick="openStudentGradesModal('${s.id}')">${escapeHtml(s.name)}${ef?`<small>${escapeHtml(ef)}</small>`:''}</button>${t!=null?`<span class="gr">${t}</span>`:'<span class="gr no">לא עשה</span>'}</div>`; }).join('')}
+    <div class="bts"><button class="bt" onclick="startExamEdit('${ex.id}')">${ic('edit')}עריכה</button><button class="bt" onclick="openShareMenu({kind:'examResults', examId:'${ex.id}'})">${ic('share')}שיתוף</button></div></div>`;
+  const nb = examHasNotebook(ex);
+  return `<div class="fi ${nb?'nb':''}"><input class="ft" style="margin:12px 0 4px" value="${escapeHtml(ex.title)}" placeholder="שם המבחן" onchange="setExamTitle('${ex.id}', this.value)">${cls.students.map(s=>`<div class="s z"><span class="n">${escapeHtml(s.name)}</span>
+      <input class="f1 e" type="text" value="${escapeHtml(ex.effort[s.id]||'')}" placeholder="השקעה" aria-label="השקעה, ${escapeHtml(s.name)}" onchange="setEffort('${ex.id}','${s.id}', this.value)">
+      ${nb?`<input class="f1" type="number" min="0" inputmode="numeric" value="${(ex.notebook||{})[s.id]??''}" placeholder="מחברת" aria-label="מחברת, ${escapeHtml(s.name)}" onchange="setNotebookPoints('${ex.id}','${s.id}', this.value)">`:''}
+      <input class="f1" type="number" min="0" max="100" inputmode="numeric" value="${ex.scores[s.id]??''}" placeholder="ציון" aria-label="ציון, ${escapeHtml(s.name)}" onchange="setScore('${ex.id}','${s.id}', this.value)"></div>`).join('')}
+    <div class="bts"><button class="bt g" onclick="finishExamEdit()">${ic('check')}שמירה</button></div></div>`;
 }
-function selectMeeting(id){
+function selectMeeting(id, btn){
   if(longPressFired){ longPressFired=false; return; }
-  toggleFold(UI.activeMeetingId===id, ()=>{ UI.activeMeetingId = (UI.activeMeetingId===id)?null:id; });
-  if(UI.activeMeetingId) document.querySelectorAll('.pm-note').forEach(autoGrow);
+  toggleFold(btn.closest('.x'), ()=>{ UI.activeMeetingId = (UI.activeMeetingId===id)?null:id; });
+  if(UI.activeMeetingId && !(window.CSS && CSS.supports('field-sizing','content'))) document.querySelectorAll('.pm-note').forEach(autoGrow);
 }
 function autoGrow(el){ el.style.height='auto'; el.style.height = el.scrollHeight+3+'px'; }
 function setMeetingNote(meetingId, studentId, value){
@@ -1610,7 +1120,7 @@ function confirmAddMeeting(){
   cls.parentMeetings.push(m);
   UI.activeMeetingId = m.id;
   UI.examDraft = null;
-  saveDB(); render();
+  saveDB(); render(); showOpenRow();
 }
 function deleteMeetingConfirm(id){
   const m = (getClass().parentMeetings||[]).find(x=>x.id===id);
@@ -1689,47 +1199,29 @@ function renderConfirmSheet(){
   const c = UI.confirmSheet;
   if(!c) return '';
   return `
-  <div class="modal-bg top" onclick="if(event.target===this) closeConfirmSheet()">
-    <div class="modal-box">
-      <h3>${ic('delete')}${escapeHtml(c.title)}</h3>
-      ${c.text ? `<div class="confirm-text">${escapeHtml(c.text).replace(/\n/g,'<br>')}</div>` : ''}
-      <div class="btn-row">
-        <button class="btn-danger" style="flex:1;" onclick="runConfirmSheet()">${escapeHtml(c.confirmLabel)}</button>
-        <button class="btn-secondary" style="flex:1;" onclick="closeConfirmSheet()">ביטול</button>
-      </div>
-    </div>
-  </div>`;
+  <div class="modal-bg top" onclick="if(event.target===this) closeConfirmSheet()"><div class="modal-box">
+    <h3><span>${escapeHtml(c.title)}${c.text ? `<span class="sub2">${escapeHtml(c.text).replace(/\n/g,'<br>')}</span>` : ''}</span></h3>
+    <div class="bts"><button class="bt g" onclick="runConfirmSheet()">${escapeHtml(c.confirmLabel)}</button><button class="bt" onclick="closeConfirmSheet()">ביטול</button></div>
+  </div></div>`;
 }
 /* an exam opens for reading; a new exam, or the pencil, opens it for typing */
-function renderScoreView(ex, s){
-  const score = examTotal(ex, s.id); // score + notebook points
-  const effort = (ex.effort && ex.effort[s.id]) || '';
-  return `
-    <div class="score-view">
-      <div class="sv-main">
-        <span class="sv-name" onclick="openStudentGradesModal('${s.id}')">${escapeHtml(s.name)}</span>
-        ${effort ? `<span class="sv-effort">${escapeHtml(effort)}</span>` : ''}
-      </div>
-      ${score!=null ? `<span class="sv-score">${score}</span>` : `<span class="sv-score none">לא עשה</span>`}
-    </div>`;
-}
 function setExamTitle(examId, value){
   const ex = getClass().exams.find(e=>e.id===examId);
   if(!ex || !value.trim()) return; // an exam always keeps a name
   ex.title = value.trim();
   saveDB();
 }
-function startExamEdit(id){ UI.editingExamId = id; panelMotion = true; render(); }
+function startExamEdit(id){ UI.editingExamId = id; render(); showOpenRow(); }
 function finishExamEdit(){
   // let the box being typed in save first
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  UI.editingExamId = null; panelMotion = true; render();
+  UI.editingExamId = null; render(); showOpenRow();
 }
-function selectExam(id){
+function selectExam(id, btn){
   if(longPressFired){ longPressFired=false; return; }
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   UI.editingExamId = null;
-  toggleFold(UI.activeExamId===id, ()=>{ UI.activeExamId = (UI.activeExamId===id)?null:id; });
+  toggleFold(btn.closest('.x'), ()=>{ UI.activeExamId = (UI.activeExamId===id)?null:id; });
 }
 function deleteExam(id){
   const cls = getClass();
@@ -1747,32 +1239,12 @@ function setScore(examId, studentId, value){
   saveDB();
 }
 function examHasNotebook(ex){ return !!(ex.notebookPoints || ex.notebook); }
-function hasNotebook(ex, studentId){ return !!(ex.notebook && Object.prototype.hasOwnProperty.call(ex.notebook, studentId)); }
-function renderNotebookCell(ex, studentId){
-  const on = hasNotebook(ex, studentId);
-  const val = on && ex.notebook[studentId]!=null ? ex.notebook[studentId] : '';
-  if(!on) return `<button class="nb-toggle" onclick="toggleNotebook('${ex.id}','${studentId}')">${ic('menu_book','sm')}<small>מחברת</small></button>`;
-  /* left empty → back to the button */
-  return `<input type="number" min="0" inputmode="numeric" class="score-input nb-input" id="nb-${studentId}" value="${val}"
-      placeholder="מחברת" onchange="setNotebookPoints('${ex.id}','${studentId}', this.value)"
-      onblur="if(this.value==='') toggleNotebook('${ex.id}','${studentId}')">`;
-}
-function toggleNotebook(examId, studentId){
-  const ex = getClass().exams.find(e=>e.id===examId);
-  if(!ex) return;
-  if(!ex.notebook) ex.notebook = {};
-  const opening = !hasNotebook(ex, studentId);
-  if(opening) ex.notebook[studentId] = null;
-  else delete ex.notebook[studentId];
-  saveDB(); render();
-  if(opening){ const el = document.getElementById('nb-'+studentId); if(el) el.focus(); }
-}
 function setNotebookPoints(examId, studentId, value){
   const ex = getClass().exams.find(e=>e.id===examId);
   if(!ex) return;
   if(!ex.notebook) ex.notebook = {};
   // any number of points, no upper limit
-  ex.notebook[studentId] = value==='' ? null : Math.max(0, Number(value));
+  if(value==='') delete ex.notebook[studentId]; else ex.notebook[studentId] = Math.max(0, Number(value));
   saveDB();
 }
 /* exam result for sharing: the score plus the notebook points, if any */
@@ -1838,6 +1310,7 @@ function openAddExamModal(){
   UI.examDraft = {title:defaultExamTitle(), anchorISO: UI.date, selectedISO: UI.date, notebook:false};
   render();
 }
+function showOpenRow(){ const ls = scr('grades').querySelector('.ls'), x = ls.querySelector('.x.op'); if(x) ls.scrollTop = x.offsetTop - 12; }
 function closeAddExamModal(){ UI.examDraft=null; render(); }
 function updateExamDraftSilent(field,value){ if(UI.examDraft) UI.examDraft[field]=value; }
 function shiftExamCalendar(dir){
@@ -1847,7 +1320,7 @@ function shiftExamCalendar(dir){
   UI.examDraft.anchorISO = dateToISO(newAnchor);
   render();
 }
-function selectExamCalendarDay(iso){ UI.examDraft.selectedISO = iso; render(); }
+function selectExamCalendarDay(iso){ if(UI.examDraft.kind==='date'){ UI.examDraft = null; setDate(iso); return; } UI.examDraft.selectedISO = iso; render(); }
 function confirmAddExam(){
   const d = UI.examDraft;
   if(!d.title || !d.title.trim()){ showToast('צריך שם למבחן'); return; }
@@ -1859,7 +1332,7 @@ function confirmAddExam(){
   UI.activeExamId = ex.id;
   UI.editingExamId = ex.id;
   UI.examDraft = null;
-  saveDB(); render();
+  saveDB(); render(); showOpenRow();
 }
 function renderExamCalendarGrid(){
   const anchor = isoToDate(UI.examDraft.anchorISO);
@@ -1876,62 +1349,64 @@ function renderExamCalendarGrid(){
     const hdLabel = hebDayLabel(dt);
     const isSelected = UI.examDraft.selectedISO===iso;
     const isToday = iso===todayISO();
-    cells += `<button class="cal-day ${isSelected?'selected':''} ${isToday&&!isSelected?'today':''}" onclick="selectExamCalendarDay('${iso}')">${hdLabel}</button>`;
+    cells += `<button class="cal-day ${isSelected?'selected':''} ${isToday&&!isSelected?'today':''}" ${UI.examDraft.kind==='date' && iso>todayISO() ? 'disabled' : ''} onclick="selectExamCalendarDay('${iso}')">${hdLabel}</button>`;
   });
   return `
     <div class="cal-head">
-      <button class="icon-btn" onclick="shiftExamCalendar(-1)">${ic('chevron_right')}</button>
+      <button onclick="shiftExamCalendar(-1)">${ic('chevron_right')}</button>
       <b>${label}</b>
-      <button class="icon-btn" onclick="shiftExamCalendar(1)">${ic('chevron_left')}</button>
+      <button onclick="shiftExamCalendar(1)">${ic('chevron_left')}</button>
     </div>
     <div class="cal-grid">${cells}</div>
   `;
 }
 function renderAddExamModal(){
   if(!UI.examDraft) return '';
-  const d = UI.examDraft;
-  const selD = isoToDate(d.selectedISO);
-  if(d.kind==='meeting') return `
-  <div class="modal-bg" onclick="if(event.target===this) closeAddExamModal()">
-    <div class="modal-box" style="max-width:380px;">
-      <h3>אסיפת הורים</h3>
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;font-weight:500;">בחר תאריך (לוח עברי)</div>
-      ${renderExamCalendarGrid()}
-      <div class="cal-selected-label">
-        נבחר: ${hebrewDateStr(selD)}
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" style="flex:1;" onclick="confirmAddMeeting()">צור</button>
-        <button class="btn-secondary" style="flex:1;" onclick="closeAddExamModal()">ביטול</button>
-      </div>
-    </div>
-  </div>`;
+  const d = UI.examDraft, when = hebrewDateStr(isoToDate(d.selectedISO));
+  const title = {meeting:'אסיפת הורים', date:'בחירת תאריך'}[d.kind] || 'מבחן חדש';
   return `
-  <div class="modal-bg" onclick="if(event.target===this) closeAddExamModal()">
-    <div class="modal-box" style="max-width:380px;">
-      <h3>מבחן חדש</h3>
-      <input type="text" class="input-line" placeholder="שם/נושא המבחן" value="${escapeHtml(d.title)}" oninput="updateExamDraftSilent('title', this.value)">
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;font-weight:500;">בחר תאריך (לוח עברי)</div>
-      ${renderExamCalendarGrid()}
-      <div class="cal-selected-label">
-        נבחר: ${hebrewDateStr(selD)}
-      </div>
-      <div class="nb-option">
-        <label class="nb-check">
-          <input type="checkbox" ${d.notebook?'checked':''} onchange="UI.examDraft.notebook=this.checked; render();">
-          <span class="nb-box">${ic('check','sm')}</span>
-          יש נקודות על מחברת
-        </label>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" style="flex:1;" onclick="confirmAddExam()">צור מבחן</button>
-        <button class="btn-secondary" style="flex:1;" onclick="closeAddExamModal()">ביטול</button>
-      </div>
-    </div>
-  </div>`;
+  <div class="modal-bg" onclick="if(event.target===this) closeAddExamModal()"><div class="modal-box">
+    <h3>${title}</h3>
+    ${d.kind ? '' : `<input class="ft" placeholder="שם המבחן" value="${escapeHtml(d.title)}" oninput="updateExamDraftSilent('title', this.value)">`}
+    ${renderExamCalendarGrid()}
+    ${d.kind ? '' : `<button class="sw" aria-pressed="${!!d.notebook}" onclick="UI.examDraft.notebook=!UI.examDraft.notebook; render();"><span>נקודות על מחברת</span><span class="tg"></span></button>`}
+    ${d.kind==='date' ? (d.selectedISO===todayISO() ? '' : `<div class="bts"><button class="bt" onclick="selectExamCalendarDay(todayISO())">חזרה להיום</button></div>`) : `<div class="bts"><button class="bt g" onclick="${d.kind==='meeting'?'confirmAddMeeting()':'confirmAddExam()'}">${d.kind==='meeting'?'יצירת אסיפה':'יצירת מבחן'}, ${when}</button></div>`}
+  </div></div>`;
 }
 
 /* ===================== SUMMARY TAB ===================== */
+function renderSummaryTab(){
+  const cls = getClass(), mode = UI.summaryMode, ref = isoToDate(UI.summaryRef), today = todayISO();
+  const range = mode==='day' ? [UI.summaryRef,UI.summaryRef] : mode==='week' ? getWeekRange(UI.summaryRef) : getMonthRange(UI.summaryRef);
+  let big, small, size = '', title;
+  if(mode==='day'){ big = hebDayLabel(ref); small = 'ב'+hebMonthNameOnly(ref); title = 'יום '+WEEKDAY_NAMES[ref.getDay()]; }
+  else if(mode==='week'){
+    const a = isoToDate(range[0]), b = isoToDate(addDaysISO(range[1],-1)), ma = hebMonthNameOnly(a), mb = hebMonthNameOnly(b);
+    big = `${hebDayLabel(a)}–${hebDayLabel(b)}`; small = ma===mb ? 'ב'+ma : `${ma}–${mb}`; size = big.length>8 ? 'q' : 'r'; title = range[1]>=today ? 'השבוע' : 'סיכום שבועי';
+  } else { big = hebMonthNameOnly(ref); small = gematria(hebYearNumeric(ref)%1000); size = big.length>6 ? 'q' : big.length>3 ? 'w' : 'r'; title = range[1]>=today ? 'החודש' : 'סיכום חודשי'; }
+  const mid = segments([['day','יומי'],['week','שבועי'],['month','חודשי']], mode, 'setSummaryMode')
+    + `<div class="hd a"><button onclick="shiftSummaryRef(-1)" aria-label="הקודם">${ic('chevron_right')}</button><span>${title}</span><button onclick="shiftSummaryRef(1)" aria-label="הבא" ${range[1]>=today?'disabled':''}>${ic('chevron_left')}</button></div>`;
+  let parts;
+  if(!cls.students.length) parts = ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>'];
+  else if(mode==='day'){
+    const day = cls.attendance[UI.summaryRef] || {}, lessons = lessonsList();
+    parts = cls.students.map(s=>{
+      const E = lessons.map(l=>normalizeEntry((day[s.id]||{})[l]));
+      return `<div class="c d"><div class="ro" style="gap:0"><span class="nm">${escapeHtml(s.name)}</span>${E.map((e,i)=>markView(lessonW(i),e,lessonLabel(lessons[i]))).join('')}</div>${E.map((e,i)=>e.noteText ? `<div class="nt">${ic(NOTE_ICON[e.noteType||'neutral'],'fill')}<span>${escapeHtml(e.noteText)}</span><button class="ib" aria-label="מחיקת ההערה" onclick="clearNote('${UI.summaryRef}','${s.id}','${lessons[i]}')">${ic('delete')}</button></div>` : '').join('')}</div>`;
+    });
+  } else {
+    const stats = computeSummary(range[0], range[1]);
+    parts = cls.students.map(s=>{
+      const z = stats[s.id], pct = z.totalLessons ? Math.round((z.present+z.late)/z.totalLessons*100) : null, miss = computeMissingExams(s.id, range).length;
+      const note = (k,label)=>z[k] ? `<button aria-label="${label}: ${z[k]}" onclick="event.stopPropagation();openNotesFiltered('${s.id}','${k}')">${ic(NOTE_ICON[k],'fill')}<b>${z[k]}</b></button>` : '';
+      return `<div class="c" role="button" tabindex="0" onclick="openPersonalReport('${s.id}')"><div class="ro"><span class="nm">${escapeHtml(s.name)}</span><span class="pc">${pct==null?'–':pct+'<small>%</small>'}</span></div>
+        <div class="br"><i style="flex:${z.present}"></i><i style="flex:${z.late}"></i><i style="flex:${pct==null?1:z.absent}"></i></div>
+        <div class="ro st2"><span>נכח <b>${z.present}</b></span><span>איחר <b>${z.late}</b></span><span>נעדר <b>${z.absent}</b></span><em></em>${note('good','הערות טובות')}${note('neutral','הערות')}${note('bad','הערות רעות')}${miss?`<button aria-label="מבחנים חסרים: ${miss}" onclick="event.stopPropagation();openMissingExamsModal('${s.id}')">${ic('assignment_late','fill')}<b>${miss}</b></button>`:''}</div></div>`;
+    });
+  }
+  return [big, small, size, mid, 'a', parts];
+}
+function setSummaryMode(mode){ UI.summaryMode=mode; pendingMotion='fade'; render(); }
 function getWeekRange(iso){
   const d = isoToDate(iso);
   const dow = d.getDay();
@@ -2009,113 +1484,6 @@ function collectPersonalReport(studentId, startISO, endISO){
   }
   return rows;
 }
-function renderDailyReviewRows(iso){
-  const cls = getClass();
-  return cls.students.map(s=>{
-    const day = cls.attendance[iso] || {};
-    const rec = day[s.id] || {};
-    const lessons = lessonsList();
-    const lessonsHtml = lessons.map(lesson=>{
-      const e = normalizeEntry(rec[lesson]);
-      return `<div class="drr-lesson"><b>${lessonLabel(lesson)}:</b> ${attendanceLabel(e)}</div>
-        ${e.noteText ? `<div class="drr-note ${e.noteType||'neutral'}">${noteDot(e.noteType)}${escapeHtml(e.noteText)}
-          <button class="remove-btn" title="מחק" onclick="clearNote('${iso}','${s.id}','${lesson}')">${ic('delete')}</button>
-        </div>` : ''}`;
-    }).join('');
-    return `<div class="daily-review-row">
-      <div class="drr-head"><span class="drr-avatar" style="background:${avatarColor(s.name)}">${initials(s.name)}</span><span class="drr-name">${escapeHtml(s.name)}</span></div>
-      ${lessonsHtml}
-    </div>`;
-  }).join('');
-}
-function renderSummaryTab(){
-  const cls = getClass();
-  if(cls.students.length===0){
-    return `<div class="card"><div class="empty-state">אין תלמידים בכיתה זו עדיין.</div></div>`;
-  }
-  const modeToggle = `
-    <div class="summary-toggle">
-      <button class="${UI.summaryMode==='day'?'active':''}" onclick="setSummaryMode('day')">יומי</button>
-      <button class="${UI.summaryMode==='week'?'active':''}" onclick="setSummaryMode('week')">שבועי</button>
-      <button class="${UI.summaryMode==='month'?'active':''}" onclick="setSummaryMode('month')">חודשי</button>
-    </div>`;
-
-  if(UI.summaryMode==='day'){
-    const d = isoToDate(UI.summaryRef);
-    const label = `${d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'})}`;
-    return `
-    <div class="card">
-      <h2><span class="section-icon indigo">${ic('today')}</span>סיכום יומי</h2>
-      ${modeToggle}
-      <div class="date-nav" style="margin:0 0 12px;">
-        <button onclick="shiftSummaryRef(-1)">${ic('chevron_right')}</button>
-        <div class="date-info"><div class="heb" style="font-size:14px;">${label}</div></div>
-        <button onclick="shiftSummaryRef(1)">${ic('chevron_left')}</button>
-      </div>
-      ${renderDailyReviewRows(UI.summaryRef)}
-      <div class="btn-row">
-        <button class="btn-primary" style="width:100%;" onclick="openShareMenu({kind:'day', iso:UI.summaryRef})">${ic('share')}שיתוף</button>
-      </div>
-    </div>`;
-  }
-
-  const range = UI.summaryMode==='week' ? getWeekRange(UI.summaryRef) : getMonthRange(UI.summaryRef);
-  const stats = computeSummary(range[0], range[1]);
-  const rangeLabel = UI.summaryMode==='month'
-    ? hebMonthYearLabel(isoToDate(UI.summaryRef))
-    : `${formatDateHeShort(range[0])} – ${formatDateHeShort(range[1])}`;
-  const rows = cls.students.map(s=>{
-    const st = stats[s.id];
-    const attended = st.present+st.late;
-    const pct = st.totalLessons>0 ? Math.round((attended/st.totalLessons)*100) : 0;
-    const missing = computeMissingExams(s.id, range);
-    return `<tr>
-      <td onclick="openAllNotesModal('${s.id}')" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;">${escapeHtml(s.name)}</td>
-      <td onclick="openPersonalReport('${s.id}')" style="cursor:pointer;"><span class="num-chip ${st.present?'present':'zero'}">${st.present}</span></td>
-      <td onclick="openPersonalReport('${s.id}')" style="cursor:pointer;"><span class="num-chip ${st.late?'late':'zero'}">${st.late}</span></td>
-      <td onclick="openPersonalReport('${s.id}')" style="cursor:pointer;"><span class="num-chip ${st.absent?'absent':'zero'}">${st.absent}</span></td>
-      <td onclick="openPersonalReport('${s.id}')" style="cursor:pointer;">${st.totalLessons>0?pct+'%':'-'}<div class="pct-bar"><div class="pct-fill ${pct>=80?'':pct>=60?'mid':'low'}" style="width:${pct}%"></div></div></td>
-      <td>
-        <span class="note-badge" onclick="openNotesFiltered('${s.id}','good')"><span class="note-dot good" style="margin:0"></span>${st.good}</span>
-        <span class="note-badge" onclick="openNotesFiltered('${s.id}','neutral')"><span class="note-dot neutral" style="margin:0"></span>${st.neutral}</span>
-        <span class="note-badge" onclick="openNotesFiltered('${s.id}','bad')"><span class="note-dot bad" style="margin:0"></span>${st.bad}</span>
-      </td>
-      <td>${missing.length ? `<span class="missing-exam-badge" onclick="onMissingBadgeClick('${s.id}')" onmousedown="startBadgeLongPress('${s.id}')" onmouseup="cancelBadgeLongPress()" onmouseleave="cancelBadgeLongPress()" ontouchstart="event.preventDefault(); startBadgeLongPress('${s.id}')" ontouchend="cancelBadgeLongPress(); onMissingBadgeClick('${s.id}')" ontouchcancel="cancelBadgeLongPress()" title="חסר ציון · לחיצה ארוכה להסרה">${ic('warning')}${missing.length}</span>` : `<span style="color:var(--success);">${ic('check_circle','sm')}</span>`}</td>
-    </tr>`;
-  }).join('');
-
-  return `
-  <div class="card">
-    <h2><span class="section-icon indigo">${ic('insights')}</span>סיכום נוכחות</h2>
-    ${modeToggle}
-    <div class="date-nav" style="margin:0 0 12px;">
-      <button onclick="shiftSummaryRef(-1)">${ic('chevron_right')}</button>
-      <div class="date-info"><div class="heb" style="font-size:14px;">${rangeLabel}</div></div>
-      <button onclick="shiftSummaryRef(1)">${ic('chevron_left')}</button>
-    </div>
-    <div style="overflow-x:auto;">
-    <table class="summary-table">
-      <thead><tr><th>תלמיד</th><th>נכח</th><th>איחור</th><th>נעדר</th><th>אחוז</th><th>הערות</th><th>מבחנים</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    </div>
-    <div class="hint-text">לחיצה על שם - כל ההערות שלו בטווח · לחיצה על מספרי הנוכחות - דוח יומי מפורט · לחיצה על עיגול - הערות מאותו סוג</div>
-    <div class="btn-row" style="align-items:stretch;">
-      <div class="split-btn" style="flex:1 1 100%;">
-        <button class="btn-secondary" style="width:100%;" onclick="exportSummary('image')">${ic('image')}תמונה</button>
-        <button class="mini-share-icon-inset left" onclick="exportSummary('image','download')" title="הורדה">${ic('download')}</button>
-        <button class="mini-share-icon-inset right" onclick="exportSummary('image','print')" title="הדפסה">${ic('print')}</button>
-      </div>
-      <div class="split-btn" style="flex:1 1 100%;">
-        <button class="btn-secondary" style="width:100%;" onclick="exportSummary('pdf')">${ic('picture_as_pdf')}PDF</button>
-        <button class="mini-share-icon-inset left" onclick="exportSummary('pdf','download')" title="הורדה">${ic('download')}</button>
-        <button class="mini-share-icon-inset right" onclick="exportSummary('pdf','print')" title="הדפסה">${ic('print')}</button>
-      </div>
-      <button class="btn-secondary" style="flex:1 1 100%;" onclick="exportSummary('excel')">${ic('table_view')}אקסל</button>
-    </div>
-  </div>`;
-}
-function setSummaryMode(mode){ UI.summaryMode=mode; render(); }
 function shiftSummaryRef(n){
   if(UI.summaryMode==='month'){
     const bounds = findHebrewMonthBounds(isoToDate(UI.summaryRef));
@@ -2164,12 +1532,9 @@ function renderGradesTable(){
   return `
   <div class="modal-bg" onclick="if(event.target===this) closeGradesTable()">
     <div class="modal-box">
-      <h3>${ic('table_view')}כל הציונים</h3>
+      <h3>כל הציונים</h3>
       <div class="gt-wrap"><table class="gt ${compact?'compact':''}"><thead><tr><th class="gt-name">תלמיד</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="btn-row">
-        <button class="btn-primary" style="flex:1;" onclick="openShareMenu({kind:'gradesTable'})">${ic('share')}שיתוף</button>
-        <button class="btn-secondary" style="flex:1;" onclick="closeGradesTable()">סגור</button>
-      </div>
+      <div class="bts"><button class="bt g" onclick="openShareMenu({kind:'gradesTable'})">${ic('share')}שיתוף</button></div>
     </div>
   </div>`;
 }
@@ -2194,23 +1559,14 @@ function openStudentGradesModal(studentId){
   UI.detailModal = {type:'studentGrades', studentId, range:['','']};
   render();
 }
-let badgeLongPressTimer=null, badgeLongPressFired=false;
-function startBadgeLongPress(studentId){
-  badgeLongPressFired=false;
-  badgeLongPressTimer=setTimeout(()=>{ badgeLongPressFired=true; excuseMissingExams(studentId); }, 600);
-}
-function cancelBadgeLongPress(){ if(badgeLongPressTimer){ clearTimeout(badgeLongPressTimer); badgeLongPressTimer=null; } }
-function onMissingBadgeClick(studentId){
-  if(badgeLongPressFired){ badgeLongPressFired=false; return; }
-  openMissingExamsModal(studentId);
-}
 function excuseMissingExams(studentId){
-  const range = currentSummaryRange();
-  const missing = computeMissingExams(studentId, range);
+  const missing = computeMissingExams(studentId, currentSummaryRange());
   if(!missing.length) return;
-  if(!confirm(`להסיר את ההתראה על ${missing.length} מבחן/ים חסרים לתלמיד זה?`)) return;
-  missing.forEach(ex=>{ if(!ex.excused) ex.excused={}; ex.excused[studentId]=true; });
-  saveDB(); render();
+  askConfirm({title:'להסיר את ההתראה?', text: missing.length===1 ? 'המבחן לא יופיע יותר כחסר לתלמיד זה.' : `${missing.length} מבחנים לא יופיעו יותר כחסרים לתלמיד זה.`, confirmLabel:'הסרה', onConfirm:()=>{
+    missing.forEach(ex=>{ if(!ex.excused) ex.excused={}; ex.excused[studentId]=true; });
+    UI.detailModal = null;
+    saveDB(); render();
+  }});
 }
 function currentSummaryRange(){
   return UI.summaryMode==='month' ? getMonthRange(UI.summaryRef) : getWeekRange(UI.summaryRef);
@@ -2230,136 +1586,89 @@ function openAllNotesModal(studentId){
 function closeDetailModal(){ UI.detailModal=null; render(); }
 function renderDetailModal(){
   if(!UI.detailModal) return '';
-  const d = UI.detailModal;
-  const cls = getClass();
-  const student = cls.students.find(s=>s.id===d.studentId);
+  const d = UI.detailModal, cls = getClass(), student = cls.students.find(s=>s.id===d.studentId);
   if(!student) return '';
-  let title='', bodyHtml='';
+  const id = d.studentId, day = iso=>formatDateHeShort(iso);
+  const noteRow = (type, text, sub, iso, lesson)=>`<div class="nt">${ic(NOTE_ICON[type||'neutral'],'fill')}<span>${escapeHtml(text)}${sub?`<small>${sub}</small>`:''}</span><button class="ib" aria-label="מחיקת ההערה" onclick="clearNote('${iso}','${id}','${lesson}')">${ic('delete')}</button></div>`;
+  let sub = '', body = '', extra = '';
   if(d.type==='personalReport'){
-    title = `דוח אישי — ${escapeHtml(student.name)}`;
-    const rows = collectPersonalReport(d.studentId, d.range[0], d.range[1]);
-    bodyHtml = rows.length ? rows.map(r=>`
-      <div class="daily-review-row">
-        <div class="drr-name" style="margin-bottom:4px;">${formatDateHeShort(r.date)}</div>
-        ${r.lessonsInfo.map(li=>`<div class="drr-lesson"><b>${li.label}:</b> ${li.status}</div>${li.noteText?`<div class="drr-note ${li.noteType||'neutral'}">${noteDot(li.noteType)}${escapeHtml(li.noteText)}
-          <button class="remove-btn" title="מחק" onclick="clearNote('${r.date}','${d.studentId}','${li.lesson}')">${ic('delete')}</button>
-        </div>`:''}`).join('')}
-        ${r.examsToday.map(ex=>`<div class="drr-lesson" style="margin-top:4px;display:flex;align-items:center;gap:4px;">${ic('assignment','sm')}<b>${escapeHtml(ex.title)}</b>${ex.scores[d.studentId]!=null?': '+ex.scores[d.studentId]:''}</div>`).join('')}
-      </div>`).join('') : `<div class="empty-state">אין נתונים בטווח זה.</div>`;
-  } else if(d.type==='notesFiltered'){
-    title = `הערות ${noteTypeTitle(d.noteType)} — ${escapeHtml(student.name)}`;
-    const notes = collectStudentNotes(d.studentId, d.range[0], d.range[1]).filter(n=>n.type===d.noteType);
-    bodyHtml = notes.length ? notes.map(n=>`
-      <div class="drr-note ${d.noteType}" style="margin-bottom:8px;">
-        <div style="font-size:12px;font-weight:500;margin-bottom:2px;">${formatDateHeShort(n.date)} · ${n.lesson}</div>
-        ${escapeHtml(n.text)}
-        <button class="remove-btn" title="מחק" onclick="clearNote('${n.date}','${d.studentId}','${n.lessonKey}')">${ic('delete')}</button>
-      </div>`).join('') : `<div class="empty-state">אין הערות מסוג זה בטווח.</div>`;
-  } else if(d.type==='allNotes'){
-    title = `כל ההערות — ${escapeHtml(student.name)}`;
-    const notes = collectStudentNotes(d.studentId, d.range[0], d.range[1]);
-    bodyHtml = notes.length ? notes.map(n=>`
-      <div class="drr-note ${n.type}" style="margin-bottom:8px;">
-        <div style="font-size:12px;font-weight:500;margin-bottom:2px;">${noteDot(n.type)}${formatDateHeShort(n.date)} · ${n.lesson}</div>
-        ${escapeHtml(n.text)}
-        <button class="remove-btn" title="מחק" onclick="clearNote('${n.date}','${d.studentId}','${n.lessonKey}')">${ic('delete')}</button>
-      </div>`).join('') : `<div class="empty-state">אין הערות בטווח זה.</div>`;
+    const z = computeSummary(d.range[0], d.range[1])[id];
+    sub = z.totalLessons ? `${Math.round((z.present+z.late)/z.totalLessons*100)}% נוכחות. נכח ${z.present}, איחר ${z.late}, נעדר ${z.absent}` : 'דוח אישי';
+    body = collectPersonalReport(id, d.range[0], d.range[1]).reverse().map(r=>{
+      const rec = (cls.attendance[r.date]||{})[id] || {};
+      return `<div class="s" style="gap:0"><span class="n">יום ${WEEKDAY_NAMES[isoToDate(r.date).getDay()]}<small>${day(r.date)}</small></span>${r.lessonsInfo.map((li,i)=>markView(lessonW(i), normalizeEntry(rec[li.lesson]), li.label)).join('')}</div>`
+        + r.lessonsInfo.filter(li=>li.noteText).map(li=>noteRow(li.noteType, li.noteText, '', r.date, li.lesson)).join('')
+        + r.examsToday.map(ex=>`<div class="nt">${ic('grading')}<span>${escapeHtml(ex.title)}${ex.scores[id]!=null?': '+ex.scores[id]:''}</span></div>`).join('');
+    }).join('') || '<div class="empty">אין נתונים בטווח זה.</div>';
+    if(collectStudentNotes(id, d.range[0], d.range[1]).length) extra = `<button class="bt" onclick="openAllNotesModal('${id}')">כל ההערות</button>`;
+  } else if(d.type==='notesFiltered' || d.type==='allNotes'){
+    const all = d.type==='allNotes';
+    sub = all ? 'כל ההערות' : `הערות ${noteTypeTitle(d.noteType)}`;
+    body = collectStudentNotes(id, d.range[0], d.range[1]).filter(n=>all || n.type===d.noteType).map(n=>noteRow(n.type, n.text, `${day(n.date)}, ${n.lesson}`, n.date, n.lessonKey)).join('') || '<div class="empty">אין הערות בטווח זה.</div>';
   } else if(d.type==='missingExams'){
-    title = `מבחנים חסרים — ${escapeHtml(student.name)}`;
-    const missing = computeMissingExams(d.studentId, d.range);
-    bodyHtml = missing.length ? missing.map(ex=>`
-      <div class="daily-review-row">
-        <div class="drr-name">${escapeHtml(ex.title)}</div>
-        <div class="drr-lesson">${hebrewDateStr(isoToDate(ex.date))}</div>
-      </div>`).join('') : `<div class="empty-state">אין מבחנים חסרים.</div>`;
+    sub = 'מבחנים חסרים';
+    body = computeMissingExams(id, d.range).map(ex=>`<div class="s"><span class="n">${escapeHtml(ex.title)}<small>${day(ex.date)}</small></span></div>`).join('') || '<div class="empty">אין מבחנים חסרים.</div>';
+    extra = `<button class="bt" onclick="excuseMissingExams('${id}')">להסיר את ההתראה</button>`;
   } else if(d.type==='studentGrades'){
-    title = `כל הציונים — ${escapeHtml(student.name)}`;
-    const examsSorted = cls.exams.slice().sort((a,b)=>a.date.localeCompare(b.date));
-    bodyHtml = examsSorted.length ? examsSorted.map(ex=>{
-      const score = examTotal(ex, d.studentId); // score + notebook
-      const effort = (ex.effort && ex.effort[d.studentId]) || '';
-      return `<div class="daily-review-row">
-        <div class="drr-name">${escapeHtml(ex.title)}</div>
-        <div class="drr-lesson">${hebrewDateStr(isoToDate(ex.date))}</div>
-        <div class="drr-lesson"><b>ציון:</b> ${score!=null?score:'לא עשה'}${effort?' · <b>השקעה:</b> '+escapeHtml(effort):''}</div>
-      </div>`;
-    }).join('') : `<div class="empty-state">אין עדיין מבחנים.</div>`;
+    sub = 'כל הציונים';
+    body = cls.exams.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(ex=>{
+      const t = examTotal(ex, id), ef = (ex.effort && ex.effort[id]) || '';
+      return `<div class="s" style="min-height:62px"><span class="n">${escapeHtml(ex.title)}<small>${day(ex.date)}${ef?', '+escapeHtml(ef):''}</small></span>${t!=null?`<span class="gr">${t}</span>`:'<span class="gr no">לא עשה</span>'}</div>`;
+    }).join('') || '<div class="empty">אין עדיין מבחנים.</div>';
   }
-  const ctxStr = `{kind:'${d.type}', studentId:'${d.studentId}', noteType:${d.noteType?`'${d.noteType}'`:'null'}, range:['${d.range[0]}','${d.range[1]}']}`;
+  const ctx = `{kind:'${d.type}', studentId:'${id}', noteType:${d.noteType?`'${d.noteType}'`:'null'}, range:['${d.range[0]}','${d.range[1]}']}`;
   return `
-  <div class="modal-bg" onclick="if(event.target===this) closeDetailModal()">
-    <div class="modal-box" style="max-width:400px;">
-      <h3>${title}</h3>
-      <div style="max-height:50vh;overflow-y:auto;">${bodyHtml}</div>
-      <div class="btn-row" style="margin-top:10px;">
-        ${(d.type!=='missingExams') ? `<button class="btn-primary" style="flex:1;" onclick="openShareMenu(${ctxStr})">שיתוף</button>` : ''}
-        <button class="btn-secondary" style="flex:1;" onclick="closeDetailModal()">סגור</button>
-      </div>
-    </div>
-  </div>`;
+  <div class="modal-bg" data-key="detail-${d.type}" onclick="if(event.target===this) closeDetailModal()"><div class="modal-box">
+    <h3><span>${escapeHtml(student.name)}<span class="sub2">${sub}</span></span></h3>
+    ${body}
+    <div class="bts">${d.type!=='missingExams' ? `<button class="bt g" onclick="openShareMenu(${ctx})">${ic('share')}שיתוף</button>` : ''}${extra}</div>
+  </div></div>`;
 }
 
-/* ===================== SETTINGS OVERLAY ===================== */
-function openSettings(){ navGo(()=>{ UI.showSettings=true; render(); }, 'fwd'); }
-function closeSettings(){ navGo(()=>{ UI.showSettings=false; render(); }, 'back'); }
-function renderSettingsOverlay(){
-  if(!UI.showSettings) return '';
-  const cls = getClass();
-  const classesHtml = Object.entries(DB.classes).map(([id,c])=>`
-    <div class="student-row">
-      <span>${escapeHtml(c.name)} ${id===DB.activeClassId?'(פעילה)':''} <span style="font-size:11px;color:var(--text-muted);">· ${c.lessonsPerDay===1?'שיעור אחד ביום':'שני שיעורים ביום'}</span></span>
-      <span>
-        <button class="remove-btn" title="שינוי שם" onclick="renameClass('${id}')">${ic('edit')}</button>
-        ${Object.keys(DB.classes).length>1 ? `<button class="remove-btn" title="מחק כיתה" onclick="deleteClassPrompt('${id}')">${ic('delete')}</button>` : ''}
-      </span>
-    </div>`).join('') || `<div class="empty-state">עדיין אין כיתות. הוסף כיתה כדי להתחיל.</div>`;
-
-  const studentsCard = cls ? `
-    <div class="card">
-      <h2><span class="section-icon slate">${ic('group')}</span>תלמידים — ${escapeHtml(cls.name)}</h2>
-      ${cls.students.length===0 ? `<div class="empty-state">עדיין לא נוספו תלמידים.</div>` :
-        `${cls.students.length>1?'<div class="hint-text" style="margin:-6px 0 6px;">לשינוי הסדר: לחיצה ארוכה על תלמיד וגרירה למעלה או למטה</div>':''}
-        <div id="studentReorderList">${cls.students.map(s=>`
-        <div class="student-row reorderable" data-sid="${s.id}">
-          <span class="name-with-avatar"><span class="drag-handle" title="גרור לשינוי הסדר">${ic('drag_indicator')}</span><span class="mini-avatar" style="background:${avatarColor(s.name)}">${initials(s.name)}</span>${escapeHtml(s.name)}</span>
-          ${UI.confirmRemoveStudent===s.id ?
-            `<button class="remove-btn confirming" onclick="removeStudent('${s.id}')">למחוק בוודאות?</button>` :
-            `<button class="remove-btn" title="הסר תלמיד" onclick="askRemoveStudent('${s.id}')">${ic('close')}</button>`}
-        </div>`).join('')}</div>`}
-      <div class="btn-row">
-        <input type="text" id="newStudentName" class="input-line" placeholder="שם תלמיד חדש" style="margin-bottom:0;flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();addStudentFromInput();}">
-        <button class="btn-primary" onclick="addStudentFromInput()">הוסף</button>
-      </div>
-    </div>` : '';
-
-  return `
-  <div class="settings-overlay">
-    <div class="settings-bar">
-      <button class="icon-btn" onclick="closeSettings()" title="${hasAnyClass()?'סגור':'חזרה'}">${ic('arrow_forward')}</button>
-      <h2>הגדרות</h2>
-    </div>
-    <div class="card">
-      <h2><span class="section-icon slate">${ic('school')}</span>ניהול כיתות</h2>
-      ${classesHtml}
-      <div class="btn-row"><button class="btn-primary" onclick="openAddClassModal()">${ic('add')}כיתה חדשה</button></div>
-    </div>
-    ${studentsCard}
-    <div class="card">
-      <h2><span class="section-icon slate">${ic('backup')}</span>גיבוי ושחזור נתונים</h2>
-      <div class="btn-row">
-        <button class="btn-secondary" onclick="downloadBackup()">${ic('download')}הורד גיבוי</button>
-        <label class="btn-secondary" style="cursor:pointer;">
-          ${ic('upload')}שחזר מגיבוי
-          <input type="file" id="restoreFileInput" accept="application/json" style="display:none;">
-        </label>
-      </div>
-    </div>
-    ${auth ? `<div class="card">
-      <h2><span class="section-icon slate">${ic('lock')}</span>חשבון</h2>
-      <div class="student-row"><span dir="ltr">${auth.currentUser ? escapeHtml(auth.currentUser.email) : 'לא מחובר'}</span></div>
-      <div class="btn-row"><button class="btn-secondary" onclick="signInGoogle()">${auth.currentUser?'החלפת חשבון':'כניסה עם Google'}</button></div>
-    </div>` : ''}
-  </div>`;
+/* ===================== SETTINGS TAB ===================== */
+function setSettingsPart(p){ UI.setPart = p; UI.confirmRemoveStudent = null; pendingMotion = 'fade'; render(); }
+function renderSettingsTab(){
+  const cls = getClass(), part = hasAnyClass() ? (UI.setPart || (UI.setPart='students')) : (UI.setPart==='backup' ? 'backup' : (UI.setPart='classes'));
+  const seg = segments([['students','תלמידים'],['classes','כיתות'],['backup','גיבוי']], part, 'setSettingsPart');
+  let small, parts;
+  if(part==='classes'){
+    small = 'הכיתות שלי';
+    const L = Object.entries(DB.classes);
+    parts = L.map(([id,c])=>`<div class="p t"><span class="k">${ic('school','fill')}</span><span class="tx">${escapeHtml(c.name)}${id===DB.activeClassId?'<span class="on2">פעילה</span>':''}<small>${c.lessonsPerDay===1?'שיעור אחד ביום':'שני שיעורים ביום'}</small></span><button class="ib" aria-label="שינוי שם" onclick="renameClass('${id}')">${ic('edit')}</button>${L.length>1?`<button class="ib" aria-label="מחיקת הכיתה" onclick="deleteClassPrompt('${id}')">${ic('delete')}</button>`:''}</div>`);
+    if(!L.length) parts = [`<div class="c msg">עדיין אין כיתות.<button class="bt g" onclick="openAddClassModal()">${ic('add')}הוספת כיתה</button></div>`];
+  } else if(part==='backup'){
+    small = 'גיבוי וחשבון';
+    const row = (icon, title, sub, fn)=>`<button class="p t" onclick="${fn}"><span class="k">${ic(icon,'fill')}</span><span class="tx">${title}<small>${sub}</small></span>${ic('chevron_left')}</button>`;
+    parts = [row('download','הורדת גיבוי','קובץ עם כל הנתונים','downloadBackup()'), row('upload','שחזור מגיבוי','בחירת קובץ מהטלפון',"document.getElementById('restoreFileInput').click()")];
+    if(auth) parts.push(row('account_circle', auth.currentUser?'החלפת חשבון':'כניסה עם Google', auth.currentUser?`<bdi>${escapeHtml(auth.currentUser.email)}</bdi>`:'לא מחובר','signInGoogle()'));
+  } else {
+    small = 'תלמידים';
+    parts = cls.students.map(s=>`<div class="p" data-sid="${s.id}"><span class="dg">${ic('drag_indicator')}</span><span class="nm">${escapeHtml(s.name)}</span>${UI.confirmRemoveStudent===s.id ? `<button class="del" onclick="removeStudent('${s.id}')">למחוק בוודאות?</button>` : `<button class="ib" aria-label="הסרת ${escapeHtml(s.name)}" onclick="askRemoveStudent('${s.id}')">${ic('close')}</button>`}</div>`);
+    parts = parts.length ? (parts.length>1 ? [...parts, '<div class="hint">לשינוי הסדר: לחיצה ארוכה על תלמיד וגרירה</div>'] : parts) : ['<div class="c msg">עדיין לא נוספו תלמידים.</div>'];
+  }
+  return ['הגדרות', small, 'v', seg, 'b', parts];
+}
+/* one small sheet for typing a name: a new student, or a class's new name */
+function openAddStudent(){ UI.nameSheet = {kind:'student', value:''}; render(); focusName(); }
+function renameClass(id){ UI.nameSheet = {kind:'class', id, value:DB.classes[id].name}; render(); focusName(); }
+function focusName(){ setTimeout(()=>{ const el = document.getElementById('nameInput'); if(el) el.focus(); }, 340); }
+function closeNameSheet(){ UI.nameSheet = null; render(); }
+function saveNameSheet(){
+  const n = UI.nameSheet, name = n.value.trim();
+  if(!name){ showToast('צריך שם'); return; }
+  if(n.kind==='class'){ DB.classes[n.id].name = name; UI.nameSheet = null; saveDB(); render(); return; }
+  getClass().students.push({id:uid(), name});
+  n.value = ''; n.added = name;                      // stays open for the next name
+  saveDB(); render();
+  const el = document.getElementById('nameInput'); if(el) el.focus();
+}
+function renderNameSheet(){
+  const n = UI.nameSheet; if(!n) return '';
+  const st = n.kind==='student';
+  return `<div class="modal-bg" onclick="if(event.target===this) closeNameSheet()"><div class="modal-box">
+    <h3><span>${st?'תלמיד חדש':'שינוי שם הכיתה'}${n.added?`<span class="sub2">${escapeHtml(n.added)} נוסף</span>`:''}</span></h3>
+    <input class="ft" id="nameInput" placeholder="${st?'שם התלמיד':'שם הכיתה'}" value="${escapeHtml(n.value)}" oninput="UI.nameSheet.value=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNameSheet();}">
+    <div class="bts"><button class="bt g" onclick="saveNameSheet()">${st?'הוספה':'שמירה'}</button>${st&&n.added?'<button class="bt" onclick="closeNameSheet()">סיום</button>':''}</div></div></div>`;
 }
 function askRemoveStudent(id){ UI.confirmRemoveStudent=id; render(); }
 function removeStudent(id){
@@ -2371,16 +1680,15 @@ function removeStudent(id){
 /* -------- reorder students: long-press a row (or grab the handle) and drag -------- */
 let reorder = null;
 function setupStudentReorder(){
-  const list = document.getElementById('studentReorderList');
-  if(list) list.addEventListener('pointerdown', onReorderDown);
+  scr('settings').addEventListener('pointerdown', onReorderDown);
 }
 function onReorderDown(e){
-  const row = e.target.closest('.student-row[data-sid]');
+  const row = e.target.closest('.p[data-sid]');
   if(!row || e.target.closest('button') || (e.button!==undefined && e.button!==0)) return;
-  const fromHandle = !!e.target.closest('.drag-handle');
+  const fromHandle = !!e.target.closest('.dg');
   if(fromHandle) e.preventDefault();
   const st = {row, list:row.parentElement, startY:e.clientY, y:e.clientY, active:false,
-    overlay:document.querySelector('.settings-overlay')};
+    overlay:row.parentElement};
   st.scroll0 = st.overlay ? st.overlay.scrollTop : 0;
   st.timer = setTimeout(()=>beginReorder(st), fromHandle ? 0 : 380);
   reorder = st;
@@ -2388,19 +1696,20 @@ function onReorderDown(e){
 function beginReorder(st){
   if(reorder!==st) return;
   st.active = true;
-  st.rows = [...st.list.querySelectorAll('.student-row[data-sid]')];
+  st.rows = [...st.list.querySelectorAll('.p[data-sid]')];
   st.from = st.rows.indexOf(st.row);
   st.to = st.from;
   st.rects = st.rows.map(r=>r.getBoundingClientRect());
   st.h = st.rects[st.from].height;
+  st.step = st.h + 9;                                // a row and the space under it
   st.row.classList.add('dragging');
   st.list.classList.add('reordering');
   if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(err){} }
   const tick = ()=>{
     if(reorder!==st || !st.active) return;
     if(st.overlay){
-      if(st.y < 90) st.overlay.scrollTop -= 8;
-      else if(st.y > window.innerHeight-90) st.overlay.scrollTop += 8;
+      if(st.y < st.overlay.getBoundingClientRect().top+40) st.overlay.scrollTop -= 8;
+      else if(st.y > window.innerHeight-130) st.overlay.scrollTop += 8;
     }
     updateReorder(st);
     requestAnimationFrame(tick);
@@ -2422,8 +1731,8 @@ function updateReorder(st){
   st.rows.forEach((r,i)=>{
     if(i===st.from) return;
     let shift = 0;
-    if(st.from<i && i<=to) shift = -st.h;
-    else if(to<=i && i<st.from) shift = st.h;
+    if(st.from<i && i<=to) shift = -st.step;
+    else if(to<=i && i<st.from) shift = st.step;
     r.style.transform = shift ? `translateY(${shift}px)` : '';
   });
 }
@@ -2434,6 +1743,8 @@ function endReorder(){
   reorder = null;
   if(!st.active) return;
   st.active = false;
+  st.list.classList.remove('reordering'); st.row.classList.remove('dragging');
+  st.rows.forEach(r=>{ r.style.transform = ''; });
   const cls = getClass();
   if(cls && st.to!==st.from){
     const [moved] = cls.students.splice(st.from, 1);
@@ -2454,23 +1765,6 @@ document.addEventListener('pointercancel', endReorder);
 document.addEventListener('touchmove', e=>{ if(reorder && reorder.active) e.preventDefault(); }, {passive:false});
 document.addEventListener('contextmenu', e=>{ if(reorder) e.preventDefault(); });
 
-function addStudentFromInput(){
-  const input = document.getElementById('newStudentName');
-  const name = input.value.trim();
-  if(!name) return;
-  const cls = getClass();
-  cls.students.push({id:uid(), name});
-  saveDB(); render();
-  const freshInput = document.getElementById('newStudentName');
-  if(freshInput) freshInput.focus();
-}
-function renameClass(id){
-  const c = DB.classes[id];
-  const name = prompt('שם חדש לכיתה:', c.name);
-  if(!name) return;
-  c.name = name.trim() || c.name;
-  saveDB(); render();
-}
 function openAddClassModal(){ UI.classDraft = {name:'', lessonsPerDay:2}; render(); }
 function closeAddClassModal(){ UI.classDraft=null; render(); }
 function updateClassDraftName(v){ if(UI.classDraft) UI.classDraft.name=v; }
@@ -2494,41 +1788,28 @@ function renderAddClassModal(){
   if(!UI.classDraft) return '';
   const d = UI.classDraft;
   return `
-  <div class="modal-bg" onclick="if(event.target===this) closeAddClassModal()">
-    <div class="modal-box">
-      <h3>כיתה חדשה</h3>
-      <input type="text" class="input-line" placeholder="שם הכיתה" value="${escapeHtml(d.name)}" oninput="updateClassDraftName(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAddClass();}">
-      <div style="font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:8px;">כמה שיעורים ביום יש לכיתה זו?</div>
-      <div class="summary-toggle" style="margin-bottom:6px;">
-        <button class="${d.lessonsPerDay===1?'active':''}" onclick="setClassDraftLessons(1)">שיעור אחד</button>
-        <button class="${d.lessonsPerDay===2?'active':''}" onclick="setClassDraftLessons(2)">שני שיעורים</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" style="flex:1;" onclick="confirmAddClass()">צור כיתה</button>
-        <button class="btn-secondary" style="flex:1;" onclick="closeAddClassModal()">ביטול</button>
-      </div>
-    </div>
-  </div>`;
+  <div class="modal-bg" onclick="if(event.target===this) closeAddClassModal()"><div class="modal-box">
+    <h3>כיתה חדשה</h3>
+    <input class="ft" placeholder="שם הכיתה" value="${escapeHtml(d.name)}" oninput="updateClassDraftName(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAddClass();}">
+    <h4>כמה שיעורים ביום?</h4>
+    ${segments([['1','שיעור אחד'],['2','שני שיעורים']], String(d.lessonsPerDay), 'setClassDraftLessons', 'in')}
+    <div class="bts"><button class="bt g" onclick="confirmAddClass()">יצירת כיתה</button></div>
+  </div></div>`;
 }
 function deleteClassPrompt(id){
-  if(!confirm('למחוק את הכיתה וכל הנתונים שלה? פעולה זו אינה הפיכה.')) return;
-  delete DB.classes[id];
-  if(DB.activeClassId===id) DB.activeClassId = Object.keys(DB.classes)[0];
-  saveDB(); render();
+  askConfirm({title:'למחוק את '+DB.classes[id].name+'?', text:'כל הנתונים של הכיתה יימחקו. פעולה זו אינה הפיכה.', confirmLabel:'מחיקה', onConfirm:()=>{
+    delete DB.classes[id];
+    if(DB.activeClassId===id) DB.activeClassId = Object.keys(DB.classes)[0];
+    saveDB(); render();
+  }});
 }
 function downloadBackup(){
-  const blob = new Blob([JSON.stringify(DB,null,2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `attendance-backup-${todayISO()}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
+  forceDownload(new Blob([JSON.stringify(DB,null,2)], {type:'application/json'}), `attendance-backup-${todayISO()}.json`);
 }
 
 /* ===================== EXPORT / SHARE ===================== */
 /* export libraries are heavy, so they load only when an export needs them
-   (and quietly in the background once the app is idle) instead of on startup */
+   (fetched ahead in the background) instead of on startup */
 const EXPORT_LIBS = {
   html2canvas: {url:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', ready:()=>window.html2canvas},
   jspdf: {url:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', ready:()=>window.jspdf},
@@ -2553,8 +1834,9 @@ async function ensureLibs(...names){
   try{ await Promise.all(names.map(loadLib)); return true; }
   catch(e){ showToast('אין חיבור לאינטרנט - לא ניתן לייצא כרגע'); return false; }
 }
+/* once the app is idle the files are only fetched ahead, not run, so nothing freezes under the finger */
 window.addEventListener('load', ()=>{
-  setTimeout(()=>{ Object.keys(EXPORT_LIBS).forEach(n=>loadLib(n).catch(()=>{})); }, 4000);
+  setTimeout(()=>{ Object.values(EXPORT_LIBS).forEach(l=>{ const k = document.createElement('link'); k.rel = 'prefetch'; k.as = 'script'; k.href = l.url; document.head.appendChild(k); }); }, 6000);
 });
 function formatDateHeShort(iso){
   return hebrewDateStr(isoToDate(iso));
@@ -2581,14 +1863,18 @@ async function renderExportAndCapture(innerHtml, filenameBase, mode, action='sha
     const pageWidth = pdf.internal.pageSize.getWidth();
     const imgWidth = pageWidth - 40;
     const imgHeight = canvas.height * (imgWidth/canvas.width);
-    pdf.addImage(imgData, 'PNG', 20, 20, imgWidth, imgHeight);
+    pdf.addImage(imgData, 'PNG', 20, 20, imgWidth, imgHeight, undefined, 'FAST');
+    if(action==='print' && NATIVE){ printImageDataUrl(imgData); return; }
     if(action==='print'){ pdf.autoPrint(); window.open(pdf.output('bloburl')); return; }
     const blob = pdf.output('blob');
     if(action==='download'){ forceDownload(blob, `${filenameBase}.pdf`); }
     else { await shareOrDownload(blob, `${filenameBase}.pdf`, 'application/pdf'); }
   }
 }
+/* inside the Android app, files are saved, shared and printed by the phone itself */
+function toBase64(blob){ return new Promise((ok,no)=>{ const r = new FileReader(); r.onload = ()=>ok(String(r.result).split(',')[1]||''); r.onerror = no; r.readAsDataURL(blob); }); }
 function forceDownload(blob, filename){
+  if(NATIVE){ toBase64(blob).then(b=>showToast(NATIVE.save(filename, blob.type, b) ? 'נשמר בתיקיית ההורדות' : 'השמירה לא הצליחה')); return; }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href=url; a.download=filename;
@@ -2596,12 +1882,14 @@ function forceDownload(blob, filename){
   URL.revokeObjectURL(url);
 }
 function printImageDataUrl(dataUrl){
+  if(NATIVE){ NATIVE.print(dataUrl.split(',')[1]); return; }
   const w = window.open('', '_blank');
   if(!w){ showToast('יש לאפשר חלונות קופצים כדי להדפיס'); return; }
   w.document.write(`<html><head><title>הדפסה</title></head><body style="margin:0;"><img src="${dataUrl}" style="width:100%;" onload="window.print();"></body></html>`);
   w.document.close();
 }
 async function shareOrDownload(blob, filename, mimeType){
+  if(NATIVE){ NATIVE.share(filename, mimeType, await toBase64(blob)); return; }
   try{
     const file = new File([blob], filename, {type:mimeType});
     if(navigator.canShare && navigator.canShare({files:[file]})){
@@ -2639,7 +1927,7 @@ async function exportDayExcel(iso){
   const ws = XLSX.utils.aoa_to_sheet(data);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'נוכחות');
-  XLSX.writeFile(wb, `נוכחות-${iso}.xlsx`);
+  forceDownload(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), `נוכחות-${iso}.xlsx`);
 }
 function buildDayTextAll(iso){
   const rows = buildDayRows(iso);
@@ -2715,7 +2003,7 @@ async function exportSummary(mode, action='share'){
     const ws = XLSX.utils.aoa_to_sheet(data);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'סיכום');
-    XLSX.writeFile(wb, `סיכום-${UI.summaryMode}-${range[0]}.xlsx`);
+    forceDownload(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), `סיכום-${UI.summaryMode}-${range[0]}.xlsx`);
     return;
   }
   const rows = cls.students.map(s=>{
@@ -2857,160 +2145,117 @@ function exportStudentGrades(mode, studentId, action='share'){
 /* -------- generic share menu -------- */
 function openShareMenu(context){ UI.shareMenu=context; render(); }
 function closeShareMenu(){ UI.shareMenu=null; render(); }
-function shareButtonRow(label, formatArg){
-  return `
-  <div class="split-btn" style="margin-bottom:8px;">
-    <button class="btn-secondary" style="width:100%;" onclick="runShare(${formatArg})">${label}</button>
-    <button class="mini-share-icon-inset left" onclick="runShare(${formatArg}, 'download')" title="הורדה">${ic('download')}</button>
-    <button class="mini-share-icon-inset right" onclick="runShare(${formatArg}, 'print')" title="הדפסה">${ic('print')}</button>
-  </div>`;
+function shareButtonRow(icon, label, format, only){
+  return `<div class="sh"><span class="k">${ic(icon,'fill')}</span><b>${label}</b>${only?'':`<button class="ib b" onclick="runShare('${format}','download')" aria-label="הורדה, ${label}">${ic('download')}</button><button class="ib b" onclick="runShare('${format}','print')" aria-label="הדפסה, ${label}">${ic('print')}</button>`}<button class="bt g" onclick="runShare('${format}')">${only||'שיתוף'}</button></div>`;
 }
 function renderShareMenuModal(){
   if(!UI.shareMenu) return '';
-  const ctx = UI.shareMenu;
-  let buttons = '';
-  if(ctx.kind==='day'){
-    buttons = `
-      ${shareButtonRow(ic('image')+'תמונה', "'image'")}
-      ${shareButtonRow(ic('picture_as_pdf')+'מסמך (PDF)', "'pdf'")}
-      <button class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="runShare('textAll')">${ic('content_copy')}העתק את כל הרשימה כטקסט</button>
-      <button class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="runShare('textAbsent')">${ic('person_off')}העתק רק את מי שלא הגיע</button>
-      <button class="btn-secondary" style="width:100%;" onclick="runShare('excel')">${ic('table_view')}אקסל</button>
-    `;
-  } else {
-    buttons = `
-      ${shareButtonRow(ic('image')+'תמונה', "'image'")}
-      ${shareButtonRow(ic('picture_as_pdf')+'מסמך (PDF)', "'pdf'")}
-      <button class="btn-secondary" style="width:100%;" onclick="runShare('text')">${ic('content_copy')}העתק כטקסט</button>
-      ${ctx.kind==='examResults' ? `
-      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="sendExamToWhatsApp('${ctx.examId}')">${ic('send')}שלח למענדי בוואטסאפ</button>
-      ${getWaNumber() ? `<div class="wa-number">${escapeHtml(getWaNumber())} · <button onclick="openWaNumberSheet()">שינוי מספר</button></div>` : ''}` : ''}
-    `;
-  }
+  const ctx = UI.shareMenu, day = ctx.kind==='day';
   return `
-  <div class="modal-bg top" onclick="if(event.target===this) closeShareMenu()">
-    <div class="modal-box">
-      <h3>שיתוף</h3>
-      ${buttons}
-    </div>
-  </div>`;
+  <div class="modal-bg top" onclick="if(event.target===this) closeShareMenu()"><div class="modal-box">
+    <h3>שיתוף</h3>
+    ${ctx.kind==='examResults' ? `<button class="bt g" style="width:100%;margin-bottom:8px" onclick="sendExamToWhatsApp('${ctx.examId}')">${ic('send','fill')}שליחה למענדי בוואטסאפ</button>${getWaNumber() ? `<button class="lk" onclick="openWaNumberSheet()"><bdi>${escapeHtml(getWaNumber())}</bdi>, שינוי מספר</button>` : ''}` : ''}
+    ${shareButtonRow('image','תמונה','image')}${shareButtonRow('picture_as_pdf','PDF','pdf')}
+    ${day ? shareButtonRow('content_copy','כל הרשימה כטקסט','textAll','העתקה')+shareButtonRow('person_off','רק מי שלא הגיע','textAbsent','העתקה') : ctx.kind==='summary' ? '' : shareButtonRow('content_copy','טקסט','text','העתקה')}
+    ${day || ctx.kind==='summary' ? shareButtonRow('table_view','אקסל','excel','הורדה') : ''}
+  </div></div>`;
 }
-/* -------- finger swipe between tabs (Android ViewPager physics) -------- */
+/* -------- finger swipe between the screens (Android ViewPager physics) -------- */
 (function(){
-  let PG = null;
-  const body = ()=>document.querySelector('#app .tab-body');
-  function sheetOpen(){ return !!document.querySelector('#app > .modal-bg, #app > .settings-overlay'); }
-  function makePane(i){
-    const v = body(), r = v.getBoundingClientRect();
-    const keep = UI.tab; UI.tab = TABS[i].id;
-    let html = ''; try{ html = renderBody(); } finally { UI.tab = keep; }
-    const el = document.createElement('div');
-    el.className = 'pg-pane'; el.setAttribute('aria-hidden','true'); el.inert = true;
-    el.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${window.innerHeight - r.top}px;transform:translate3d(100vw,0,0)`;
-    el.innerHTML = `<div class="tab-body">${html}</div>`;
-    document.body.appendChild(el);
-    return el;
-  }
+  let PG = null, WK = null;
   function place(x){
     PG.x = x;
-    body().style.transform = `translate3d(${x}px,0,0)`;
+    PG.on.style.transform = `translate3d(${x}px,0,0)`;
     if(PG.pane) PG.pane.style.transform = `translate3d(${x + (PG.side>0 ? -PG.W : PG.W)}px,0,0)`;
   }
   document.addEventListener('touchstart', e=>{
-    PG = null;
+    if(PG && PG.anim) return;
+    PG = null; WK = null;
     const t = e.target;
-    if(e.touches.length!==1 || !t.closest || !t.closest('#app .tab-body') || sheetOpen()) return;
-    if(t.closest('input,select,textarea,.gt-wrap,.att-table-wrap,[data-no-swipe]')) return;
-    const cur = TABS.findIndex(x=>x.id===UI.tab); if(cur<0) return;
+    if(e.touches.length!==1 || !t.closest || !t.closest('.scr') || document.querySelector('#ov > .modal-bg')) return;
     const p = e.touches[0];
-    PG = {x0:p.clientX, y0:p.clientY, cur, side:0, tgt:-1, pane:null, panes:{}, x:0, W:window.innerWidth, pts:[[performance.now(), p.clientX]], locked:false};
+    if(t.closest('.wk')){ WK = {x:p.clientX, y:p.clientY}; return; }
+    if(t.closest('input,textarea') || document.documentElement.classList.contains('typing')) return;
+    const cur = TABS.findIndex(x=>x.id===UI.tab), on = scr(UI.tab);
+    PG = {x0:p.clientX, y0:p.clientY, cur, on, side:0, tgt:-1, pane:null, x:0, W:on.offsetWidth, pts:[[performance.now(), p.clientX]], locked:false};
   }, {passive:true});
   document.addEventListener('touchmove', e=>{
-    if(!PG || PG.anim) return;
+    if(!PG || PG.anim || reorder && reorder.active) return;
     const p = e.touches[0], dx = p.clientX - PG.x0, dy = p.clientY - PG.y0;
     if(!PG.locked){
       if(Math.abs(dx)<8 && Math.abs(dy)<8) return;
       if(Math.abs(dy) > Math.abs(dx)){ PG = null; return; }
-      PG.locked = true; cancelLongPress(); document.documentElement.classList.add('pg-on');
+      PG.locked = true; cancelLongPress(); if(reorder){ clearTimeout(reorder.timer); reorder = null; }
+      document.documentElement.classList.add('pg-on');
     }
-    if(e.cancelable) e.preventDefault();
     const side = dx>0 ? 1 : -1;
     if(side!==PG.side){
-      if(PG.pane) PG.pane.style.visibility = 'hidden';
-      PG.side = side; PG.tgt = PG.cur + (side>0 ? 1 : -1); PG.pane = null;   // RTL: finger to the right = the next tab
-      if(PG.tgt>=0 && PG.tgt<TABS.length){
-        if(!PG.panes[PG.tgt]) PG.panes[PG.tgt] = makePane(PG.tgt);
-        PG.pane = PG.panes[PG.tgt]; PG.pane.style.visibility = 'visible';
-      } else PG.tgt = -1;
+      if(PG.pane) PG.pane.classList.remove('side');
+      PG.side = side; PG.tgt = PG.cur + (side>0 ? 1 : -1); PG.pane = null;   // RTL: finger to the right = the next screen
+      if(PG.tgt>=0 && PG.tgt<TABS.length){ PG.pane = scr(TABS[PG.tgt].id); drawScreen(TABS[PG.tgt].id); PG.pane.classList.add('side'); } else PG.tgt = -1;
     }
     const now = performance.now(); PG.pts.push([now, p.clientX]);
     while(PG.pts.length>2 && now - PG.pts[0][0] > 100) PG.pts.shift();
     place(PG.tgt<0 ? dx*0.12 : Math.max(-PG.W, Math.min(PG.W, dx)));
-  }, {passive:false});
-  function end(){
+  }, {passive:true});
+  function end(e){
+    if(WK){ const p = e.changedTouches[0], dx = p.clientX-WK.x, dy = p.clientY-WK.y; WK = null; if(Math.abs(dx)>45 && Math.abs(dx)>1.5*Math.abs(dy) && !(dx>0 && document.querySelector('#s-attendance .wk .nv:last-child').disabled)) shiftWeek(dx>0 ? 1 : -1); return; }
     const g = PG;
-    if(!g || !g.locked){ PG = null; return; }
+    if(!g || g.anim) return;
+    if(!g.locked){ PG = null; return; }
     const a = g.pts[0], b = g.pts[g.pts.length-1];
     let vel = b[0]>a[0] ? (b[1]-a[1])/(b[0]-a[0])*1000 : 0;
     vel = Math.max(-8000, Math.min(8000, vel));
     let sw = false;
-    if(g.tgt>=0){ if(Math.abs(g.x)>25 && Math.abs(vel)>400) sw = (vel>0)===(g.side>0); else sw = Math.abs(g.x)/g.W > 0.6; }
+    if(g.tgt>=0){ if(Math.abs(g.x)>25 && Math.abs(vel)>400) sw = (vel>0)===(g.side>0); else sw = Math.abs(g.x)/g.W > 0.5; }
     const to = sw ? (g.side>0 ? g.W : -g.W) : 0, dist = Math.abs(to-g.x);
-    const r = Math.min(1, dist/g.W), d = g.W/2 + g.W/2*Math.sin((r-0.5)*0.3*Math.PI/2);
-    let dur = Math.abs(vel)>0 ? 4*Math.round(1000*Math.abs(d/Math.abs(vel))) : Math.round((dist/g.W+1)*100);
-    dur = Math.max(100, Math.min(600, dur));
-    const t0 = performance.now(), x0 = g.x; g.anim = 1;
-    (function step(){
-      const pr = Math.min(1, (performance.now()-t0)/dur), q = pr-1;
-      place(x0 + (to-x0)*(q*q*q*q*q+1));
-      if(pr<1){ requestAnimationFrame(step); return; }
-      const v = body(); if(v) v.style.transform = '';
-      document.documentElement.classList.remove('pg-on');
-      Object.values(g.panes).forEach(el=>el.remove());
+    const dur = Math.max(120, Math.min(320, Math.abs(vel)>0 ? 3*1000*dist/Math.max(900, Math.abs(vel)) : 300));
+    g.anim = 1;
+    // the phone's own compositor finishes the move, so it stays smooth even while the app is busy
+    const run = (el, from, dest)=>el.animate([{transform:`translate3d(${from}px,0,0)`},{transform:`translate3d(${dest}px,0,0)`}], {duration:dur, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards'});
+    const off = g.side>0 ? -g.W : g.W, A = [run(g.on, g.x, to)];
+    if(g.pane) A.push(run(g.pane, g.x+off, to+off));
+    setTimeout(()=>{
       PG = null;
       if(sw) setTab(TABS[g.tgt].id);
-    })();
+      A.forEach(x=>x.cancel());
+      g.on.style.transform = ''; if(g.pane){ g.pane.style.transform = ''; g.pane.classList.remove('side'); }
+      document.documentElement.classList.remove('pg-on');
+    }, dur+10);
   }
   document.addEventListener('touchend', end);
   document.addEventListener('touchcancel', end);
 })();
-/* -------- gentle stretch at the top and bottom of the page (content only, max 3.5%) -------- */
+/* -------- gentle stretch at the top and bottom of a list (content only, max 3.5%) -------- */
 (function(){
-  let y0=0, over=0, on=false, edge=0, t=0, v=null;
-  const atTop = ()=>window.scrollY<=0;
-  const atBottom = ()=>window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
-  const set = k=>{ if(v) v.style.transform = k ? `scaleY(${(1+k).toFixed(4)})` : ''; };
+  let y0=0, over=0, edge=0, v=null;
+  const set = k=>{ v.style.transform = k ? `scaleY(${(1+k).toFixed(4)})` : ''; };
   document.addEventListener('touchstart', e=>{
-    v = document.getElementById('app');
-    on = e.touches.length===1 && !!(e.target.closest && e.target.closest('#app')) && !e.target.closest('.modal-bg,.settings-overlay,input,textarea');
-    y0 = on ? e.touches[0].clientY : 0; over = 0; edge = 0;
+    v = e.touches.length===1 && e.target.closest && !e.target.closest('input,textarea') ? e.target.closest('.ls') : null;
+    if(v) y0 = e.touches[0].clientY; over = 0; edge = 0;
   }, {passive:true});
   document.addEventListener('touchmove', e=>{
-    if(!on || reduceMotion || document.documentElement.classList.contains('pg-on') || sheetDrag) return;
+    if(!v || reduceMotion || document.documentElement.classList.contains('pg-on') || (reorder && reorder.active)) return;
     const y = e.touches[0].clientY, d = y - y0; y0 = y;
     if(!edge){
-      if(d>0 && atTop()) edge = 1; else if(d<0 && atBottom()) edge = -1; else return;
-      clearTimeout(t); v.style.transition = '';
-      v.style.transformOrigin = '50% ' + ((edge>0 ? 0 : window.innerHeight) - v.getBoundingClientRect().top) + 'px';
+      if(d>0 && v.scrollTop<=0) edge = 1; else if(d<0 && v.scrollTop + v.clientHeight >= v.scrollHeight - 1) edge = -1; else return;
+      v.style.transition = ''; v.style.transformOrigin = edge>0 ? '50% 0' : '50% 100%';
     }
     if(e.cancelable) e.preventDefault();
     over += d;
     if(over*edge <= 0){ over = 0; edge = 0; set(0); return; }
     set(0.035*Math.min(1, Math.abs(over)/(window.innerHeight*0.8)));
   }, {passive:false});
-  document.addEventListener('touchend', ()=>{
-    if(!on || !edge) return;
-    on = false; edge = 0; over = 0;
-    v.style.transition = 'transform 320ms cubic-bezier(.2,.85,.25,1)'; set(0);
-    t = setTimeout(()=>{ v.style.transition = ''; v.style.transformOrigin = ''; }, 360);
-  }, {passive:true});
+  const done = ()=>{ if(!v || !edge) return; edge = 0; v.style.transition = 'transform 320ms cubic-bezier(.2,.85,.25,1)'; set(0); };
+  document.addEventListener('touchend', done, {passive:true});
+  document.addEventListener('touchcancel', done, {passive:true});
 })();
 /* -------- bottom sheets: swipe down to close (phone layout) -------- */
 let sheetDrag = null;
 document.addEventListener('touchstart', e=>{
   const box = e.target.closest('.modal-box');
   if(!box || e.touches.length!==1 || window.innerWidth>=700) return;
-  if(e.target.closest('input,textarea,select')) return;
+  if(e.target.closest('input,textarea,select,.mins')) return;
   const y = e.touches[0].clientY;
   sheetDrag = {box, bg:box.parentElement, startY:y, lastY:y, lastT:e.timeStamp, v:0, dy:0, moved:false, raf:0};
 }, {passive:true});
@@ -3035,7 +2280,7 @@ document.addEventListener('touchmove', e=>{
   if(!d.raf) d.raf = requestAnimationFrame(()=>{
     d.raf = 0;
     d.box.style.transform = `translate3d(0,${d.dy}px,0)`;
-    d.bg.style.backgroundColor = `rgba(21,23,46,${0.35*Math.max(0,1-d.dy/d.box.offsetHeight)})`;
+    d.bg.style.backgroundColor = `rgba(10,24,84,${0.46*Math.max(0,1-d.dy/d.box.offsetHeight)})`;
   });
 }, {passive:false});
 function endSheetDrag(){
@@ -3052,7 +2297,7 @@ function endSheetDrag(){
     d.box.style.transition = `transform ${ms}ms cubic-bezier(.3,.6,.5,1)`;
     d.bg.style.transition = `background-color ${ms}ms linear`;
     d.box.style.transform = `translate3d(0,${h+24}px,0)`;
-    d.bg.style.backgroundColor = 'rgba(21,23,46,0)';
+    d.bg.style.backgroundColor = 'rgba(10,24,84,0)';
     setTimeout(()=>{ if(d.bg.isConnected) d.bg.dispatchEvent(new MouseEvent('click',{bubbles:true})); }, ms);
   } else {
     d.box.style.transition = 'transform .28s cubic-bezier(.2,.9,.3,1.1)';
@@ -3068,6 +2313,7 @@ function runShare(format, action='share'){
   const ctx = UI.shareMenu;
   closeShareMenu();
   if(!ctx) return;
+  if(ctx.kind==='summary'){ exportSummary(format, action); return; }
   if(ctx.kind==='day'){
     if(format==='textAll'){ copyText(buildDayTextAll(ctx.iso)); return; }
     if(format==='textAbsent'){ copyText(buildDayTextAbsent(ctx.iso)); return; }
@@ -3125,7 +2371,7 @@ function sendExamToWhatsApp(examId){
   if(!num){ openWaNumberSheet(examId); return; }
   closeShareMenu();
   const url = `https://wa.me/${waDigits(num)}?text=${encodeURIComponent(buildExamResultsText(examId))}`;
-  if(!window.open(url, '_blank')) location.href = url;
+  if(NATIVE || !window.open(url, '_blank')) location.href = url;
 }
 function openWaNumberSheet(examId){ UI.shareMenu = null; UI.waNumber = {examId: examId||null, value: getWaNumber()}; render(); }
 function closeWaNumberSheet(){ UI.waNumber = null; render(); }
@@ -3143,13 +2389,12 @@ function renderWaNumberSheet(){
   return `
   <div class="modal-bg top" onclick="if(event.target===this) closeWaNumberSheet()">
     <div class="modal-box">
-      <h3>${ic('send')}המספר של מענדי בוואטסאפ</h3>
-      <div class="confirm-text">המספר נשמר רק בטלפון הזה.</div>
-      <input type="tel" inputmode="tel" dir="ltr" class="input-line" placeholder="058-0000000" value="${escapeHtml(w.value)}"
+      <h3><span>המספר של מענדי בוואטסאפ<span class="sub2">המספר נשמר רק בטלפון הזה.</span></span></h3>
+      <input type="tel" inputmode="tel" dir="ltr" class="ft" placeholder="058-0000000" value="${escapeHtml(w.value)}"
         oninput="UI.waNumber.value=this.value">
-      <div class="btn-row">
-        <button class="btn-primary" style="flex:1;" onclick="saveWaNumber()">${w.examId?'שמור ושלח':'שמור'}</button>
-        <button class="btn-secondary" style="flex:1;" onclick="closeWaNumberSheet()">ביטול</button>
+      <div class="bts">
+        <button class="bt g" onclick="saveWaNumber()">${w.examId?'שמור ושלח':'שמור'}</button>
+        <button class="bt" onclick="closeWaNumberSheet()">ביטול</button>
       </div>
     </div>
   </div>`;
@@ -3171,6 +2416,11 @@ window.addEventListener('pageshow', function(event){
 });
 render();
 initSignIn();
+if(!SIGNIN_PAGE){
+  setupStudentReorder();
+  // the other screens are prepared while nothing happens, so the first tap on them is immediate
+  splashDone.then(()=>setTimeout(()=>{ let i = 0; const next = ()=>{ const t = TABS[i++]; if(!t) return; if(t.id!==UI.tab && hasAnyClass()) drawScreen(t.id); const im = new Image(); im.src = `hero-${i-1}.webp`; (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>setTimeout(next, 120)); }; next(); }, 900));
+}
 </script>
 <script>
 try {

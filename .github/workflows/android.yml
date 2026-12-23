@@ -1,6 +1,6 @@
 name: Android APK
-# Run by hand only: every build is signed with a new key, so the fingerprint
-# in .well-known/assetlinks.json must be updated after each build.
+# Run by hand only. On another branch it builds and checks; on main it also publishes the APK.
+# Every build is signed with a new key, so a phone with an older build must uninstall it first.
 on:
   workflow_dispatch:
 jobs:
@@ -14,14 +14,10 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - name: Build unsigned release APK
+      - name: Build
         working-directory: android
-        run: gradle --no-daemon assembleRelease
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apk-unsigned
-          path: android/app/build/outputs/apk/release/*.apk
-      - name: Sign with a fresh key (the official apksigner) and show its fingerprint
+        run: gradle --no-daemon assembleRelease assembleDebug
+      - name: Sign with a fresh key (the official apksigner)
         run: |
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           PW=$(openssl rand -hex 16)
@@ -30,9 +26,28 @@ jobs:
           $BT/apksigner sign --ks k.jks --ks-pass pass:$PW --key-pass pass:$PW --out nihul-kita.apk aligned.apk
           $BT/apksigner verify --print-certs nihul-kita.apk | grep SHA-256 | tee fingerprint.txt
           rm k.jks
+          cp nihul-kita.apk release.apk; cp android/app/build/outputs/apk/debug/app-debug.apk debug.apk
+      - name: Let the emulator use the machine's speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash android/test/site.sh site && (python3 -m http.server 8000 -d site > /dev/null 2>&1 &)
+      - name: Open the app on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash android/test/check.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }
       - name: Publish the APK as a release file
+        if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release delete unsigned-build --yes --cleanup-tag || true
           gh release delete apk --yes --cleanup-tag || true
           gh release create apk nihul-kita.apk fingerprint.txt --title "ניהול כיתה - אנדרואיד" --notes "APK" --prerelease

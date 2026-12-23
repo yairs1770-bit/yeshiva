@@ -1,15 +1,26 @@
-plugins { id 'com.android.application' }
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
     namespace 'il.yeshiva.nihulkita'
     compileSdk 34
     defaultConfig {
         applicationId 'il.yeshiva.nihulkita'
-        minSdk 21
+        minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '2') + 10
+        versionName '2.0'
+        buildConfigField 'String', 'HOME', '"https://yeshiva-kappa.vercel.app/"'
     }
-    buildTypes { release { minifyEnabled false } }
+    buildTypes {
+        release { minifyEnabled false }
+        // only for the automatic check: sample data from the build machine itself, never the real site
+        debug { buildConfigField 'String', 'HOME', '"http://localhost:8000/"' }
+    }
+    buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    lint { checkReleaseBuilds false }
 }
-dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.print:print:1.0.0'
+}
