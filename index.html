@@ -272,6 +272,193 @@ html.typing .scr.on .wk{display:none;}
 .ty{display:flex;justify-content:center;gap:14px;}.ty button{border:none;background:none;height:46px;padding:0 6px;display:flex;align-items:center;gap:7px;font-size:15.5px;color:var(--mut);}.ty .msi{font-size:21px;color:#A9BADD;}.ty .on{color:var(--ink);font-weight:700;}.ty .on .msi{color:#5B6BEB;}.ty .good.on .msi{color:#12A483;}.ty .bad.on .msi{color:#DB4860;}
 .ntx{display:flex;align-items:center;gap:4px;border-bottom:1.5px solid #D3DEF4;}.ntx:focus-within{border-color:var(--bl);}.ntx textarea{flex:1;min-width:0;border:0;background:none;outline:0;resize:none;min-height:46px;padding:11px 4px;font-size:16.5px;line-height:24px;color:var(--ink);field-sizing:content;overflow:hidden;}.ntx textarea::placeholder{color:#7784A6;}
 .has-gone{position:relative;}.ls .an.gone{position:absolute;top:-7px;left:0;right:0;pointer-events:none;}.an.gone>.p{visibility:hidden;}
+
+/* ===== The page: one white sheet, exact columns, thin lines. Blue = marked, amber = late, red = missing. Nothing else is coloured ===== */
+:root{--ink:#0F1A38;--mut:#667089;--line:#E9EDF5;--soft:#F5F7FB;--am:#9A5B00;--rd:#C0352B;--bl:#1F57F0;}
+.sheet{background:#fff;border-radius:26px 26px 0 0;}.sheet::after{display:none;}
+.wk,.sg{box-shadow:0 0 0 1px #E6EBF5,0 10px 24px -14px rgba(16,32,80,.3);}.wk{border-radius:20px;}.sg{border-radius:18px;padding:5px;height:56px;top:calc(var(--t) + 158px);}
+.sg button{height:46px;border-radius:13px;font-size:15.5px;font-weight:500;}
+.wk .d{border-radius:14px;}.wk .d.sel,.scr .sg .on{background:var(--bl);color:#fff;box-shadow:none;font-weight:600;}.wk .d.sel{color:#DCE7FF;font-weight:500;}.wk .d.sel b{color:#fff;font-size:18px;}
+.sg.in{height:54px;padding:4px;}
+/* figures */
+.kp{position:absolute;top:calc(var(--t) + 244px);left:20px;right:20px;display:grid;grid-template-columns:repeat(3,1fr);}
+.kp>span{padding:0 16px;border-right:1px solid var(--line);font-size:13px;line-height:17px;color:var(--mut);white-space:nowrap;}.kp>span:first-child{padding-right:0;border:0;}
+.kp b{display:block;font-size:27px;line-height:32px;font-weight:600;letter-spacing:-.6px;color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;text-align:right;height:33px;overflow:hidden;}.kp b small{line-height:1;font-size:15px;font-weight:500;letter-spacing:0;color:#8A94AC;}
+/* title and column rows */
+.hd,.hd.a{left:0;right:0;border:0;}.hd{top:calc(var(--t) + 226px);height:54px;padding:0 20px;}
+.hd .tt{font-size:19px;font-weight:600;letter-spacing:-.2px;}.hd .tt small{display:inline;font-size:14px;margin-right:9px;letter-spacing:0;}
+.hd.a{top:calc(var(--t) + 222px);height:52px;padding:0 8px;}.hd.a>span{font-size:16.5px;}.hd.a>span small{margin-top:1px;}
+.hd.n,.tr.h{position:absolute;left:0;right:0;height:44px;padding:0 20px;font-size:13px;color:var(--mut);border:0;box-shadow:inset 0 1px 0 var(--line),inset 0 -1px 0 var(--line);background:var(--soft);}
+.hd.n{top:calc(var(--t) + 308px);height:48px;}.hd.n>span{flex:1;font-weight:500;}
+.hd.n .ma,.hd.n .ma+.ma{width:58px;height:48px;font-size:13.5px;font-weight:600;line-height:17px;color:var(--ink);}.hd.n .ma small{font-size:12px;}
+.tr.h{height:36px;}.s1 .x1{top:calc(var(--t) + 342px);}
+.tr.h.t2{top:calc(var(--t) + 342px);}.tr.h.t1{top:calc(var(--t) + 280px);}
+.kp.k2{top:calc(var(--t) + 280px);}
+.ls,.ls.a,.ls.b{top:calc(var(--t) + 280px);left:0;right:0;bottom:0;padding:0 20px calc(140px + var(--sab,0px));}
+.ls.at{top:calc(var(--t) + 356px);}.ls.h{top:calc(var(--t) + 378px);}.ls.g{top:calc(var(--t) + 316px);}
+html.typing .scr.on .kp,html.typing .scr.on .tr.h{display:none;}
+#app::after{content:'';position:absolute;z-index:4;left:0;right:0;bottom:0;height:calc(48px + var(--sab,0px));background:#fff;pointer-events:none;}
+/* rows */
+.p,.c{background:#fff;border-bottom:1px solid var(--line);}
+.p{min-height:56px;padding:0;}.p button.nm{min-height:55px;gap:0;}
+.nm{font-size:17px;font-weight:500;letter-spacing:0;gap:0;}.no{flex:none;width:28px;font-size:13px;font-weight:400;color:#949DB3;font-variant-numeric:tabular-nums;text-align:right;}
+.nm>.msi{margin-right:9px;font-size:16px;color:#8A94AC;}
+.scr button.p:active,.xh:active{background:var(--soft);}
+/* marks */
+.m,.m.m2{position:relative;width:58px;height:54px;background:none;box-shadow:none;border-radius:0;isolation:isolate;margin:0;color:#fff;}
+.m::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;box-shadow:inset 0 0 0 1.75px #C6CEDF;background:#fff;}
+.m.y,.m0.y,.m1.y,.m2.y{background:none;color:#fff;}.m.y::before{background:var(--bl);box-shadow:none;}
+.m.l{background:none;box-shadow:none;color:var(--am);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;}.m.l::before{width:38px;margin:-14px -19px;border-radius:14px;background:#FFF3DC;box-shadow:none;}
+.m .msi{font-size:19px;}
+/* an open name */
+.ls .an{background:var(--soft);margin:-1px -20px 0;padding:0 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:2;}
+.an>.p{background:none;border:0;min-height:56px;}.an .gp{display:none;}.ls .an.gone{background:none;border-color:transparent;margin:0;left:-20px;right:-20px;top:-1px;}
+.an .nn{font-size:17px;font-weight:600;letter-spacing:0;}.an>.p .m,.an>.p .m0{border-radius:0;margin:0;}
+.pk::after{inset:auto;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;border-width:1.75px;}.m.l.pk::after{width:48px;margin:-19px -24px;border-radius:19px;}
+.an .fi{padding:0 28px 18px 0;}.sub{margin:-8px 0 0;font-size:14px;}
+.na{gap:8px;margin-top:12px;}.na>button{height:46px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #D8DFEC;font-size:15px;font-weight:500;}.na .msi{font-size:19px;color:#66738F;}
+.na .on{background:#fff;color:var(--bl);box-shadow:inset 0 0 0 1.75px var(--bl);font-weight:600;}.na .on .msi{color:var(--bl);}
+.np.gone{left:0;right:28px;}
+/* summary table */
+.tr,.c.tr{grid-template-columns:1fr 42px 42px 42px 58px;gap:0;}.tr.h{display:grid;font-weight:500;}.tr.h>span:last-child{text-align:left;}
+.c.tr{min-height:58px;padding:0;}.c.tr .nm{font-size:16px;gap:0;line-height:1.25;}.c.tr:active{background:var(--soft);}
+.v{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums;}.v.z{color:#B4BCCE;}.v.am{color:var(--am);font-weight:600;}.v.rd{color:var(--rd);font-weight:600;}
+.pp{font-size:16px;font-weight:600;text-align:left;font-variant-numeric:tabular-nums;}
+.ex{margin-top:1px;}.ex button{padding:1px 0 1px 7px;font-size:12.5px;}.ex .msi{font-size:14px;}
+.c.d{padding:0;}.c.d .nm{min-height:55px;}.nt{margin:0;padding:0 28px 8px 0;font-size:14.5px;}.nt .msi{color:#8A94AC;}.modal-box .nt{padding:0 0 8px;}
+/* exams */
+.tr.e3{grid-template-columns:1fr 62px 62px 26px;}.tr.e3>span:last-child{text-align:center;}
+.xh{min-height:64px;padding:0;gap:0;}.xh>.g1,.xh>span.g1:first-child{flex:1;min-width:0;}.xh b{font-size:17px;font-weight:500;}.xh small{display:block;font-size:13.5px;margin-top:1px;}
+.c3{flex:none;width:62px;text-align:center;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums;direction:ltr;}.c3.s3{font-size:18px;font-weight:600;color:var(--ink);}
+.xh>.msi,.p>.msi{width:26px;text-align:left;font-size:21px;color:#A0A9BE;}.op>.xh>.msi{text-align:right;}
+.x.op:not(.an){background:var(--soft);margin:-1px -20px 0;padding:0 20px;width:auto;border-top:1px solid var(--line);}.x.op .xh b{font-weight:600;}
+.x:not(.an) .fi{border-top:1px solid var(--line);padding:0 0 18px;}.x.op .f1,.x.op .ft,.x.op .nb-input{background:#fff;box-shadow:inset 0 0 0 1px #D8DFEC;border-radius:11px;}
+.eh{padding:10px 0 6px;}.eh b{font-size:14px;font-weight:500;color:var(--mut);}.eb{background:#fff;box-shadow:inset 0 0 0 1px #D8DFEC;border-radius:12px;color:var(--ink);}.eb.save{background:var(--bl);box-shadow:none;border-radius:12px;font-size:15px;}
+.s{border-color:var(--line);min-height:50px;}.s .n{font-size:16px;font-weight:500;}.gr{background:none;min-width:44px;padding:0;color:var(--ink);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;}
+.scr .fi .bt.g{background:#fff;color:var(--bl);box-shadow:inset 0 0 0 1px #C9D7FA;border-radius:13px;}
+/* settings */
+.p.t{min-height:70px;}.k,.p.t .k{background:none;width:24px;height:24px;margin-left:16px;color:var(--bl);}.k .msi{font-size:24px;}.tx{font-size:17px;}.tx small{font-size:14px;margin-top:1px;}
+.on2{background:none;padding:0;font-size:13px;margin-right:10px;color:var(--bl);}
+.dg{margin:0 -4px 0 10px;color:#B7BFD0;}.dg .msi{font-size:21px;}.ib .msi{font-size:20px;}.ib{color:#8A94AC;}.p>.ib:last-child,.nt>.ib:last-child{margin-left:-12px;}
+.ct{background:none;padding:0 0 0 6px;color:var(--mut);font-weight:400;}.modal-box .cal-day.selected{background:var(--bl);}
+.hint{color:#8A94AC;margin:16px 0;}
+/* sheets that open from below: the same measure */
+.bt,.sb{border-radius:13px;}.bt.g{background:var(--bl);box-shadow:none;}.sb{background:var(--soft);font-weight:500;}.modal-box{border-radius:26px 26px 0 0;}.modal-box h3{font-size:22px;font-weight:600;}
+.ft,.sg.in{border-radius:13px;}.sg.in button{border-radius:10px;}.cal-day.selected{background:var(--bl);border-radius:12px;}
+@media (max-width:365px){.tr,.c.tr{grid-template-columns:1fr 36px 36px 36px 52px;}.hd.n .ma,.hd.n .ma+.ma,.m,.m.m2{width:54px;}.c.tr .nm{font-size:15.5px;}.no{width:24px;}.kp>span{padding:0 12px;}}
+
+/* ===== Depth. Floating boards like the bottom bar, and one rule: what is open rises, the rest steps back, and one button leads ===== */
+:root{--bg:#EBF1FC;--lead:linear-gradient(155deg,#4A8BFF,#1F57F0 50%,#1238BE);}
+.sheet{background:var(--bg);}#app::after{background:var(--bg);height:calc(46px + var(--sab,0px));}
+.pn{position:absolute;left:14px;right:14px;bottom:-40px;top:calc(var(--t) + 280px);background:#fff;border-radius:24px;box-shadow:0 0 0 1px #E1E8F5,0 14px 30px -14px rgba(16,42,120,.26);}
+.pn.at{top:calc(var(--t) + 306px);}.pn.h{top:calc(var(--t) + 338px);}
+.wk,.sg{box-shadow:0 0 0 1px #E1E8F5,0 14px 30px -12px rgba(16,42,120,.36);}.wk{border-radius:22px;}.sg{border-radius:20px;}.sg button{border-radius:15px;}
+.wk .d.sel,.scr .sg .on{background:var(--lead);box-shadow:0 7px 12px -5px rgba(16,50,180,.5),inset 0 1px 0 #83AFFF;}.wk .d.sel{border-radius:16px;}
+.kp{top:calc(var(--t) + 243px);left:26px;right:26px;}.kp>span{border-color:#D3DDF0;}.kp.k2{top:calc(var(--t) + 276px);}.kp b{font-weight:700;}
+.hd{padding:0 26px;}
+.hd.n,.tr.h{left:14px;right:14px;padding:0 12px;background:none;box-shadow:inset 0 -1px 0 var(--line);}
+.hd.n{top:calc(var(--t) + 308px);}.tr.h.t2{top:calc(var(--t) + 339px);height:38px;}.tr.h.t1{height:38px;}
+.ls,.ls.a,.ls.b{padding:0 14px calc(140px + var(--sab,0px));top:calc(var(--t) + 282px);}.ls.at{top:calc(var(--t) + 356px);}.ls.h{top:calc(var(--t) + 377px);}.ls.g{top:calc(var(--t) + 318px);}
+.ls>.p,.ls>.c{padding-left:12px;padding-right:12px;transition:opacity .22s;}.ls:not(.at):not(.h):not(.g)>:first-child{border-radius:23px 23px 0 0;}
+.m.y::before{background:linear-gradient(155deg,#4584FF,#1B50E6);box-shadow:0 3px 6px -2px rgba(20,60,200,.45);}
+html.typing #app::after{display:none;}@media (max-width:365px){.an .fi .sub{padding-right:24px;}}
+html.typing .scr.on .pn{top:calc(var(--t) + 38px);}
+/* open */
+.ls:has(>.op)>:not(.op){opacity:.42;}
+.ls .an,.x.op:not(.an){background:#fff;border:0;border-radius:26px;margin:6px -7px 10px;padding:0 19px;box-shadow:0 0 0 1px #DCE5F6,0 22px 44px -14px rgba(16,42,120,.42);position:relative;z-index:3;overflow:visible;}
+.ls .an{padding-top:6px;}.ls .an.gone{box-shadow:none;background:none;margin:0;left:-7px;right:-7px;top:0;padding:0 19px;}
+.an .nn{font-size:20px;font-weight:700;letter-spacing:-.2px;}.sub{margin-top:-9px;}.an .fi{padding:0 0 18px;}.an .fi .sub{padding-right:28px;}.np.gone{right:0;}
+.na{display:grid;grid-template-columns:1fr 88px 1fr;gap:10px;align-items:center;margin-top:14px;}
+.na>.sd{height:72px;border-radius:18px;background:none;box-shadow:none;display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;color:var(--mut);}.na .sd .msi{font-size:25px;color:#5D6A88;}
+.na .sd.on{background:#EDF3FF;color:var(--bl);box-shadow:none;}.na .sd.on .msi{color:var(--bl);}
+.na>.ctr{width:88px;height:88px;margin:0 auto;border-radius:29px;background:var(--lead);color:#fff;display:flex;flex-direction:column;gap:5px;font-size:16px;font-weight:600;box-shadow:0 14px 24px -4px rgba(16,50,180,.5),inset 0 1.5px 0 #8DB5FF;}.na .ctr .msi{font-size:34px;color:#fff;}
+.mm{display:block;text-align:center;font-size:17px;font-weight:500;color:var(--mut);margin-bottom:8px;}.mm b{font-size:38px;line-height:42px;font-weight:700;letter-spacing:-1px;color:var(--ink);margin-left:6px;}
+.np{padding-top:14px;}
+/* the button below goes quiet while something above is open */
+.sv{transition:transform .15s,background-color .2s;}
+#app:has(.scr.on .x.op:not(.edt,.gone)) .sv{background:#E6EEFE;color:#1F57F0;box-shadow:0 0 0 5px #fff;}
+/* exam */
+.x.op>.xh{padding:4px 0;min-height:74px;}.x.op .xh b{font-size:20px;font-weight:700;letter-spacing:-.2px;}.x.op .c3.s3{font-size:26px;font-weight:700;letter-spacing:-.6px;}
+.x:not(.an) .fi{border:0;}.x.op .xh:active{background:none;}
+.go{display:flex;gap:10px;margin:2px 0 12px;}.cta{border:0;flex:1;height:60px;border-radius:21px;background:var(--lead);color:#fff;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 22px -8px rgba(16,50,180,.55),inset 0 1.5px 0 #8DB5FF;transition:transform .14s;}.cta:active{transform:scale(.98);}.cta .msi{font-size:25px;}
+.cta2{border:0;width:60px;height:60px;border-radius:21px;background:#EDF3FF;color:var(--bl);display:grid;place-items:center;}.cta2 .msi{font-size:24px;}
+.x.op .f1,.x.op .nb-input,.x.op .ft{background:#F3F6FC;box-shadow:none;}.eb.save{background:var(--lead);height:48px;border-radius:17px;padding:0 20px 0 22px;font-size:16px;box-shadow:0 10px 16px -7px rgba(16,50,180,.55),inset 0 1.5px 0 #8DB5FF;}.eh .ft{height:48px;border-radius:15px;}
+.bt.g,.scr .fi .bt.g{background:var(--lead);color:#fff;border-radius:19px;min-height:56px;box-shadow:0 12px 20px -8px rgba(16,50,180,.5),inset 0 1.5px 0 #8DB5FF;}.bt{border-radius:19px;}
+.reordering .p.dragging{border-radius:18px;}
+
+/* ===== Finish. Three corner sizes (20 board, 14 control, 24 leading button), one soft shadow, one right edge for everything,
+   and depth only on what leads: the boards are calm, the days and marks are flat ===== */
+:root{--bg:#F2F5FA;--mut:#626D86;--sh:0 1px 2px rgba(18,32,70,.07),0 10px 26px -10px rgba(18,32,70,.16);}
+#app::after{background:linear-gradient(rgba(242,245,250,0),var(--bg) 26px);height:calc(60px + var(--sab,0px));}
+.wk,.sg,.pn{border-radius:20px;box-shadow:var(--sh);}.nav{border-radius:20px;box-shadow:0 0 0 1px #E3E8F2,0 -10px 24px -8px rgba(18,32,70,.13),0 12px 26px -8px rgba(18,32,70,.24);}
+.sg{padding:4px;height:52px;top:calc(var(--t) + 160px);}.sg button{height:44px;border-radius:16px;font-size:15px;}.sg.in{height:52px;box-shadow:none;border-radius:16px;}.sg.in button{border-radius:12px;}
+.wk .d{gap:7px;font-size:12.5px;}.wk .d.sel{border-radius:14px;}.wk b,.wk .d.sel b{font-size:17.5px;font-weight:600;}.wk u{font-size:11px;opacity:.85;}
+.wk .d.sel,.scr .sg .on{background:var(--bl);box-shadow:none;}.wk .d.sel{color:#D5E1FF;}
+/* figures */
+.kp{left:26px;right:26px;grid-template-columns:1fr 1fr auto;}.kp>span{padding:0 18px 0 0;border:0;position:relative;font-size:13px;}.kp>span+span::before{content:'';position:absolute;right:0;top:5px;bottom:3px;width:1px;background:#DAE0EC;}.kp>span:last-child{min-width:78px;}
+.kp b{font-size:26px;font-weight:600;letter-spacing:-.5px;direction:rtl;}.kp b small{font-size:13px;font-weight:400;color:var(--mut);margin-right:5px;}
+/* column heads and rows */
+.hd.n>span,.tr.h{font-size:13px;font-weight:500;color:var(--mut);}.hd.n .ma,.hd.n .ma+.ma{font-size:13px;font-weight:500;line-height:16px;}.hd.n .ma small{font-size:12px;color:var(--bl);font-weight:400;}
+.hd .tt{font-size:18px;}
+.nm>span,.xh b,.tx{padding-top:1.5px;}.nm{font-size:16.5px;}.p{min-height:55px;}.p button.nm{min-height:54px;}
+.ls>.p,.ls>.c{border-color:#EDF0F6;}
+.m::before{width:26px;height:26px;margin:-13px;box-shadow:inset 0 0 0 1.5px #C3CBDB;}.m.y::before{background:var(--bl);box-shadow:none;}.m .msi{font-size:17px;}
+.m.l{font-size:13px;}.m.l::before{width:36px;margin:-13px -18px;border-radius:13px;background:#FDF0D8;}
+/* what is open: same width as its board, so no column moves; it is the lift that sets it apart */
+.ls .an,.x.op:not(.an){margin:8px 0;padding:0 12px;border-radius:20px;box-shadow:0 0 0 1px rgba(18,32,70,.05),0 2px 4px rgba(18,32,70,.05),0 20px 44px -12px rgba(18,32,70,.3);}
+.ls .an{padding-top:4px;}.ls .an.gone{left:0;right:0;padding:0 12px;margin:0;box-shadow:none;}
+.ls:has(>.op)>:not(.op){opacity:.45;}
+.an .nn{font-size:18.5px;font-weight:600;letter-spacing:-.1px;}
+.pk::after,.m.l.pk::after{content:'';inset:auto;top:auto;bottom:4px;left:50%;width:18px;height:3px;margin:0 -9px;border:0;border-radius:2px;background:var(--bl);box-shadow:none;}
+.an .fi,.an .fi .sub{padding-right:0;}.an .fi{padding-bottom:14px;}.sub{font-size:14px;margin-top:-10px;}
+.na{grid-template-columns:1fr 80px 1fr;gap:12px;margin-top:16px;}
+.na>.sd{height:60px;border-radius:14px;background:#F2F5FA;gap:4px;font-size:13px;color:#3B4663;}.na .sd .msi{font-size:21px;color:#54607D;}
+.na .sd.on{background:#E8EFFF;box-shadow:none;}
+.na>.ctr{width:80px;height:80px;border-radius:24px;gap:4px;font-size:14.5px;box-shadow:0 10px 20px -6px rgba(16,50,180,.5);}.na .ctr .msi{font-size:29px;}
+.mm{font-size:15px;margin-bottom:6px;}.mm b{font-size:32px;line-height:36px;font-weight:600;}
+/* below: while a board is open the button joins the row, as one more item in the bar */
+#app:has(.scr.on .x.op:not(.edt,.gone)) .sv{background:#fff;color:var(--mut);box-shadow:none;transform:translateY(13px) scale(.86);}
+#app:has(.scr.on .x.op:not(.edt,.gone)) .sv svg{filter:saturate(.35);}
+/* summary, exams */
+.v,.pp{font-size:15.5px;}.v.am,.v.rd{font-weight:500;}.c.tr{min-height:55px;}
+.x.op .xh b{font-size:18.5px;font-weight:600;}.x.op .c3.s3{font-size:20px;font-weight:600;}.c3{font-size:14.5px;}.c3.s3{font-size:17px;}
+.go{gap:12px;margin:4px 0 10px;}.cta{height:54px;border-radius:14px;font-size:16.5px;font-weight:500;box-shadow:0 10px 20px -8px rgba(16,50,180,.5);}.cta .msi{font-size:21px;}.cta2{width:54px;height:54px;border-radius:14px;background:#F2F5FA;color:#3B4663;}.cta2 .msi{font-size:21px;}
+.eb.save,.eh .ft{height:46px;border-radius:14px;}.eb.save{box-shadow:0 8px 16px -7px rgba(16,50,180,.5);font-size:15px;font-weight:500;}.x.op .f1,.x.op .nb-input,.x.op .ft{border-radius:12px;background:#F2F5FA;}
+.bt,.sb{border-radius:14px;}.bt.g,.scr .fi .bt.g{border-radius:14px;min-height:54px;font-weight:500;box-shadow:0 10px 20px -8px rgba(16,50,180,.5);}
+.modal-box{border-radius:24px 24px 0 0;}.modal-box h3{font-size:20px;}
+.p.t{min-height:68px;}.k .msi{font-size:22px;}.k,.p.t .k{color:#3B4663;margin-left:14px;}.tx{font-size:16.5px;}
+.nt{padding-right:0;}
+@media (max-width:365px){.tr,.c.tr{grid-template-columns:1fr 38px 38px 38px 54px;}.kp>span{padding:0 14px 0 0;}}
+
+/* ===== Opening: the list parts. The open item is a block of its own, a small gap above and below it; everything else stays exactly as clear as it was ===== */
+.ls:has(>.op)>:not(.op){opacity:1;}
+.ls .an,.x.op:not(.an){margin:0;padding:9px 12px;border-radius:0;background:var(--bg);box-shadow:none;isolation:isolate;}
+.ls .an::before,.x.op:not(.an)::before{content:'';position:absolute;z-index:-1;inset:9px 0;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(18,32,70,.05);}
+.ls>:has(+.op){border-bottom-color:transparent;}
+.ls .an.gone{background:none;padding:0 12px;}.ls .an.gone::before{display:none;}
+.an>.p{padding-top:4px;}
+
+/* ===== Two buttons, two roles. The one in the bar never changes: raised, deep blue. The one inside an open item belongs to the item: flat blue, same height as its neighbours ===== */
+#app:has(.scr.on .x.op:not(.edt,.gone)) .sv{background:linear-gradient(155deg,#4A8BFF,#1F57F0 50%,#1238BE);color:#fff;box-shadow:0 0 0 5px #fff,0 10px 18px -2px rgba(16,50,180,.4);transform:none;}
+#app:has(.scr.on .x.op:not(.edt,.gone)) .sv svg{filter:none;}
+#app:has(.scr.on .x.op:not(.edt,.gone)) .sv:active{transform:scale(.95);}
+.na{grid-template-columns:1fr 1.35fr 1fr;gap:8px;}
+.na>.sd,.na>.ctr{width:auto;height:62px;margin:0;border-radius:16px;gap:4px;}
+.na>.ctr{background:var(--bl);box-shadow:none;font-size:15px;}.na .ctr .msi{font-size:24px;}.na>.ctr:active{background:#1746CC;}
+.cta,.eb.save{background:var(--bl);box-shadow:none;}.cta,.cta2{border-radius:16px;}.cta:active{background:#1746CC;}
+
+/* ===== Actions of an open item: one white floating bar like the one below. All items alike; the leading one is only blue. No filled blocks ===== */
+.na,.go{margin:16px 0 4px;height:64px;border-radius:20px;background:#fff;gap:0;padding:4px;box-shadow:0 0 0 1px #E4E9F3,0 10px 22px -8px rgba(18,32,70,.2);}
+.na{grid-template-columns:1fr 1fr 1fr;}.an .fi{padding-bottom:18px;}
+.na>.sd,.na>.ctr{height:56px;border-radius:16px;background:none;box-shadow:none;gap:4px;font-size:13.5px;font-weight:500;}
+.na .sd .msi,.na .ctr .msi{font-size:23px;}
+.na>.ctr{color:var(--bl);font-weight:600;}.na .ctr .msi{color:var(--bl);}
+.na>.sd:active,.na>.ctr:active{background:#F2F5FA;}
+.na .sd.on{background:#F0F3F9;color:var(--ink);}.na .sd.on .msi{color:var(--ink);}
+.go{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 14px;}
+.cta,.cta2{width:auto;height:56px;border-radius:16px;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13.5px;font-weight:500;color:#3B4663;}
+.cta{color:var(--bl);font-weight:600;}.cta .msi,.cta2 .msi{font-size:23px;}.cta:active,.cta2:active{background:#F2F5FA;transform:none;}
+.eb.save{background:#fff;color:var(--bl);font-weight:600;box-shadow:0 0 0 1px #E4E9F3,0 8px 16px -7px rgba(18,32,70,.2);}
 /* ===== Sheets ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(10,24,84,.46);display:flex;align-items:flex-end;justify-content:center;z-index:900;animation:fadeIn .2s ease;}
 .modal-bg.top{z-index:960;}
@@ -845,9 +1032,11 @@ const TABS = [
 const CHECK_SVG = '<svg viewBox="0 0 320 312" aria-hidden="true"><defs><linearGradient id="ckA" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#8FB4FF"/><stop offset=".55" stop-color="#6C9DFF"/><stop offset="1" stop-color="#2F55C4"/></linearGradient><linearGradient id="ckB" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#48B0FF"/><stop offset="1" stop-color="#A8F4FF"/></linearGradient></defs><path fill="url(#ckA)" d="M118 312 0 198V84L118 198Z"/><path fill="url(#ckB)" d="M118 312 320 114V0L118 198Z"/></svg>';
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* the title row of the white card, and the small square with a student's first letter */
-const hdTitle = (icon, title, sub='')=>`<span class="tt"><span class="ti">${ic(icon,'fill')}</span><span>${title}${sub?`<small>${sub}</small>`:''}</span></span>`;
+const hdTitle = (icon, title, sub='')=>`<span class="tt"><span>${title}${sub?`<small>${sub}</small>`:''}</span></span>`;
 const hd = (icon, title, sub)=>`<div class="hd">${hdTitle(icon, title, sub)}</div>`;
-const avatar = (s,i)=>`<span class="av av${i%4}" aria-hidden="true">${escapeHtml([...(s.name||'').trim()][0]||'')}</span>`;
+/* three figures above a list. Each item: [label, value, small part after it] */
+const figures = (list, cls='')=>`<div class="kp ${cls}">${list.map(([label,v,of])=>`<span><b>${v}${of?`<small>${of}</small>`:''}</b>${label}</span>`).join('')}</div>`;
+const average = a=>a.length ? Math.round(a.reduce((x,y)=>x+y,0)/a.length) : null;
 const civilDate = (iso, year)=>isoToDate(iso).toLocaleDateString('he-IL', year ? {day:'numeric',month:'long',year:'numeric'} : {day:'numeric',month:'long'});
 const shortCivil = iso=>{ const d = isoToDate(iso); return `${d.getDate()}/${d.getMonth()+1}`; };
 const scr = id=>document.getElementById('s-'+id);
@@ -880,7 +1069,7 @@ function drawScreen(tab){
   const chips = Object.entries(DB.classes).map(([id,c])=>`<button class="${id===DB.activeClassId?'on':''}" aria-pressed="${id===DB.activeClassId}" onclick="switchClass('${id}')">${escapeHtml(c.name)}</button>`).join('');
   const topHtml = `<div class="cs">${chips}</div><h1>${tab==='attendance' && cls ? `<button onclick="openDatePicker()" aria-label="בחירת תאריך">${word}</button>` : word}</h1>`;
   if(top._html!==topHtml){ setHtml(top, topHtml); const on = top.querySelector('.cs .on'); if(on) on.parentElement.scrollLeft = on.offsetLeft - top.offsetWidth/2 + on.offsetWidth/2; }
-  setHtml(midEl, mid);
+  setHtml(midEl, `<i class="pn ${lsCls}"></i>`+mid);
   const want = 'ls '+lsCls;
   if(ls._cls!==want){ ls.className = want; ls._cls = want; }
   patch(ls, parts);
@@ -920,6 +1109,7 @@ function mainButton(){
   if(!cls) return [ic('add'),'כיתה','openAddClassModal()'];
   if(UI.tab==='settings') return UI.setPart==='classes' ? [ic('add'),'כיתה','openAddClassModal()'] : UI.setPart==='backup' ? [ic('download'),'גיבוי','downloadBackup()'] : [ic('person_add','fill'),'תלמיד','openAddStudent()'];
   if(none) return [ic('person_add','fill'),'תלמיד','openAddStudent()'];
+  if(UI.tab==='grades' && UI.editingExamId) return [ic('check'),'שמירה','finishExamEdit()'];
   if(UI.tab==='grades') return UI.gradesPart==='students' ? [ic('table_view'),'כל הציונים','openGradesTable()'] : UI.gradesPart==='meetings' ? [ic('add'),'אסיפה','openAddMeetingModal()'] : [ic('add'),'מבחן חדש','openAddExamModal()'];
   if(UI.tab==='summary') return [ic('share','fill'),'שיתוף', UI.summaryMode==='day' ? "openShareMenu({kind:'day', iso:UI.summaryRef})" : "openShareMenu({kind:'summary'})"];
   if(endShare) return [ic('share','fill'),'שיתוף',"openShareMenu({kind:'day', iso:UI.date})"];
@@ -1103,14 +1293,15 @@ function renderAttendanceTab(){
     const E = lessons.map(l=>getEntry(UI.date, s.id, l));
     const notes = E.filter(e=>e.noteText||e.noteType).map(e=>ic(NOTE_ICON[e.noteType||'neutral'],'fill')).join('');
     const isOpen = !!open && open.studentId===s.id, pick = isOpen && lessons.length>1;
-    const line = `<div class="p"><button class="nm" onclick="toggleNote(this,'${s.id}')" aria-expanded="${isOpen}" aria-label="${escapeHtml(s.name)}, איחור והערה">${avatar(s,i)}<span class="nn">${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
+    const line = `<div class="p"><button class="nm" onclick="toggleNote(this,'${s.id}')" aria-expanded="${isOpen}" aria-label="${escapeHtml(s.name)}, איחור והערה"><span class="nn">${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
       `<button class="${markClass(lessonW(i),e)} ${pick&&open.lesson===lessons[i]?'pk':''}" id="mk_${s.id}_${lessons[i]}" onclick="${pick?'pickLesson':'toggleArrived'}('${s.id}','${lessons[i]}')" aria-pressed="${e.arrived}" aria-label="${escapeHtml(s.name)}, ${lessonLabel(lessons[i])}">${markInner(e)}</button>`).join('')}</div>`;
     parts.push(isOpen ? `<div class="an x op"><i class="gp"></i>${line}${renderNoteFold()}<i class="gp"></i></div>` : line);
   });
   const all = l=>cls.students.every(s=>getEntry(UI.date,s.id,l).arrived);
-  const bar = `<div class="hd">${hdTitle('how_to_reg','נוכחות')}
-    ${lessons.map((l,i)=>`<button class="ma ${lessons.length===1?'one':''}" onclick="markAllPresent('${l}')">${lessons.length===1?'שיעור':(i?'שני':'ראשון')}<small>${all(l)?'בטל הכל':'סמן הכל'}</small></button>`).join('')}</div>`;
-  return [...head, week+bar, '', parts];
+  const st = cls.students, n = st.length, E = l=>st.map(s=>getEntry(UI.date,s.id,l)), came = l=>E(l).filter(e=>e.arrived).length, late = lessons.reduce((k,l)=>k+E(l).filter(e=>e.arrived&&e.late).length, 0);
+  const bar = figures(lessons.length===1 ? [['הגיעו', came('l1'), 'מתוך '+n], ['איחורים', late], ['לא סומנו', n-came('l1')]] : [['שיעור ראשון', came('l1'), 'מתוך '+n], ['שיעור שני', came('l2'), 'מתוך '+n], ['איחורים', late]])
+    + `<div class="hd n"><span>תלמיד</span>${lessons.map((l,i)=>`<button class="ma" onclick="markAllPresent('${l}')">${lessons.length===1?'שיעור':(i?'שני':'ראשון')}<small>${all(l)?'בטל הכל':'סמן הכל'}</small></button>`).join('')}</div>`;
+  return [...head, week+bar, 'at', parts];
 }
 let markAllSnapshots = {};
 function markAllPresent(lesson){
@@ -1151,6 +1342,16 @@ function toggleNote(btn, studentId){
   const same = UI.openNote && UI.openNote.studentId===studentId;
   if(document.activeElement && document.activeElement.id==='noteText') document.activeElement.blur();
   noteMotion(()=>{ commitNote(); UI.openNote = same ? null : {studentId, lesson:lessonsList()[0], date:UI.date, cls:DB.activeClassId, part:null, draft:null}; render(); }, btn.closest('.p'));
+}
+/* the leading button: marks if asked to, and closes the name */
+function finishNote(mark){
+  const n = UI.openNote; if(!n) return;
+  if(document.activeElement && document.activeElement.id==='noteText') document.activeElement.blur();
+  noteMotion(()=>{
+    commitNote();
+    if(mark){ const e = getEntry(n.date, n.studentId, n.lesson); e.arrived = !e.arrived; if(!e.arrived){ e.late = false; e.minutesLate = null; } saveDB(); markArrivedAnim(n.studentId, n.lesson); }
+    UI.openNote = null; render();
+  });
 }
 function setNotePart(part){ noteMotion(()=>{ const n = UI.openNote; commitNote(); n.part = n.part===part ? null : part; render(); }); }
 /* in an open row with two lessons: the other check is chosen first, the framed one is marked */
@@ -1227,6 +1428,7 @@ function rulerInner(m){
     `<text class="on" x="${rulerX(m)}" y="53" text-anchor="middle">${m||'בזמן'}</text><circle cx="${rulerX(m)}" cy="24" r="12" fill="#fff" stroke="#C9DAFF" stroke-width="1.5"/><circle cx="${rulerX(m)}" cy="24" r="6" fill="#1F57F0"/>`;
 }
 const lateWords = m=>m===1 ? 'דקה' : m+' דקות';
+const lateBig = m=>m ? (m===1 ? '<b>1</b>דקה' : `<b>${m}</b>דקות`) : '<b>בזמן</b>';
 const noteState = e=>e.late ? (e.minutesLate ? 'איחר '+lateWords(e.minutesLate) : 'איחר') : e.arrived ? 'הגיע בזמן' : 'לא סומן';
 let rulerDrag = null;
 function rulerMinute(ev){
@@ -1236,7 +1438,7 @@ function rulerMinute(ev){
 function rulerShow(m){
   const el = document.getElementById('lateRuler'); if(!el || rulerDrag===m) return;
   rulerDrag = m; el.innerHTML = rulerInner(m); el.setAttribute('aria-valuenow', m);
-  document.querySelector('.an .na button span').textContent = m ? lateWords(m) : 'איחור';
+  document.getElementById('lateBig').innerHTML = lateBig(m);
 }
 document.addEventListener('pointerdown', ev=>{ const el = ev.target.closest && ev.target.closest('#lateRuler'); if(!el) return; ev.preventDefault(); el.setPointerCapture(ev.pointerId); rulerDrag = null; rulerShow(rulerMinute(ev)); });
 document.addEventListener('pointermove', ev=>{ if(rulerDrag!==null) rulerShow(rulerMinute(ev)); });
@@ -1258,12 +1460,17 @@ function setLate(val){
 function clearNoteAttendance(){ const d = noteDraft(); d.type = null; d.text = ''; commitNote(); redrawNote(); }
 function renderNoteFold(){
   const n = UI.openNote, e = noteEntry(), d = noteDraft(), type = d.type, has = e.noteText||e.noteType, m = e.late ? e.minutesLate||0 : 0;
-  const b = (part, icon, label)=>`<button class="${n.part===part?'on':''}" aria-expanded="${n.part===part}" onclick="setNotePart('${part}')">${icon}<span>${label}</span></button>`;
-  const late = `<div class="np late"><svg class="ru" id="lateRuler" viewBox="0 0 336 60" role="slider" tabindex="0" aria-label="דקות איחור" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${m}">${rulerInner(m)}</svg></div>`;
+  const side = (icon, label, fn, on)=>`<button class="sd ${on?'on':''}" ${on==null?'':`aria-expanded="${!!on}"`} onclick="${fn}">${icon}<span>${label}</span></button>`;
+  const lead = (icon, label, fn)=>`<button class="ctr" onclick="${fn}">${ic(icon)}<span>${label}</span></button>`;
+  const noteIc = ic(has ? NOTE_ICON[e.noteType||'neutral'] : 'edit');
+  const S = {late:side(ic('schedule'), 'איחור', "setNotePart('late')", n.part==='late'), note:side(noteIc, 'הערה', "setNotePart('note')", n.part==='note'), no:side(ic('close'), 'לא הגיע', 'finishNote(true)')};
+  // what he most likely came for leads: saving what is being changed, marking who is not marked, or the lateness of who is
+  const row = n.part ? S.late+lead('check','שמירה','finishNote()')+S.note : e.arrived ? S.no+lead('schedule', m ? lateWords(m) : 'איחור', "setNotePart('late')")+S.note : S.late+lead('check','הגיע','finishNote(true)')+S.note;
+  const late = `<div class="np late"><span class="mm" id="lateBig">${lateBig(m)}</span><svg class="ru" id="lateRuler" viewBox="0 0 336 60" role="slider" tabindex="0" aria-label="דקות איחור" aria-valuemin="0" aria-valuemax="60" aria-valuenow="${m}">${rulerInner(m)}</svg></div>`;
   const note = `<div class="np note"><div class="ty">${[['good','טובה'],['neutral','הערה'],['bad','רעה']].map(([t,l])=>`<button class="${t} ${type===t?'on':''}" aria-pressed="${type===t}" onclick="setNoteType('${t}')">${ic(NOTE_ICON[t],'fill')}${l}</button>`).join('')}</div>
     <div class="ntx"><textarea id="noteText" rows="1" aria-label="כתיבת הערה" placeholder="כתיבת הערה קצרה" oninput="noteDraft().text=this.value" onchange="commitNote()">${escapeHtml(d.text)}</textarea>${has ? `<button class="ib" onclick="clearNoteAttendance()" aria-label="מחיקת ההערה">${ic('delete')}</button>` : ''}</div></div>`;
   const which = lessonsList().length>1 ? `שיעור ${n.lesson==='l2'?'שני':'ראשון'}, ` : '';
-  return `<div class="fi"><p class="sub">${which}${noteState(e)}</p><div class="na">${b('late', ic('schedule'), e.late ? (m ? lateWords(m) : 'איחור') : 'איחור')}${b('note', ic(has ? NOTE_ICON[e.noteType||'neutral'] : 'edit', has?'fill':''), has ? {good:'הערה טובה',bad:'הערה רעה'}[e.noteType]||'הערה' : 'הערה')}</div>${n.part==='late' ? late : n.part==='note' ? note : ''}</div>`;
+  return `<div class="fi"><p class="sub">${which}${noteState(e)}</p>${n.part==='late' ? late : n.part==='note' ? note : ''}<div class="na">${row}</div></div>`;
 }
 
 /* ===================== GRADES TAB ===================== */
@@ -1271,32 +1478,32 @@ function setGradesPart(p){ UI.gradesPart = p; UI.editingExamId = null; pendingMo
 function renderGradesTab(){
   const cls = getClass(), part = UI.gradesPart || (UI.gradesPart='exams'), n = cls.students.length;
   const seg = segments([['exams','מבחנים'],['students','תלמידים'],['meetings','אסיפת הורים']], part, 'setGradesPart');
-  const out = (icon, title, sub, parts)=>['ציונים', 'מבחנים, תלמידים ואסיפת הורים', seg+hd(icon, title, sub), '', parts];
+  const out = (icon, title, sub, parts, cols='')=>['ציונים', 'מבחנים, תלמידים ואסיפת הורים', seg+hd(icon, title, sub)+(cols?`<div class="tr h t1 e3">${cols}</div>`:''), cols?'g':'', parts];
   if(!n) return out('grading', 'ציונים', '', ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>']);
-  if(part==='students') return out('group', 'תלמידים', 'כל הציונים של כל תלמיד', cls.students.map((s,i)=>`<button class="p" onclick="openStudentGradesModal('${s.id}')"><span class="nm">${avatar(s,i)}<span>${escapeHtml(s.name)}</span></span>${ic('chevron_left')}</button>`));
+  if(part==='students') return out('group', n===1 ? 'תלמיד אחד' : n+' תלמידים', '', cls.students.map((s,i)=>`<button class="p" onclick="openStudentGradesModal('${s.id}')"><span class="nm"><span>${escapeHtml(s.name)}</span></span>${(T=>`<span class="c3">${T.length}/${cls.exams.length}</span><span class="c3 s3">${T.length ? average(T) : '–'}</span>`)(cls.exams.map(ex=>examTotal(ex, s.id)).filter(t=>t!=null))}${ic('chevron_left')}</button>`), '<span>תלמיד</span><span>מבחנים</span><span>ממוצע</span><span></span>');
   if(part==='meetings'){
     const list = (cls.parentMeetings||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>{
       const open = UI.activeMeetingId===m.id, filled = Object.keys(m.notes||{}).filter(k=>(m.notes[k]||'').trim()).length;
-      return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectMeeting('${m.id}',this)" ${longPressAttrs(m.id,'meeting')}><span class="ti">${ic('event_note')}</span><span class="g1"><b>אסיפת הורים</b><small>${hebrewDateStr(isoToDate(m.date))}</small></span><span class="ct">${filled} הערות</span>${ic('expand_more')}</button>${open ? `<div class="fi">
+      return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectMeeting('${m.id}',this)" ${longPressAttrs(m.id,'meeting')}><span class="g1"><b>אסיפת הורים</b><small>${hebrewDateStr(isoToDate(m.date))}</small></span><span class="ct">${filled} הערות</span>${ic('expand_more')}</button>${open ? `<div class="fi">
         ${cls.students.map(s=>`<label>${escapeHtml(s.name)}<textarea class="ft pm-note" rows="1" placeholder="הערה" oninput="setMeetingNote('${m.id}','${s.id}', this.value); autoGrow(this)">${escapeHtml((m.notes||{})[s.id]||'')}</textarea></label>`).join('')}
         <div class="bts"><button class="bt" onclick="openShareMenu({kind:'meetingNotes', meetingId:'${m.id}'})">${ic('share')}שיתוף</button></div></div>` : ''}</div>`;
     });
     return out('event_note', 'אסיפת הורים', 'הערות לכל תלמיד', list.length ? [...list, '<div class="hint">לחיצה ארוכה על אסיפה למחיקה</div>'] : ['<div class="c msg">אין עדיין הערות לאסיפת הורים.</div>']);
   }
   const exams = cls.exams.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(ex=>{
-    const open = UI.activeExamId===ex.id;
-    return `<div class="c x ${open?'op':''}"><button class="xh" aria-expanded="${open}" onclick="selectExam('${ex.id}',this)" ${longPressAttrs(ex.id,'exam')}><span class="ti">${ic('grading')}</span><span class="g1"><b>${escapeHtml(ex.title)}</b><small>${hebrewDateStr(isoToDate(ex.date))}</small></span><span class="ct">${Object.keys(ex.scores||{}).length} מתוך ${n}</span>${ic('expand_more')}</button>${open ? renderExamPanel(ex, cls) : ''}</div>`;
+    const open = UI.activeExamId===ex.id, T = cls.students.map(s=>examTotal(ex, s.id)).filter(t=>t!=null);
+    return `<div class="c x ${open?'op':''} ${open&&UI.editingExamId===ex.id?'edt':''}"><button class="xh" aria-expanded="${open}" onclick="selectExam('${ex.id}',this)" ${longPressAttrs(ex.id,'exam')}><span class="g1"><b>${escapeHtml(ex.title)}</b><small>${hebrewDateStr(isoToDate(ex.date))}</small></span><span class="c3">${T.length}/${n}</span><span class="c3 s3">${T.length ? average(T) : '–'}</span>${ic('expand_more')}</button>${open ? renderExamPanel(ex, cls) : ''}</div>`;
   });
-  return out('grading', 'מבחנים', exams.length===1 ? 'מבחן אחד' : exams.length ? exams.length+' מבחנים' : '', exams.length ? [...exams, '<div class="hint">לחיצה ארוכה על מבחן למחיקה</div>'] : ['<div class="c msg">אין עדיין מבחנים רשומים.</div>']);
+  return out('grading', exams.length===1 ? 'מבחן אחד' : exams.length ? exams.length+' מבחנים' : 'מבחנים', '', exams.length ? [...exams, '<div class="hint">לחיצה ארוכה על מבחן למחיקה</div>'] : ['<div class="c msg">אין עדיין מבחנים רשומים.</div>'], exams.length ? '<span>מבחן</span><span>נבחנו</span><span>ממוצע</span><span></span>' : '');
 }
 function renderExamPanel(ex, cls){
   if(!ex.effort) ex.effort = {};
   if(!ex.scores) ex.scores = {};
   const editing = UI.editingExamId===ex.id, nb = examHasNotebook(ex), share = `<div class="bts"><button class="bt g" onclick="openShareMenu({kind:'examResults', examId:'${ex.id}'})">${ic('share')}שיתוף תוצאות</button></div>`;
   const last = i=>i===cls.students.length-1 ? 'z' : '';
-  if(!editing) return `<div class="fi"><div class="eh"><b>ציונים והשקעה</b><button class="eb" onclick="startExamEdit('${ex.id}')" aria-label="עריכה">${ic('edit')}</button></div>${cls.students.map((s,i)=>{
+  if(!editing) return `<div class="fi"><div class="go"><button class="cta" onclick="startExamEdit('${ex.id}')">${ic('edit')}${Object.keys(ex.scores).length ? 'עריכת ציונים' : 'הזנת ציונים'}</button><button class="cta2" onclick="openShareMenu({kind:'examResults', examId:'${ex.id}'})" >${ic('share')}שיתוף</button></div>${cls.students.map((s,i)=>{
       const t = examTotal(ex, s.id), ef = ex.effort[s.id]||'';
-      return `<div class="s ${last(i)}"><button class="n" onclick="openStudentGradesModal('${s.id}')">${escapeHtml(s.name)}${ef?`<small>${escapeHtml(ef)}</small>`:''}</button>${t!=null?`<span class="gr">${t}</span>`:'<span class="gr no">לא עשה</span>'}</div>`; }).join('')}${share}</div>`;
+      return `<div class="s ${last(i)}"><button class="n" onclick="openStudentGradesModal('${s.id}')">${escapeHtml(s.name)}${ef?`<small>${escapeHtml(ef)}</small>`:''}</button>${t!=null?`<span class="gr">${t}</span>`:'<span class="gr no">לא עשה</span>'}</div>`; }).join('')}</div>`;
   return `<div class="fi ${nb?'nb':''}"><div class="eh"><input class="ft" value="${escapeHtml(ex.title)}" placeholder="שם המבחן" aria-label="שם המבחן" onchange="setExamTitle('${ex.id}', this.value)"><button class="eb save" onclick="finishExamEdit()">${ic('check')}שמור</button></div>${cls.students.map((s,i)=>`<div class="s ${last(i)}"><button class="n" onclick="openStudentGradesModal('${s.id}')">${escapeHtml(s.name)}</button>
       ${nb ? renderNotebookCell(ex, s.id) : ''}
       <input class="f1 sc" type="number" min="0" max="100" inputmode="numeric" value="${ex.scores[s.id]??''}" placeholder="ציון" aria-label="ציון, ${escapeHtml(s.name)}" onchange="setScore('${ex.id}','${s.id}', this.value)">
@@ -1616,26 +1823,31 @@ function renderSummaryTab(){
   const table = mode!=='day' && cls.students.length;
   const mid = segments([['day','יומי'],['week','שבועי'],['month','חודשי']], mode, 'setSummaryMode')
     + `<div class="hd a"><button onclick="shiftSummaryRef(-1)" aria-label="הקודם">${ic('chevron_right')}</button><span>${title}<small>${sub}</small></span><button onclick="shiftSummaryRef(1)" aria-label="הבא" ${range[1]>=today?'disabled':''}>${ic('chevron_left')}</button></div>`
-    + (table ? '<div class="tr h"><span>תלמיד</span><span>נכח</span><span>איחר</span><span>נעדר</span><span>נוכחות</span></div>' : '');
+    + (table ? periodFigures(range) + '<div class="tr h t2"><span>תלמיד</span><span>נכח</span><span>איחר</span><span>נעדר</span><span>נוכחות</span></div>' : '');
   let parts;
   if(!cls.students.length) parts = ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>'];
   else if(mode==='day'){
     const day = cls.attendance[UI.summaryRef] || {}, lessons = lessonsList();
     parts = cls.students.map((s,i)=>{
       const E = lessons.map(l=>normalizeEntry((day[s.id]||{})[l]));
-      return `<div class="c d"><div class="ro" style="gap:0"><span class="nm">${avatar(s,i)}<span>${escapeHtml(s.name)}</span></span>${E.map((e,i)=>markView(lessonW(i),e,lessonLabel(lessons[i]))).join('')}</div>${E.map((e,i)=>e.noteText ? `<div class="nt">${ic(NOTE_ICON[e.noteType||'neutral'],'fill')}<span>${escapeHtml(e.noteText)}</span><button class="ib" aria-label="מחיקת ההערה" onclick="clearNote('${UI.summaryRef}','${s.id}','${lessons[i]}')">${ic('delete')}</button></div>` : '').join('')}</div>`;
+      return `<div class="c d"><div class="ro" style="gap:0"><span class="nm"><span>${escapeHtml(s.name)}</span></span>${E.map((e,i)=>markView(lessonW(i),e,lessonLabel(lessons[i]))).join('')}</div>${E.map((e,i)=>e.noteText ? `<div class="nt">${ic(NOTE_ICON[e.noteType||'neutral'],'fill')}<span>${escapeHtml(e.noteText)}</span><button class="ib" aria-label="מחיקת ההערה" onclick="clearNote('${UI.summaryRef}','${s.id}','${lessons[i]}')">${ic('delete')}</button></div>` : '').join('')}</div>`;
     });
   } else {
     const stats = computeSummary(range[0], range[1]);
-    const num = (v,c)=>`<span class="n0 ${v?c:'n9'}">${v}</span>`;
+    const num = (v,c)=>`<span class="v ${v?c:'z'}">${v}</span>`;
     parts = cls.students.map((s,i)=>{
       const z = stats[s.id], pct = z.totalLessons ? Math.round((z.present+z.late)/z.totalLessons*100) : null, miss = computeMissingExams(s.id, range).length;
       const note = (k,label)=>z[k] ? `<button aria-label="${label}: ${z[k]}" onclick="event.stopPropagation();openNotesFiltered('${s.id}','${k}')">${ic(NOTE_ICON[k],'fill')}<b>${z[k]}</b></button>` : '';
       const extra = note('good','הערות טובות')+note('neutral','הערות')+note('bad','הערות רעות')+(miss?`<button aria-label="מבחנים חסרים: ${miss}" onclick="event.stopPropagation();openMissingExamsModal('${s.id}')">${ic('assignment_late','fill')}<b>${miss}</b></button>`:'');
-      return `<div class="c tr" role="button" tabindex="0" onclick="openPersonalReport('${s.id}')"><span class="nm">${avatar(s,i)}<span>${escapeHtml(s.name)}${extra?`<span class="ex">${extra}</span>`:''}</span></span>${num(z.present,'n1')}${num(z.late,'n2')}${num(z.absent,'n3')}<span class="pp">${pct==null?'–':pct+'%'}<i><b style="width:${pct||0}%"></b></i></span></div>`;
+      return `<div class="c tr" role="button" tabindex="0" onclick="openPersonalReport('${s.id}')"><span class="nm"><span>${escapeHtml(s.name)}${extra?`<span class="ex">${extra}</span>`:''}</span></span>${num(z.present,'')}${num(z.late,'am')}${num(z.absent,'rd')}<span class="pp">${pct==null?'–':pct+'%'}</span></div>`;
     });
   }
   return ['סיכומים', name, mid, table?'h':'', parts];
+}
+function periodFigures(range){
+  let came = 0, late = 0, absent = 0, total = 0;
+  Object.values(computeSummary(range[0], range[1])).forEach(z=>{ came += z.present+z.late; late += z.late; absent += z.absent; total += z.totalLessons; });
+  return figures([['נוכחות בכיתה', total ? Math.round(came/total*100)+'%' : '–'], ['איחורים', late], ['היעדרויות', absent]], 'k2');
 }
 function setSummaryMode(mode){ UI.summaryMode=mode; pendingMotion='fade'; render(); }
 function getWeekRange(iso){
@@ -1864,17 +2076,17 @@ function renderSettingsTab(){
   let head, parts;
   if(part==='classes'){
     const L = Object.entries(DB.classes);
-    head = hd('school','הכיתות שלי', L.length===1 ? 'כיתה אחת' : L.length ? L.length+' כיתות' : '');
-    parts = L.map(([id,c])=>`<div class="p t"><span class="k">${ic('school','fill')}</span><span class="tx">${escapeHtml(c.name)}${id===DB.activeClassId?'<span class="on2">פעילה</span>':''}<small>${c.lessonsPerDay===1?'שיעור אחד ביום':'שני שיעורים ביום'}</small></span><button class="ib" aria-label="שינוי שם" onclick="renameClass('${id}')">${ic('edit')}</button>${L.length>1?`<button class="ib" aria-label="מחיקת הכיתה" onclick="deleteClassPrompt('${id}')">${ic('delete')}</button>`:''}</div>`);
+    head = hd('school', L.length===1 ? 'כיתה אחת' : L.length ? L.length+' כיתות' : 'הכיתות שלי');
+    parts = L.map(([id,c])=>`<div class="p t"><span class="k">${ic('school')}</span><span class="tx">${escapeHtml(c.name)}${id===DB.activeClassId?'<span class="on2">פעילה</span>':''}<small>${c.lessonsPerDay===1?'שיעור אחד ביום':'שני שיעורים ביום'}</small></span><button class="ib" aria-label="שינוי שם" onclick="renameClass('${id}')">${ic('edit')}</button>${L.length>1?`<button class="ib" aria-label="מחיקת הכיתה" onclick="deleteClassPrompt('${id}')">${ic('delete')}</button>`:''}</div>`);
     if(!L.length) parts = [`<div class="c msg">עדיין אין כיתות.<button class="bt g" onclick="openAddClassModal()">${ic('add')}הוספת כיתה</button></div>`];
   } else if(part==='backup'){
     head = hd('download','גיבוי וחשבון');
-    const row = (icon, title, sub, fn)=>`<button class="p t" onclick="${fn}"><span class="k">${ic(icon,'fill')}</span><span class="tx">${title}<small>${sub}</small></span>${ic('chevron_left')}</button>`;
+    const row = (icon, title, sub, fn)=>`<button class="p t" onclick="${fn}"><span class="k">${ic(icon)}</span><span class="tx">${title}<small>${sub}</small></span>${ic('chevron_left')}</button>`;
     parts = [row('download','הורדת גיבוי','קובץ עם כל הנתונים','downloadBackup()'), row('upload','שחזור מגיבוי','בחירת קובץ מהטלפון',"document.getElementById('restoreFileInput').click()")];
     if(auth) parts.push(row('account_circle', auth.currentUser?'החלפת חשבון':'כניסה עם Google', auth.currentUser?`<bdi>${escapeHtml(auth.currentUser.email)}</bdi>`:'לא מחובר','signInGoogle()'));
   } else {
-    head = hd('group','תלמידים', cls.students.length===1 ? 'תלמיד אחד' : cls.students.length ? cls.students.length+' תלמידים' : '');
-    parts = cls.students.map((s,i)=>`<div class="p" data-sid="${s.id}"><span class="dg">${ic('drag_indicator')}</span><span class="nm">${avatar(s,i)}<span>${escapeHtml(s.name)}</span></span>${UI.confirmRemoveStudent===s.id ? `<button class="del" onclick="removeStudent('${s.id}')">למחוק בוודאות?</button>` : `<button class="ib" aria-label="הסרת ${escapeHtml(s.name)}" onclick="askRemoveStudent('${s.id}')">${ic('close')}</button>`}</div>`);
+    head = hd('group', cls.students.length===1 ? 'תלמיד אחד' : cls.students.length ? cls.students.length+' תלמידים' : 'תלמידים');
+    parts = cls.students.map((s,i)=>`<div class="p" data-sid="${s.id}"><span class="dg">${ic('drag_indicator')}</span><span class="nm"><span>${escapeHtml(s.name)}</span></span>${UI.confirmRemoveStudent===s.id ? `<button class="del" onclick="removeStudent('${s.id}')">למחוק בוודאות?</button>` : `<button class="ib" aria-label="הסרת ${escapeHtml(s.name)}" onclick="askRemoveStudent('${s.id}')">${ic('close')}</button>`}</div>`);
     parts = parts.length ? (parts.length>1 ? [...parts, '<div class="hint">לשינוי הסדר: לחיצה ארוכה על תלמיד וגרירה</div>'] : parts) : ['<div class="c msg">עדיין לא נוספו תלמידים.</div>'];
   }
   return ['הגדרות', 'תלמידים, כיתות וגיבוי', seg+head, '', parts];
