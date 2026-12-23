@@ -16,7 +16,7 @@ A shell am start -W -n $P/.Main; S 00; sleep 1; S 01; sleep 1; S 02; sleep 8; S 
 A shell am force-stop $P; sleep 1; A shell am start -W -n $P/.Main
 for i in 1 2 3 4 5 6; do S 1$i; done; sleep 4; S 17
 A shell am force-stop $P; sleep 1
-adb shell screenrecord --time-limit 10 --size 540x1200 /sdcard/open.mp4 & sleep 1.5
+adb shell screenrecord --time-limit 12 --size 360x800 /sdcard/open.mp4 & sleep 1.5
 A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/open.mp4 shots/open.mp4
 A shell am force-stop $P; sleep 1; A shell am start -W -n $P/.Main; sleep 1; A shell input keyevent 3; sleep 2; A shell am start -W -n $P/.Main; sleep 8; S 18   # leaving in the middle of the opening
 A shell dumpsys gfxinfo $P reset > /dev/null

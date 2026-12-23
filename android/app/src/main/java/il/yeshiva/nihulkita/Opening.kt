@@ -51,6 +51,8 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
     private var held = 0f              // how long it rested, waiting for the page
     private var last = 0L
     private var started = false
+    private var resting = false
+    private var redraw = false
     private var opened = false
     private var ended = false
     private val gaps = ArrayList<Int>()
@@ -72,6 +74,7 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
     override fun surfaceChanged(h: SurfaceHolder, format: Int, w: Int, hgt: Int) {
         hand.post {
             synchronized(lock) { alive = true }
+            redraw = true
             if (scene?.w != w || scene?.h != hgt) scene = Scene(w, hgt)
             clock.removeFrameCallback(this)
             clock.postFrameCallback(this)
@@ -83,10 +86,14 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         if (ended) return
         if (began == 0L) began = now
         val gap = if (last == 0L) 0f else (now - last) / 1e9f
-        if (last != 0L) gaps.add((gap * 1000).roundToInt())
+        if (last != 0L && !resting) gaps.add((gap * 1000).roundToInt())
         last = now
         var t = (now - began) / 1e9f - held
         if (!ready && t > REST) { held += t - REST; t = REST }
+        // standing still: nothing changes, so nothing is drawn, and all of the phone's power goes to loading the page
+        if (t == REST && resting && !redraw) { clock.postFrameCallback(this); return }
+        resting = t == REST; redraw = false
+        if (gap > .024f && t < REST) scene?.lighter()
         val leave = clamp((t - FLOOD1) / FADE)
         val ok = synchronized(lock) {
             if (!alive) false else try {
@@ -147,10 +154,12 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
             for (a in arms) { val x = (a.len * cos(a.angle)).toFloat() * s; shape(x, -a.rise * s, HEIGHT * s, HEIGHT * s); both.addPath(path) }
             c.drawPath(both, p)
         }
-        private var cap = 14
+        private var cap = 12
+
+        /** A frame came late: fewer blur steps, never fewer frames. */
+        fun lighter() { if (cap > 4) cap -= 2 }
 
         fun draw(c: Canvas, t: Float) {
-            val from = System.nanoTime()
             c.drawColor(FLAT)
             ground.alpha = (smooth(t / .3f) * 255).roundToInt()  // the phone's own opening is flat blue: melt from it
             c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), ground)
@@ -170,7 +179,6 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
                 light(c, flood, cx, fy, big, big * (.3f + .7f * smooth(f * 1.5f)), smooth(f * 1.7f))
                 c.drawColor(argb(smooth((f - .36f) / .6f), 238, 241, 252))
             }
-            if (System.nanoTime() - from > 7_000_000 && cap > 5) cap -= 1  // a slow phone gets fewer blur steps, never fewer frames
         }
 
         /** By now all is light: it melts and uncovers the app. */
