@@ -640,7 +640,7 @@ return begin.then(go=>{
 <script>
 (function(){
   var shown = false;
-  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready'); if(window.KitaApp && KitaApp.loaded) KitaApp.loaded(); splashDone.then(function(open){ if(window.KitaApp) KitaApp.ready(); h.classList.add('boot-out'); open(); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }); }
+  function show(){ if(shown) return; shown = true; var h=document.documentElement; h.classList.add('app-ready'); if(window.KitaApp && KitaApp.loaded) KitaApp.loaded(); splashDone.then(function(open){ if(window.KitaApp) KitaApp.ready(); if(!window.openApp) h.classList.add('boot-out'); open(); setTimeout(function(){ h.classList.remove('boot-out'); }, 800); }); }
   try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(show, 30); }); }catch(e){}
   setTimeout(show, 700);
 })();
