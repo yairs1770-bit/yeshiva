@@ -256,6 +256,7 @@ html.typing .sheet::after{top:14px;}html.typing .scr.on .ls{top:calc(var(--t) + 
 .rs i{font-style:normal;width:36px;height:36px;border-radius:12px;margin-bottom:8px;display:grid;place-items:center;font-size:14px;font-weight:600;background:#E4EAF6;flex:none;}.rs i.y{background:#DCE8FF;color:#1F57F0;}.rs i.l{background:#fff;color:#1A4FD8;box-shadow:inset 0 0 0 1.5px #B9CEFB;direction:ltr;}.rs i.n{background:#FFE3E3;color:#B3261E;}
 @media(max-height:720px){#roll{--b:150px;}.rs button{height:92px;padding-top:8px!important;}.rs i{height:28px;width:34px;border-radius:10px;margin-bottom:5px;}.rt{padding-top:12px;padding-bottom:7px;}.ra button{height:72px;}.rw b{font-size:52px;line-height:54px;}.rw span{font-size:27px;line-height:33px;}.rw svg{width:116px;}.rw{bottom:calc(48% + 12px);}}
 .rv2{position:absolute;left:50%;top:52%;pointer-events:none;}
+.sv.svn>*{animation:svS .24s cubic-bezier(.2,.8,.2,1);}@keyframes svS{from{opacity:0;transform:translateY(9px) scale(.8);}}
 /* ===== Sheets ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(10,24,84,.46);display:flex;align-items:flex-end;justify-content:center;z-index:900;animation:fadeIn .2s ease;}
 .modal-bg.top{z-index:960;}
@@ -750,7 +751,6 @@ function getEntry(iso, studentId, lesson){
   if(e.minutesLate===undefined) e.minutesLate=null;
   return e;
 }
-function isDayLocked(iso){ const cls=getClass(); return !!(cls.locks && cls.locks[iso]); }
 function toggleArrived(studentId, lesson){
   const entry = getEntry(UI.date, studentId, lesson);
   entry.arrived = !entry.arrived;
@@ -772,7 +772,6 @@ function noteLabel(type){ return type==='good'?'טובה':type==='bad'?'רעה':
 function noteTypeTitle(type){ return type==='good'?'טובות':type==='bad'?'רעות':'הערה'; }
 
 function clearNote(iso, studentId, lesson){
-  if(isDayLocked(iso)){ showToast('הרישום נעול - לחץ "ערוך" כדי לשנות'); return; }
   const entry = getEntry(iso, studentId, lesson);
   entry.noteType = null;
   entry.noteText = '';
@@ -872,6 +871,34 @@ function drawScreen(tab){
   patch(ls, parts);
   return ls;
 }
+/* attendance: at the end of the list the main button turns into sharing, and back when the list goes up.
+   A list too short to scroll does the same after a real pull (72px), not after a light touch */
+let endShare = false, endKey = '';
+const PULL = 72;
+function listRoom(ls){ return ls.scrollHeight - ls.clientHeight; }
+function canShareDay(){ const c = getClass(); return UI.tab==='attendance' && !!c && c.students.length>0 && !isNonSchoolDay(UI.date); }
+function setEndShare(on){
+  on = on && canShareDay();
+  if(on===endShare) return;
+  endShare = on; drawNav();
+  const b = document.querySelector('.nav .sv'); if(b) b.classList.add('svn');
+}
+function checkEnd(ls){ const room = listRoom(ls); if(room>PULL){ const left = room - ls.scrollTop; setEndShare(endShare ? left<64 : left<16); } }
+(function(){
+  let y0 = 0, x0 = 0, ls = null;
+  document.addEventListener('scroll', e=>{ if(UI.tab==='attendance' && e.target.matches && e.target.matches('#s-attendance .ls')) checkEnd(e.target); }, {passive:true, capture:true});
+  document.addEventListener('touchstart', e=>{
+    const s = e.touches.length===1 && e.target.closest && !e.target.closest('.wk,.top') && e.target.closest('#s-attendance');
+    ls = s ? s.querySelector('.ls') : null;
+    if(ls && listRoom(ls)>PULL) ls = null;
+    if(ls){ x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(!ls) return;
+    const dy = y0 - e.touches[0].clientY;
+    if(Math.abs(dy)>PULL && Math.abs(dy)>1.5*Math.abs(e.touches[0].clientX - x0)) setEndShare(dy>0);
+  }, {passive:true});
+})();
 /* the one main button of every screen */
 function mainButton(){
   const cls = getClass(), none = cls && !cls.students.length;
@@ -880,9 +907,15 @@ function mainButton(){
   if(none) return [ic('person_add','fill'),'תלמיד','openAddStudent()'];
   if(UI.tab==='grades') return UI.gradesPart==='students' ? [ic('table_view'),'כל הציונים','openGradesTable()'] : UI.gradesPart==='meetings' ? [ic('add'),'אסיפה','openAddMeetingModal()'] : [ic('add'),'מבחן חדש','openAddExamModal()'];
   if(UI.tab==='summary') return [ic('share','fill'),'שיתוף', UI.summaryMode==='day' ? "openShareMenu({kind:'day', iso:UI.summaryRef})" : "openShareMenu({kind:'summary'})"];
+  if(endShare) return [ic('share','fill'),'שיתוף',"openShareMenu({kind:'day', iso:UI.date})"];
   return [CHECK_SVG,'רישום','openRoll()'];
 }
 function drawNav(){
+  const key = [UI.tab, UI.date, DB.activeClassId].join();
+  if(key!==endKey){   // another day, class or screen: look at where its list stands
+    endKey = key; endShare = false;
+    if(canShareDay()){ const ls = scr('attendance').querySelector('.ls'), room = listRoom(ls); endShare = room>PULL && room-ls.scrollTop<16; }
+  }
   const M = mainButton(), b = i=>{ const t = TABS[i], on = t.id===UI.tab; return `<button class="n5 ${on?'on':''}" aria-current="${on?'page':'false'}" onclick="setTab('${t.id}')">${ic(t.icon, on && t.id!=='summary' ? 'fill' : '')}${t.label}</button>`; };
   patch(document.querySelector('.nav'), [b(0), b(1), `<button class="sv" onclick="${M[2].replace(/"/g,'&quot;')}">${M[0]}${M[1]}</button>`, b(2), b(3)]);
 }
@@ -1780,8 +1813,11 @@ let ROLL = null;                       // {i, late} while it is open
 const rollSeen = {};                   // who was already called, so a roll call that was closed goes on from there
 function rollKey(lesson){ return [DB.activeClassId, UI.date, lesson].join('_'); }
 function seenIn(lesson){ return rollSeen[rollKey(lesson)] || (rollSeen[rollKey(lesson)] = new Set()); }
+/* which roll calls were finished, kept on this phone, so the next one is for the next lesson even after the app was closed */
+function finishedLessons(){ try{ return JSON.parse(localStorage.getItem('rollFinished')) || []; }catch(_){ return []; } }
+function setFinished(lesson){ const k = rollKey(lesson); try{ localStorage.setItem('rollFinished', JSON.stringify([...finishedLessons().filter(x=>x!==k), k].slice(-60))); }catch(_){} }
 function lessonDone(lesson){
-  if(isDayLocked(UI.date)) return true;
+  if(finishedLessons().includes(rollKey(lesson))) return true;
   const st = getClass().students, seen = seenIn(lesson);
   // a roll call that was closed in the middle goes on before the next lesson begins
   if(seen.size && st.some(s=>!seen.has(s.id) && !getEntry(UI.date, s.id, lesson).arrived)) return false;
@@ -1822,6 +1858,7 @@ function rollMark(kind, minutes){
   seenIn(ROLL.lesson).add(s.id);
   try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){}
   const end = ROLL.i+1 >= getClass().students.length, cls = getClass();
+  if(end) setFinished(ROLL.lesson);
   if(end && dayDone()){ if(!cls.locks) cls.locks = {}; cls.locks[UI.date] = true; }
   saveDB();
   ROLL.i++; ROLL.late = false; drawRoll('in');
@@ -1854,7 +1891,7 @@ function foldPlay(){
 }
 function splitName(name){ const w = name.trim().split(/\s+/); return w.length<2 ? [name, ''] : [w.slice(0,-1).join(' '), w[w.length-1]]; }
 function drawRoll(move){
-  const el = document.getElementById('roll'), cls = getClass(), st = cls.students, L = ROLL.lesson, seen = seenIn(L), done = isDayLocked(UI.date), lessons = lessonsList();
+  const el = document.getElementById('roll'), cls = getClass(), st = cls.students, L = ROLL.lesson, seen = seenIn(L), done = lessonDone(L), lessons = lessonsList();
   const s = st[ROLL.i], [a,b] = s ? splitName(s.name) : ['',''], long = a.length>8 || b.length>13;
   const who = s ? `<b>${escapeHtml(a)}</b><span>${escapeHtml(b)}</span>` : CHECK_SVG;
   const old = el.querySelector('.rs'), x = old ? old.scrollLeft : null;
@@ -1864,7 +1901,7 @@ function drawRoll(move){
   el.innerHTML = `<div class="rg"></div><div class="rv"></div>
     <div class="rh"><span>${escapeHtml(cls.name)}<small>${hebrewDateStr(isoToDate(UI.date))}</small></span>${lessons.length>1 ? `<div class="rl">${lessons.map((l,i)=>`<button class="${l===L?'on':''}" aria-pressed="${l===L}" onclick="rollLesson('${l}')">${i?'שני':'ראשון'}</button>`).join('')}</div>` : ''}<button class="rc" onclick="closeRoll()" aria-label="חזרה לרשימה">${ic('close')}</button></div>
     <div class="rf"></div><div class="rw ${long?'lg':''} mr" aria-hidden="true">${who}</div><div class="rw ${long?'lg':''} ${move||''}" aria-live="polite">${who}</div>${act}
-    <div class="rb"><div class="rt"><b>${s ? `${ROLL.i+1} מתוך ${st.length}` : (lessons.length>1 ? lessonLabel(L)+' נרשם' : 'הרישום הושלם')}</b>נשמר אוטומטית</div><div class="rs">${st.map((t,k)=>{
+    <div class="rb"><div class="rt"><b>${s ? `${lessons.length>1 ? lessonLabel(L)+', ' : ''}${ROLL.i+1} מתוך ${st.length}` : (lessons.length>1 ? lessonLabel(L)+' נרשם' : 'הרישום הושלם')}</b>נשמר אוטומטית</div><div class="rs">${st.map((t,k)=>{
       const e = getEntry(UI.date, t.id, L), m = e.arrived ? (e.late ? `<i class="l">${e.minutesLate||''}′</i>` : `<i class="y">${ic('check')}</i>`) : (seen.has(t.id)||done) ? `<i class="n">${ic('close')}</i>` : '<i></i>', [f,g] = splitName(t.name);
       return `<button class="${k===ROLL.i?'cur':''}" onclick="rollTo(${k})" aria-label="${escapeHtml(t.name)}">${m}<b>${escapeHtml(f)}</b><small>${escapeHtml(g)}</small></button>`; }).join('')}</div></div>`;
   const n = el.querySelector('.rs'), c = n.querySelector('.cur');
