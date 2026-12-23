@@ -501,6 +501,13 @@ html.typing .scr.on .pn{top:calc(var(--t) + 38px);}
 .google-btn:disabled{color:#8A8EA6;}
 .login-msg{min-height:24px;margin-top:14px;font-size:14px;color:#C62839;}
 .login-later{margin-top:auto;border:none;background:none;color:var(--text-muted);font-family:var(--font);font-size:15px;padding:14px 24px;}
+/* ===== Attendance: the figures, the column heads and the names are one page that scrolls under the card of dates ===== */
+.ls.at{top:calc(var(--t) + 200px);z-index:0;background:linear-gradient(#fff,#fff) 14px 140px/calc(100% - 28px) 100% no-repeat local,linear-gradient(#E9EDF5,#E9EDF5) 13px 140px/calc(100% - 26px) 100% no-repeat local;}
+.pn.at{display:none;}
+.hdp{position:relative;height:156px;}
+.hdp::before{content:'';position:absolute;left:0;right:0;top:106px;height:50px;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 0 0 1px #E9EDF5;clip-path:inset(-2px -2px 0 -2px);}
+.hdp .kp{top:43px;left:12px;right:12px;}.hdp .hd.n{top:108px;left:0;right:0;}
+html.typing .scr.on .hdp .hd{display:flex;}html.typing .scr.on .hdp .kp{display:grid;}
 /* ===== Opening screen ===== */
 #splash{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(155deg,#2A5CFF,#1233B8);contain:strict;touch-action:none;}
 #splash>*{position:absolute;opacity:0;will-change:transform,opacity;}
@@ -1303,7 +1310,7 @@ function renderAttendanceTab(){
   const st = cls.students, n = st.length, E = l=>st.map(s=>getEntry(UI.date,s.id,l)), came = l=>E(l).filter(e=>e.arrived).length, late = lessons.reduce((k,l)=>k+E(l).filter(e=>e.arrived&&e.late).length, 0);
   const bar = figures(lessons.length===1 ? [['הגיעו', came('l1'), 'מתוך '+n], ['איחורים', late], ['לא סומנו', n-came('l1')]] : [['שיעור ראשון', came('l1'), 'מתוך '+n], ['שיעור שני', came('l2'), 'מתוך '+n], ['איחורים', late]])
     + `<div class="hd n"><span>תלמיד</span>${lessons.map((l,i)=>`<button class="ma" onclick="markAllPresent('${l}')">${lessons.length===1?'שיעור':(i?'שני':'ראשון')}<small>${all(l)?'בטל הכל':'סמן הכל'}</small></button>`).join('')}</div>`;
-  return [...head, week+bar, 'at', parts];
+  return [...head, week, 'at', [`<div class="hdp">${bar}</div>`, ...parts]];
 }
 let markAllSnapshots = {};
 function markAllPresent(lesson){
@@ -1364,7 +1371,8 @@ function pickLesson(studentId, lesson){
 function revealNote(){
   // a name low on the screen: bring all of its row above the bottom bar
   const an = document.querySelector('.an'), ls = an.parentElement, box = an.getBoundingClientRect(), room = document.querySelector('.nav .sv').getBoundingClientRect().top - 8;
-  const by = Math.min(box.bottom - room, box.top - ls.getBoundingClientRect().top);
+  const card = scr('attendance').querySelector('.wk'), under = Math.max(ls.getBoundingClientRect().top, card ? card.getBoundingClientRect().bottom + 4 : 0);
+  const by = Math.min(box.bottom - room, box.top - under);
   if(by>0) ls.scrollBy({top:by, behavior:reduceMotion ? 'instant' : 'smooth'});
 }
 /* the row grows out of the student: its lower edge travels down, the rows below go with it, and what is inside arrives softly.
