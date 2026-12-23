@@ -258,12 +258,16 @@ html.typing .sheet::after{top:14px;}html.typing .scr.on .ls{top:calc(var(--t) + 
 .rv2{position:absolute;left:50%;top:52%;pointer-events:none;}
 .sv.svn>*{animation:svS .24s cubic-bezier(.2,.8,.2,1);}@keyframes svS{from{opacity:0;transform:translateY(9px) scale(.8);}}
 /* a name opened in place */
-.an .fi{border-top:0;padding:0 12px 14px;}.an h4{margin:12px 2px 7px;font-size:14px;line-height:18px;font-weight:500;color:var(--mut);}.an .sg.in{margin:2px 0 0;height:46px;border-radius:14px;padding:3px;}.an .sg.in button{height:40px;border-radius:12px;font-size:15px;}.scr .an .sg.in .on{background:#fff;box-shadow:0 1px 4px rgba(16,42,120,.16);}
 .an .mins{margin:0 -12px;padding:0 12px;}.an .mins button{height:44px;min-width:46px;border-radius:13px;padding:0 10px;font-size:16px;}.an .nty button{height:44px;border-radius:13px;}
 .an .mins .on,.an .nty .on{background:#DCE8FF!important;color:#1A4FD8!important;}
-.ntx{display:flex;align-items:center;gap:6px;}.ntx .ft{flex:1;min-width:0;min-height:48px;padding:12px 16px;border-radius:14px;}html.typing .scr.on .an .sg{display:flex;}
+.ntx{display:flex;align-items:center;gap:6px;}.ntx .ft{flex:1;min-width:0;min-height:48px;padding:12px 16px;border-radius:14px;}
 html.typing .scr.on .wk{display:none;}
 .an{box-shadow:inset 0 -1px 0 #E6EBF6;}.ls .an>.p{border-bottom:0;box-shadow:none;}.an>.p .nm>span{font-weight:600;}
+.an .fi{border-top:0;padding:0 12px 12px;}.na{display:flex;align-items:center;gap:8px;}
+.na>button{border:none;flex:1;min-width:0;height:42px;padding:0 4px;border-radius:13px;background:var(--field);color:#3C4766;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;}.na>button .msi{font-size:19px;color:#6B7796;}
+.na .set,.na .set .msi{color:#1A4FD8!important;}.na .on{background:#DCE8FF!important;color:#1A4FD8!important;font-weight:600!important;}.na .on .msi{color:#1A4FD8!important;}
+.nl{flex:none;width:109px;display:flex;}.nl button{position:relative;border:none;background:none;flex:1;height:42px;padding:0;font-size:14px;color:var(--mut);}.scr .nl .on{background:none!important;}.nl button::after{content:'';position:absolute;left:50%;bottom:5px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#1F57F0;transform:scaleX(0);transition:transform .18s;}.nl .on::after{transform:none;}
+.np{padding-top:10px;}.an .nty{margin-bottom:8px;}
 /* ===== Sheets ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(10,24,84,.46);display:flex;align-items:flex-end;justify-content:center;z-index:900;animation:fadeIn .2s ease;}
 .modal-bg.top{z-index:960;}
@@ -1142,13 +1146,27 @@ const LATE_MINUTES = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,20,25,30,45,60];
 function toggleNote(btn, studentId){
   const card = btn.closest('.an') || btn.closest('.p'), same = UI.openNote && UI.openNote.studentId===studentId;
   if(document.activeElement && document.activeElement.id==='noteText') document.activeElement.blur();
-  toggleFold(card, ()=>{ commitNote(); UI.openNote = same ? null : {studentId, lesson:lessonsList()[0], date:UI.date, cls:DB.activeClassId, draft:null}; });
-  if(same) return;
-  showChosenMinutes();
+  toggleFold(card, ()=>{ commitNote(); UI.openNote = same ? null : {studentId, lesson:lessonsList()[0], date:UI.date, cls:DB.activeClassId, part:null, draft:null}; });
+  if(!same) revealNote();
+}
+function revealNote(){
   // a name low on the screen: bring all of its row above the bottom bar
   const an = document.querySelector('.an'), ls = an.parentElement, box = an.getBoundingClientRect(), room = document.querySelector('.nav .sv').getBoundingClientRect().top - 8;
   const by = Math.min(box.bottom - room, box.top - ls.getBoundingClientRect().top);
   if(by>0) ls.scrollBy({top:by, behavior:reduceMotion ? 'instant' : 'smooth'});
+}
+/* the two buttons of an open name: each opens only its own part, and the rows below move with it */
+function setNotePart(part){
+  const n = UI.openNote, h0 = document.querySelector('.an').offsetHeight;
+  commitNote(); n.part = n.part===part ? null : part; render();
+  const an = document.querySelector('.an'), d = an.offsetHeight - h0;
+  if(d && !reduceMotion){
+    const E = {duration:240, easing:'cubic-bezier(.2,.8,.2,1)'}, all = [...an.parentElement.children], i = all.indexOf(an);
+    if(d>0) an.animate([{clipPath:`inset(0 0 ${d}px 0)`},{clipPath:'inset(0)'}], E);
+    all.slice(i+1, i+12).forEach(x=>x.animate([{transform:`translateY(${-d}px)`},{transform:'none'}], E));
+    const p = an.querySelector('.np'); if(p) p.animate([{opacity:0},{opacity:1}], E);
+  }
+  if(n.part){ showChosenMinutes(); revealNote(); }
 }
 function noteEntry(){ const n = UI.openNote; return getEntry(n.date, n.studentId, n.lesson); }
 function noteDraft(){
@@ -1177,15 +1195,13 @@ function setLate(val){
 }
 function clearNoteAttendance(){ const d = noteDraft(); d.type = null; d.text = ''; commitNote(); redrawNote(); }
 function renderNoteFold(){
-  const e = noteEntry(), d = noteDraft(), type = d.type;
-  return `<div class="fi">
-    ${lessonsList().length>1 ? segments([['l1','שיעור ראשון'],['l2','שיעור שני']], UI.openNote.lesson, 'setNoteLesson', 'in') : ''}
-    <h4>איחור בדקות</h4>
-    <div class="mins"><button class="${e.late?'':'on'}" aria-pressed="${!e.late}" onclick="setLate(0)">ללא</button>${LATE_MINUTES.map(m=>`<button class="${e.late&&e.minutesLate===m?'on':''}" aria-pressed="${!!e.late&&e.minutesLate===m}" onclick="setLate(${m})">${m}</button>`).join('')}</div>
-    <h4>הערה</h4>
-    <div class="nty">${[['good','טובה'],['neutral','הערה'],['bad','רעה']].map(([t,l])=>`<button class="${type===t?'on':''}" aria-pressed="${type===t}" onclick="setNoteType('${t}')">${ic(NOTE_ICON[t],'fill')}${l}</button>`).join('')}</div>
-    <div class="ntx"><textarea class="ft" id="noteText" rows="1" placeholder="כתיבת הערה קצרה" oninput="noteDraft().text=this.value" onchange="commitNote()">${escapeHtml(d.text)}</textarea>${e.noteText||e.noteType ? `<button class="ib" onclick="clearNoteAttendance()" aria-label="מחיקת ההערה">${ic('delete')}</button>` : ''}</div>
-  </div>`;
+  const n = UI.openNote, e = noteEntry(), d = noteDraft(), type = d.type, has = e.noteText||e.noteType;
+  const b = (part, icon, label, set)=>`<button class="${n.part===part?'on':''} ${set?'set':''}" aria-expanded="${n.part===part}" onclick="setNotePart('${part}')">${icon}<span>${label}</span></button>`;
+  const late = `<div class="np"><div class="mins"><button class="${e.late?'':'on'}" aria-pressed="${!e.late}" onclick="setLate(0)">ללא</button>${LATE_MINUTES.map(m=>`<button class="${e.late&&e.minutesLate===m?'on':''}" aria-pressed="${!!e.late&&e.minutesLate===m}" aria-label="${m} דקות" onclick="setLate(${m})">${m}</button>`).join('')}</div></div>`;
+  const note = `<div class="np"><div class="nty">${[['good','טובה'],['neutral','הערה'],['bad','רעה']].map(([t,l])=>`<button class="${type===t?'on':''}" aria-pressed="${type===t}" onclick="setNoteType('${t}')">${ic(NOTE_ICON[t],'fill')}${l}</button>`).join('')}</div>
+    <div class="ntx"><textarea class="ft" id="noteText" rows="1" placeholder="כתיבת הערה קצרה" oninput="noteDraft().text=this.value" onchange="commitNote()">${escapeHtml(d.text)}</textarea>${has ? `<button class="ib" onclick="clearNoteAttendance()" aria-label="מחיקת ההערה">${ic('delete')}</button>` : ''}</div></div>`;
+  return `<div class="fi"><div class="na">${b('late', ic('schedule'), e.late ? `איחור ${e.minutesLate||''}′` : 'איחור', e.late)}${b('note', ic(NOTE_ICON[e.noteType||'neutral'], has?'fill':''), 'הערה', has)}
+    ${lessonsList().length>1 ? `<div class="nl" role="group" aria-label="שיעור">${[['l1','ראשון'],['l2','שני']].map(([l,t])=>`<button class="${l===n.lesson?'on':''}" aria-pressed="${l===n.lesson}" onclick="setNoteLesson('${l}')">${t}</button>`).join('')}</div>` : ''}</div>${n.part==='late' ? late : n.part==='note' ? note : ''}</div>`;
 }
 
 /* ===================== GRADES TAB ===================== */
