@@ -12,7 +12,7 @@ A shell wm size; A shell wm density
 A reverse tcp:8000 tcp:8000
 A install -r debug.apk
 A logcat -c
-A shell am start -W -n $P/.Main; S 00; sleep 1; S 01; sleep 1; S 02; sleep 8; S 03
+A shell am start -W -n $P/.Main; adb devices | grep -q 'device$' || exit 1; S 00; sleep 1; S 01; sleep 1; S 02; sleep 8; S 03
 A shell am force-stop $P; sleep 1; A shell am start -W -n $P/.Main
 for i in 1 2 3 4 5 6; do S 1$i; done; sleep 4; S 17
 A shell am force-stop $P; sleep 1

@@ -14,7 +14,7 @@ import android.opengl.EGLConfig
 import android.opengl.EGLContext
 import android.opengl.EGLDisplay
 import android.opengl.EGLSurface
-import android.opengl.GLES30.*
+import android.opengl.GLES20.*
 import android.opengl.GLUtils
 import android.os.Handler
 import android.os.HandlerThread
@@ -135,11 +135,11 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         private val config: EGLConfig
         private val context: EGLContext
         private var surface: EGLSurface = EGL14.EGL_NO_SURFACE
-        private var ground = 0; private var mark = 0; private var flood = 0; private var shade = 0
+        private var ground = 0; private var plane = 0; private var mark = 0; private var flood = 0; private var shade = 0
+        private var sheet = 0; private var frame = 0; private var sw = 0; private var sh = 0   // where the moments of the spin are added up
         private var w = 0; private var h = 0
         private var s = 0f; private var u = 0f; private var cx = 0f; private var fy = 0f
         private var cap = 12
-        private val geo = FloatArray(MAX * 8); private val from = FloatArray(MAX * 8); private val to = FloatArray(MAX * 8); private val side = FloatArray(MAX * 8); private val turn = FloatArray(MAX * 2)
         private val places = HashMap<String, Int>()
 
         init {
@@ -147,9 +147,9 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
             check(EGL14.eglInitialize(display, v, 0, v, 1)) { "display" }
             val c = arrayOfNulls<EGLConfig>(1)
             EGL14.eglChooseConfig(display, intArrayOf(EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8,
-                EGL14.EGL_RENDERABLE_TYPE, 0x40, EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT, EGL14.EGL_NONE), 0, c, 0, 1, v, 0)
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT, EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT, EGL14.EGL_NONE), 0, c, 0, 1, v, 0)
             config = checkNotNull(c[0]) { "config" }
-            context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE), 0)
+            context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE), 0)
             check(context != EGL14.EGL_NO_CONTEXT) { "context" }
         }
 
@@ -158,7 +158,7 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
             surface = EGL14.eglCreateWindowSurface(display, config, holder.surface, intArrayOf(EGL14.EGL_NONE), 0)
             check(surface != EGL14.EGL_NO_SURFACE && EGL14.eglMakeCurrent(display, surface, surface, context)) { "surface" }
             if (ground == 0) {
-                ground = program(GROUND); mark = program(MARK); flood = program(FLOOD)
+                ground = program(GROUND); plane = program(PLANE); mark = program(MARK); flood = program(FLOOD)
                 val id = IntArray(1); glGenBuffers(1, id, 0); glBindBuffer(GL_ARRAY_BUFFER, id[0])
                 val corners = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer().put(floatArrayOf(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f)).apply { position(0) }
                 glBufferData(GL_ARRAY_BUFFER, 32, corners, GL_STATIC_DRAW)
@@ -168,7 +168,7 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
             if (width != w || height != h) {
                 w = width; h = height
                 s = min(w * .30f / 320f, h * .17f / 312f); u = s * 320f; cx = w / 2f; fy = h * .5f + 156f * s
-                makeShade()
+                makeShade(); makeSheet()
             }
             glViewport(0, 0, w, h)
         }
@@ -205,8 +205,8 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
 
         /** Fills a rectangle (left, top, right, bottom, in pixels) with the program p. */
         private fun fill(p: Int, l: Float, t: Float, r: Float, b: Float) {
-            glUniform1f(at(p, "uH"), h.toFloat())
             glUniform4f(at(p, "uBox"), l / w * 2 - 1, 1 - t / h * 2, r / w * 2 - 1, 1 - b / h * 2)
+            glUniform4f(at(p, "uSpot"), l, t, r, b)
             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4)
         }
 
@@ -221,12 +221,27 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
                 both.moveTo(0f, 0f); both.lineTo(x, -a.rise); both.lineTo(x, -a.rise - HEIGHT); both.lineTo(0f, -HEIGHT); both.close()
             }
             c.drawPath(both, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(153, 6, 20, 82); maskFilter = BlurMaskFilter(22f, BlurMaskFilter.Blur.NORMAL) })
-            val id = IntArray(1)
-            if (shade == 0) { glGenTextures(1, id, 0); shade = id[0] }
-            glBindTexture(GL_TEXTURE_2D, shade)
+            if (shade == 0) shade = texture()
+            glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, shade); GLUtils.texImage2D(GL_TEXTURE_2D, 0, b, 0); b.recycle()
+        }
+
+        private fun texture(): Int {
+            val id = IntArray(1); glGenTextures(1, id, 0); glBindTexture(GL_TEXTURE_2D, id[0])
             for (n in intArrayOf(GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T)) glTexParameteri(GL_TEXTURE_2D, n, GL_CLAMP_TO_EDGE)
             for (n in intArrayOf(GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER)) glTexParameteri(GL_TEXTURE_2D, n, GL_LINEAR)
-            GLUtils.texImage2D(GL_TEXTURE_2D, 0, b, 0); b.recycle()
+            return id[0]
+        }
+
+        private fun makeSheet() {
+            sw = (580 * s).roundToInt(); sh = (420 * s + 20 * s).roundToInt()
+            glActiveTexture(GL_TEXTURE0)
+            if (sheet == 0) { sheet = texture(); val id = IntArray(1); glGenFramebuffers(1, id, 0); frame = id[0] }
+            glBindTexture(GL_TEXTURE_2D, sheet)
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, sw, sh, 0, GL_RGBA, GL_UNSIGNED_BYTE, null)
+            glBindFramebuffer(GL_FRAMEBUFFER, frame)
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, sheet, 0)
+            check(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE) { "sheet" }
+            glBindFramebuffer(GL_FRAMEBUFFER, 0)
         }
 
         fun draw(t: Float) {
@@ -234,6 +249,7 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
             val shown = smooth(into * 2.6f); val drop = -(1 - come) * h * .16f
             val stop = smooth((t - (IN + SPIN * .72f)) / .55f); val land = smooth((t - IN - .22f) / .3f)
             val f = clamp((t - FLOOD0) / (FLOOD1 - FLOOD0))
+            if (shown > 0f) spinTo(t, f)
             glUseProgram(ground)
             val a = Math.toRadians(155.0); val half = (abs(w * sin(a)) + abs(h * cos(a))) / 2
             glUniform4f(at(ground, "uLine"), w / 2f, h / 2f, (sin(a) / (2 * half)).toFloat(), (-cos(a) / (2 * half)).toFloat())
@@ -258,21 +274,29 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         }
 
         private fun drawMark(t: Float, k: Float, drop: Float, shown: Float, stop: Float, f: Float) {
+            glUseProgram(mark)
+            glUniform4f(at(mark, "uLight"), shown, smooth((t - IN - .42f) / .3f) * (.13f + .12f * stop) * (1 - smooth(f * 1.5f)),
+                smooth((t - 1.25f) / .35f) * .9f * (1 - .6f * smooth(f)), 0f)
+            glUniform1i(at(mark, "uSheet"), 0); glUniform1i(at(mark, "uShade"), 1)
+            glUniform3f(at(mark, "uAt"), cx, fy + drop, k * s)
+            fill(mark, cx - 290 * s * k, fy + drop - 420 * s * k, cx + 290 * s * k, fy + drop + 150 * s * k)
+        }
+
+        /** The check of this frame, onto its own sheet. While it is fast, the eye sees several moments together. */
+        private fun spinTo(t: Float, f: Float) {
             val p = clamp((t - IN) / SPIN)
             val persp = 1 - p.pow(6); val lit = 1 - p.pow(8)
-            // while it is fast, the eye sees several moments together in one frame
             val speed = abs(spin(t + .004f) - spin(t - .004f)) / .008
             val n = (speed * .45).coerceIn(1.0, cap.toDouble()).roundToInt().let { if (it < 4) 1 else it }
-            for (i in 0 until n) pose(i, if (n == 1) t else t + (i / (n - 1f) - .5f) / 95f, persp, lit)
-            glUseProgram(mark)
-            glUniform4fv(at(mark, "uGeo"), n * 2, geo, 0); glUniform4fv(at(mark, "uFrom"), n * 2, from, 0); glUniform4fv(at(mark, "uTo"), n * 2, to, 0)
-            glUniform4fv(at(mark, "uSide"), n * 2, side, 0); glUniform2fv(at(mark, "uTurn"), n, turn, 0)
-            glUniform1i(at(mark, "uN"), n)
-            glUniform3f(at(mark, "uAt"), cx, fy + drop, k * s)
-            glUniform4f(at(mark, "uLight"), shown, smooth((t - IN - .42f) / .3f) * (.13f + .12f * stop) * (1 - smooth(f * 1.5f)),
-                smooth((t - 1.25f) / .35f) * .9f * (1 - .6f * smooth(f)), smooth((t - 1.55f) / .6f) * .55f + smooth(f) * .45f)
-            glUniform1i(at(mark, "uShade"), 0)
-            fill(mark, cx - 290 * s * k, fy + drop - 420 * s * k, cx + 290 * s * k, fy + drop + 150 * s * k)
+            glBindFramebuffer(GL_FRAMEBUFFER, frame); glViewport(0, 0, sw, sh)
+            glClearColor(0f, 0f, 0f, 0f); glClear(GL_COLOR_BUFFER_BIT)
+            glBlendFunc(GL_ONE, GL_ONE)
+            glUseProgram(plane)
+            glUniform4f(at(plane, "uBox"), -1f, -1f, 1f, 1f); glUniform4f(at(plane, "uSpot"), -290f, -420f, 290f, 20f)
+            glUniform4f(at(plane, "uPart"), 1f / n, 1 / s, smooth((t - 1.55f) / .6f) * .55f + smooth(f) * .45f, 0f)
+            for (i in 0 until n) { pose(if (n == 1) t else t + (i / (n - 1f) - .5f) / 95f, persp, lit); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4) }
+            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA)
+            glBindFramebuffer(GL_FRAMEBUFFER, 0); glViewport(0, 0, w, h)
         }
 
         private fun spin(t: Float): Double {
@@ -281,29 +305,25 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         }
 
         /** One moment of the spin: its two planes, the far one first. */
-        private fun pose(i: Int, t: Float, persp: Float, lit: Float) {
+        private fun pose(t: Float, persp: Float, lit: Float) {
             val phi = spin(t); val p = clamp((t - IN) / SPIN)
             val r = sin((t - IN) * 9.0) * .085 * (1.0 - p).pow(1.3)
-            turn[i * 2] = cos(r).toFloat(); turn[i * 2 + 1] = sin(r).toFloat()
+            glUniform2f(at(plane, "uTurn"), cos(r).toFloat(), sin(r).toFloat())
             val first = if (sin(ARMS[0].angle + phi) <= sin(ARMS[1].angle + phi)) 0 else 1
             for (j in 0..1) {
-                val a = ARMS[if (j == 0) first else 1 - first]; val o = (i * 2 + j) * 4
+                val a = ARMS[if (j == 0) first else 1 - first]; val v = if (j == 0) "A" else "B"
                 val th = a.angle + phi; val ct = cos(th); val k = (1 + persp * a.len * sin(th) / 1100).toFloat()
                 var x = (a.len * ct).toFloat() * k; if (abs(x) < .05f) x = .05f
                 val front = ct * cos(a.angle) > 0
                 val dl = ((abs(cos(th + .35)) - abs(cos(a.angle + .35))) * lit).toFloat()
-                fun tone(out: FloatArray, v: IntArray, dark: IntArray, d: Float) {
-                    for (c in 0..2) {
-                        val m = if (front) v[c].toFloat() else v[c] + (dark[c] - v[c]) * d
-                        out[o + c] = clamp((if (dl < 0) m + (DARK[c] - m) * -dl * .75f else m + (LIGHT[c] - m) * dl * .8f) / 255f)
-                    }
+                fun tone(name: String, own: IntArray, dark: IntArray, d: Float) {
+                    fun one(c: Int): Float { val m = if (front) own[c].toFloat() else own[c] + (dark[c] - own[c]) * d; return clamp((if (dl < 0) m + (DARK[c] - m) * -dl * .75f else m + (LIGHT[c] - m) * dl * .8f) / 255f) }
+                    glUniform3f(at(plane, name + v), one(0), one(1), one(2))
                 }
-                tone(from, a.from, BACK0, .45f); tone(to, a.to, BACK1, .35f)
+                tone("uFrom", a.from, BACK0, .45f); tone("uTo", a.to, BACK1, .35f)
                 val glint = clamp(cos(th * 2 + .5).toFloat()).pow(14) * lit * .55f
-                geo[o] = x; geo[o + 1] = -a.rise * k; geo[o + 2] = HEIGHT * k; geo[o + 3] = glint
-                side[o] = if (a.short) .75f else .24f
-                side[o + 1] = if (a.short) (if (front) -.5f else -.35f) else (if (front) .22f else .08f)
-                side[o + 2] = if (a.short) .5f else .88f
+                glUniform4f(at(plane, "uGeo$v"), x, -a.rise * k, HEIGHT * k, glint)
+                glUniform3f(at(plane, "uSide$v"), if (a.short) .75f else .24f, if (a.short) (if (front) -.5f else -.35f) else (if (front) .22f else .08f), if (a.short) .5f else .88f)
             }
         }
     }
@@ -321,7 +341,6 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         private const val TURNS = 5
         private const val FOLD = .46
         private const val HEIGHT = 114f
-        private const val MAX = 12
         private val DARK = intArrayOf(10, 28, 120)
         private val LIGHT = intArrayOf(235, 250, 255)
         private val BACK0 = intArrayOf(20, 54, 190)
@@ -333,74 +352,68 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         private fun clamp(v: Float) = max(0f, min(1f, v))
         private fun smooth(v: Float): Float { val t = clamp(v); return t * t * (3 - 2 * t) }
 
-        private const val VERTEX = """#version 300 es
-uniform vec4 uBox;
-in vec2 c;
-void main(){gl_Position=vec4(mix(uBox.x,uBox.z,c.x),mix(uBox.y,uBox.w,c.y),0.,1.);}"""
+        // every rectangle: where it is on the screen (uBox), and what place its corners have for the drawing (uSpot, y goes down)
+        private const val VERTEX = """
+attribute vec2 c;uniform vec4 uBox,uSpot;varying highp vec2 at;
+void main(){at=mix(uSpot.xy,uSpot.zw,c);gl_Position=vec4(mix(uBox.xy,uBox.zw,c),0.,1.);}"""
 
-        private const val HEAD = """#version 300 es
+        private const val HEAD = """
 precision highp float;
-uniform float uH;
-out vec4 color;
-vec2 spot(){return vec2(gl_FragCoord.x,uH-gl_FragCoord.y);}
-float grain(){return (fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;}
+varying highp vec2 at;
+float sat(float v){return clamp(v,0.,1.);}
+float grain(){return (fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5)/255.;}
 vec4 stop(float a,float r,float g,float b){return vec4(vec3(r,g,b)/255.*a,a);}
-vec4 part(vec4 a,vec4 b,float x,float y,float r){return mix(a,b,clamp((r-x)/(y-x),0.,1.));}
+vec4 part(vec4 a,vec4 b,float x,float y,float r){return mix(a,b,sat((r-x)/(y-x)));}
 """
         private const val GROUND = """
 uniform vec4 uLine,uBack,uFloor;uniform float uMelt;
 void main(){
-  vec2 p=spot();
+  vec2 p=at;
   vec3 c=mix(vec3(42.,92.,255.),vec3(18.,51.,184.),clamp(dot(p-uLine.xy,uLine.zw)+.5,0.,1.))/255.;
   c=mix(vec3(31.,74.,223.)/255.,c,uMelt);
   float r=length(p-uBack.xy)/uBack.z;
   if(r<1.&&uBack.w>0.){vec4 g=part(stop(1.,120.,176.,255.),stop(.5,92.,146.,255.),0.,.4,r);g=part(g,vec4(0.),.4,1.,r)*uBack.w;c=c*(1.-g.a)+g.rgb;}
   r=length((p-uFloor.xy)/vec2(uFloor.z,uFloor.z*.17));
   if(r<1.&&uFloor.w>0.){vec4 g=part(stop(1.,214.,242.,255.),stop(.6,140.,205.,255.),0.,.22,r);g=part(g,stop(.2,90.,150.,255.),.22,.6,r);g=part(g,vec4(0.),.6,1.,r)*uFloor.w;c=c*(1.-g.a)+g.rgb;}
-  color=vec4(c+grain(),1.);
+  gl_FragColor=vec4(c+grain(),1.);
 }"""
         private const val FLOOD = """
 uniform vec4 uFlood;uniform vec2 uAlpha;
 void main(){
-  float r=length((spot()-uFlood.xy)/uFlood.zw);
+  float r=length((at-uFlood.xy)/uFlood.zw);
   vec4 g=part(stop(.92,226.,238.,255.),stop(.66,205.,226.,255.),0.,.24,r);g=part(g,stop(.34,170.,206.,255.),.24,.55,r);
   g=part(g,stop(.1,150.,195.,255.),.55,.8,r);g=part(g,vec4(0.),.8,1.,r)*uAlpha.x;
   vec4 w=stop(uAlpha.y,238.,241.,252.);
-  color=g*(1.-w.a)+w;color.rgb+=grain()*color.a;
+  g=g*(1.-w.a)+w;gl_FragColor=vec4(g.rgb+grain()*g.a,g.a);
 }"""
-        private const val MARK = """
-uniform vec4 uGeo[24],uFrom[24],uTo[24],uSide[24];uniform vec2 uTurn[12];uniform int uN;
-uniform vec3 uAt;uniform vec4 uLight;uniform sampler2D uShade;
-float px;
-float sat(float v){return clamp(v,0.,1.);}
-vec4 arm(vec2 q,int i){
-  vec4 g=uGeo[i],s=uSide[i];float x=g.x,m=q.x*sign(x),u=q.x/x,y2=g.y-g.z;
+        private const val PLANE = """
+uniform vec4 uPart,uGeoA,uGeoB;uniform vec3 uFromA,uFromB,uToA,uToB,uSideA,uSideB;uniform vec2 uTurn;
+vec4 arm(vec2 q,vec4 g,vec3 c0,vec3 c1,vec3 s){
+  float px=uPart.y,x=g.x,m=q.x*sign(x),u=q.x/x,y2=g.y-g.z;
   float up=(y2+114.)/x,lo=g.y/x,cu=inversesqrt(1.+up*up),d=(q.y+114.-up*q.x)*cu;
   float a=sat(m/px+.5)*sat((abs(x)-m)/px+.5)*sat(d/px+.5)*sat((lo*q.x-q.y)*inversesqrt(1.+lo*lo)/px+.5);
-  if(a<=0.)return vec4(0.);
   vec2 v=vec2(x,g.y-g.z*.5);
-  vec3 c=mix(uFrom[i].rgb,uTo[i].rgb,sat(dot(q,v)/dot(v,v)));
+  vec3 c=mix(c0,c1,sat(dot(q,v)/dot(v,v)));
   c=mix(c,s.y<0.?vec3(6.,20.,82.)/255.:vec3(1.),sat(1.-u/s.x)*abs(s.y));
   c=mix(c,vec3(1.),g.w);
   c=mix(c,vec3(1.),s.z*sat((1.8-abs(d-1.5*cu))/px+.5));
-  c=mix(c,vec3(225.,246.,255.)/255.,.95*uLight.w*(1.-sat((10.-q.y)/260.)));
+  c=mix(c,vec3(225.,246.,255.)/255.,.95*uPart.z*(1.-sat((10.-q.y)/260.)));
   return vec4(c*a,a);
 }
-vec4 sweep(vec2 q,int jump){
-  vec4 sum=vec4(0.);float n=0.;
-  for(int i=0;i<uN;i+=jump){
-    vec2 r=uTurn[i];vec2 p=vec2(q.x*r.x+q.y*r.y,q.y*r.x-q.x*r.y);
-    vec4 a=arm(p,i*2),b=arm(p,i*2+1);sum+=a*(1.-b.a)+b;n+=1.;
-  }
-  return sum/n;
-}
 void main(){
-  vec2 q=(spot()-uAt.xy)/uAt.z;px=1./uAt.z;
-  vec4 c=vec4(0.);
-  if(q.y>0.&&uLight.y>.004)c=sweep(vec2(q.x,-q.y),uN>1?2:1)*uLight.y*sat(1.-q.y/150.);
-  if(uLight.z>0.){vec4 s=texture(uShade,vec2((q.x+290.)/580.,(q.y+420.)/570.))*uLight.z;c=c*(1.-s.a)+s;}
-  if(q.y<20.){vec4 m=sweep(q,1);c=c*(1.-m.a)+m;}
-  color=c*uLight.x;
+  vec2 q=vec2(at.x*uTurn.x+at.y*uTurn.y,at.y*uTurn.x-at.x*uTurn.y);
+  vec4 a=arm(q,uGeoA,uFromA,uToA,uSideA),b=arm(q,uGeoB,uFromB,uToB,uSideB);
+  gl_FragColor=(a*(1.-b.a)+b)*uPart.x;
+}"""
+        private const val MARK = """
+uniform vec3 uAt;uniform vec4 uLight;uniform sampler2D uSheet,uShade;
+vec4 sheet(vec2 q){return texture2D(uSheet,vec2((q.x+290.)/580.,(q.y+420.)/440.))*step(q.y,20.);}
+void main(){
+  vec2 q=(at-uAt.xy)/uAt.z;
+  vec4 c=sheet(vec2(q.x,-q.y))*uLight.y*sat(1.-q.y/150.)*step(0.,q.y);
+  vec4 s=texture2D(uShade,vec2((q.x+290.)/580.,(q.y+420.)/570.))*uLight.z;c=c*(1.-s.a)+s;
+  vec4 m=sheet(q);c=c*(1.-m.a)+m;
+  gl_FragColor=c*uLight.x;
 }"""
     }
 }
