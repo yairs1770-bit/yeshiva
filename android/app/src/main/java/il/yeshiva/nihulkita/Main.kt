@@ -12,6 +12,8 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
+import android.os.SystemClock
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
@@ -101,10 +103,11 @@ class Main : Activity() {
         if (asked) return
         asked = true
         web.alpha = 1f
+        val from = SystemClock.uptimeMillis()
         web.postVisualStateCallback(1, object : WebView.VisualStateCallback() {
-            override fun onComplete(id: Long) { web.postOnAnimation { web.postOnAnimation { o.go() } } }
+            override fun onComplete(id: Long) { Log.i("KITA", "page drawn after ${SystemClock.uptimeMillis() - from}ms"); web.postOnAnimation { web.postOnAnimation { o.go() } } }
         })
-        root.postDelayed({ o.go() }, 1200)
+        root.postDelayed({ o.go() }, 6000)                 // only if the drawing is never reported: opening earlier shows an empty page
     }
 
     private fun showApp() {
