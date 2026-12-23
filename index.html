@@ -257,6 +257,13 @@ html.typing .sheet::after{top:14px;}html.typing .scr.on .ls{top:calc(var(--t) + 
 @media(max-height:720px){#roll{--b:150px;}.rs button{height:92px;padding-top:8px!important;}.rs i{height:28px;width:34px;border-radius:10px;margin-bottom:5px;}.rt{padding-top:12px;padding-bottom:7px;}.ra button{height:72px;}.rw b{font-size:52px;line-height:54px;}.rw span{font-size:27px;line-height:33px;}.rw svg{width:116px;}.rw{bottom:calc(48% + 12px);}}
 .rv2{position:absolute;left:50%;top:52%;pointer-events:none;}
 .sv.svn>*{animation:svS .24s cubic-bezier(.2,.8,.2,1);}@keyframes svS{from{opacity:0;transform:translateY(9px) scale(.8);}}
+/* a name opened in place */
+.an .fi{border-top:0;padding:0 12px 14px;}.an h4{margin:12px 2px 7px;font-size:14px;line-height:18px;font-weight:500;color:var(--mut);}.an .sg.in{margin:2px 0 0;height:46px;border-radius:14px;padding:3px;}.an .sg.in button{height:40px;border-radius:12px;font-size:15px;}.scr .an .sg.in .on{background:#fff;box-shadow:0 1px 4px rgba(16,42,120,.16);}
+.an .mins{margin:0 -12px;padding:0 12px;}.an .mins button{height:44px;min-width:46px;border-radius:13px;padding:0 10px;font-size:16px;}.an .nty button{height:44px;border-radius:13px;}
+.an .mins .on,.an .nty .on{background:#DCE8FF!important;color:#1A4FD8!important;}
+.ntx{display:flex;align-items:center;gap:6px;}.ntx .ft{flex:1;min-width:0;min-height:48px;padding:12px 16px;border-radius:14px;}html.typing .scr.on .an .sg{display:flex;}
+html.typing .scr.on .wk{display:none;}
+.an{box-shadow:inset 0 -1px 0 #E6EBF6;}.ls .an>.p{border-bottom:0;box-shadow:none;}.an>.p .nm>span{font-weight:600;}
 /* ===== Sheets ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(10,24,84,.46);display:flex;align-items:flex-end;justify-content:center;z-index:900;animation:fadeIn .2s ease;}
 .modal-bg.top{z-index:960;}
@@ -928,7 +935,7 @@ function render(){
   drawNav();
   const before = overlaysIn(ov());
   const html = !hasAnyClass() ? renderAddClassModal() + renderConfirmSheet() :
-    renderDetailModal() + renderGradesTable() + renderNoteModal() + renderAddClassModal() + renderNameSheet()
+    renderDetailModal() + renderGradesTable() + renderAddClassModal() + renderNameSheet()
     + renderAddExamModal() + renderShareMenuModal() + renderConfirmSheet() + renderWaNumberSheet();
   if(ov()._html!==html){
     const keep = {}; before.forEach((el,k)=>{ const b = el.querySelector('.modal-box'); keep[k] = b ? b.scrollTop : 0; const m = el.querySelector('.mins'); if(m) keep[k+'m'] = m.scrollLeft; });
@@ -1063,7 +1070,7 @@ function setTab(id){
   if(id===UI.tab) return;
   if(id==='settings') UI.backTab = UI.tab;
   if(id==='grades' && hasAnyClass() && renumberExams(getClass())) saveDB();
-  UI.tab=id; UI.openNote=null; UI.confirmRemoveStudent=null; render();
+  commitNote(); UI.tab=id; UI.openNote=null; UI.confirmRemoveStudent=null; render();
 }
 
 /* ===================== ATTENDANCE TAB ===================== */
@@ -1082,11 +1089,14 @@ function renderAttendanceTab(){
   }
   const lessons = lessonsList();
   const parts = cls.dayOverrides[UI.date]==='school' ? [`<div class="c info"><span>יום זה סומן ידנית כיום לימודים</span><button onclick="clearOverride()">ביטול</button></div>`] : [];
+  if(UI.openNote && (UI.openNote.date!==UI.date || UI.openNote.cls!==DB.activeClassId)){ commitNote(); UI.openNote = null; }
+  const open = UI.openNote;
   cls.students.forEach((s,i)=>{
     const E = lessons.map(l=>getEntry(UI.date, s.id, l));
     const notes = E.filter(e=>e.noteText||e.noteType).map(e=>ic(NOTE_ICON[e.noteType||'neutral'],'fill')).join('');
-    parts.push(`<div class="p"><button class="nm" onclick="toggleNote('${s.id}','${lessons[0]}')" aria-label="${escapeHtml(s.name)}, איחור והערה">${avatar(s,i)}<span>${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
-      `<button class="${markClass(lessonW(i),e)}" id="mk_${s.id}_${lessons[i]}" onclick="toggleArrived('${s.id}','${lessons[i]}')" aria-pressed="${e.arrived}" aria-label="${escapeHtml(s.name)}, ${lessonLabel(lessons[i])}">${markInner(e)}</button>`).join('')}</div>`);
+    const line = `<div class="p"><button class="nm" onclick="toggleNote(this,'${s.id}')" aria-expanded="${!!open && open.studentId===s.id}" aria-label="${escapeHtml(s.name)}, איחור והערה">${avatar(s,i)}<span>${escapeHtml(s.name)}</span>${notes}</button>${E.map((e,i)=>
+      `<button class="${markClass(lessonW(i),e)}" id="mk_${s.id}_${lessons[i]}" onclick="toggleArrived('${s.id}','${lessons[i]}')" aria-pressed="${e.arrived}" aria-label="${escapeHtml(s.name)}, ${lessonLabel(lessons[i])}">${markInner(e)}</button>`).join('')}</div>`;
+    parts.push(open && open.studentId===s.id ? `<div class="an x op">${line}${renderNoteFold()}</div>` : line);
   });
   const all = l=>cls.students.every(s=>getEntry(UI.date,s.id,l).arrived);
   const bar = `<div class="hd">${hdTitle('how_to_reg','נוכחות')}
@@ -1128,47 +1138,54 @@ function markAllPresent(lesson){
   saveDB(); render();
 }
 const LATE_MINUTES = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,20,25,30,45,60];
-/* a tap on a name: how late, and a note, for each lesson. Everything is kept when the sheet closes */
-function toggleNote(studentId, lesson){
-  UI.openNote = {studentId, lesson, draft:null};
-  render();
+/* a tap on a name opens its row downwards: how late, and a note, for each lesson. Everything is saved at once */
+function toggleNote(btn, studentId){
+  const card = btn.closest('.an') || btn.closest('.p'), same = UI.openNote && UI.openNote.studentId===studentId;
+  if(document.activeElement && document.activeElement.id==='noteText') document.activeElement.blur();
+  toggleFold(card, ()=>{ commitNote(); UI.openNote = same ? null : {studentId, lesson:lessonsList()[0], date:UI.date, cls:DB.activeClassId, draft:null}; });
+  if(same) return;
+  showChosenMinutes();
+  // a name low on the screen: bring all of its row above the bottom bar
+  const an = document.querySelector('.an'), ls = an.parentElement, box = an.getBoundingClientRect(), room = document.querySelector('.nav .sv').getBoundingClientRect().top - 8;
+  const by = Math.min(box.bottom - room, box.top - ls.getBoundingClientRect().top);
+  if(by>0) ls.scrollBy({top:by, behavior:reduceMotion ? 'instant' : 'smooth'});
 }
+function noteEntry(){ const n = UI.openNote; return getEntry(n.date, n.studentId, n.lesson); }
 function noteDraft(){
   const n = UI.openNote;
-  if(!n.draft){ const e = getEntry(UI.date, n.studentId, n.lesson); n.draft = {type:e.noteType, text:e.noteText||''}; }
+  if(!n.draft){ const e = noteEntry(); n.draft = {type:e.noteType, text:e.noteText||''}; }
   return n.draft;
 }
 function commitNote(){
-  const n = UI.openNote; if(!n || !n.draft) return;
-  const e = getEntry(UI.date, n.studentId, n.lesson), text = n.draft.text.trim(), type = n.draft.type || (text ? 'neutral' : null);
+  const n = UI.openNote; if(!n || !n.draft || n.cls!==DB.activeClassId) return;
+  const e = noteEntry(), text = n.draft.text.trim(), type = n.draft.type || (text ? 'neutral' : null);
   if((e.noteText||'')!==text || (e.noteType||null)!==type){ e.noteText = text; e.noteType = type; saveDB(); }
   n.draft = null;
 }
-function setNoteLesson(lesson){ commitNote(); UI.openNote.lesson = lesson; render(); }
-function setNoteType(type){ const d = noteDraft(); d.type = d.type===type ? null : type; render(); }
-function setLate(val){
-  const e = getEntry(UI.date, UI.openNote.studentId, UI.openNote.lesson);
-  if(val){ e.arrived = true; e.late = true; e.minutesLate = Number(val); } else { e.late = false; e.minutesLate = null; }
-  saveDB(); render();
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) commitNote(); });
+function showChosenMinutes(){
+  const m = document.querySelector('.an .mins'), on = m && m.querySelector('.on'); if(!on) return;
+  const a = on.getBoundingClientRect(), b = m.getBoundingClientRect(); m.scrollLeft += a.left+a.width/2-b.left-b.width/2;
 }
-function clearNoteAttendance(){ const d = noteDraft(); d.type = null; d.text = ''; commitNote(); render(); }
-function closeNoteModal(){ commitNote(); UI.openNote=null; render(); }
-function renderNoteModal(){
-  if(!UI.openNote) return '';
-  const {studentId, lesson} = UI.openNote, student = getClass().students.find(s=>s.id===studentId);
-  if(!student) return '';
-  const e = getEntry(UI.date, studentId, lesson), d = noteDraft(), type = d.type;
-  return `
-  <div class="modal-bg" onclick="if(event.target===this) closeNoteModal()"><div class="modal-box">
-    <h3><span>${escapeHtml(student.name)}<span class="sub2">יום ${WEEKDAY_NAMES[isoToDate(UI.date).getDay()]}, ${hebrewDateStr(isoToDate(UI.date))}</span></span></h3>
-    ${lessonsList().length>1 ? segments([['l1','שיעור ראשון'],['l2','שיעור שני']], lesson, 'setNoteLesson', 'in') : ''}
+function redrawNote(){ const m = document.querySelector('.an .mins'), x = m ? m.scrollLeft : 0; render(); const k = document.querySelector('.an .mins'); if(k) k.scrollLeft = x; }
+function setNoteLesson(lesson){ commitNote(); UI.openNote.lesson = lesson; render(); showChosenMinutes(); }
+function setNoteType(type){ const d = noteDraft(); d.type = d.type===type ? null : type; commitNote(); redrawNote(); }
+function setLate(val){
+  const e = noteEntry(); commitNote();
+  if(val){ e.arrived = true; e.late = true; e.minutesLate = Number(val); } else { e.late = false; e.minutesLate = null; }
+  saveDB(); redrawNote();
+}
+function clearNoteAttendance(){ const d = noteDraft(); d.type = null; d.text = ''; commitNote(); redrawNote(); }
+function renderNoteFold(){
+  const e = noteEntry(), d = noteDraft(), type = d.type;
+  return `<div class="fi">
+    ${lessonsList().length>1 ? segments([['l1','שיעור ראשון'],['l2','שיעור שני']], UI.openNote.lesson, 'setNoteLesson', 'in') : ''}
     <h4>איחור בדקות</h4>
-    <div class="mins" data-no-swipe><button class="${e.late?'':'on'}" onclick="setLate(0)">ללא</button>${LATE_MINUTES.map(m=>`<button class="${e.late&&e.minutesLate===m?'on':''}" onclick="setLate(${m})">${m}</button>`).join('')}</div>
+    <div class="mins"><button class="${e.late?'':'on'}" aria-pressed="${!e.late}" onclick="setLate(0)">ללא</button>${LATE_MINUTES.map(m=>`<button class="${e.late&&e.minutesLate===m?'on':''}" aria-pressed="${!!e.late&&e.minutesLate===m}" onclick="setLate(${m})">${m}</button>`).join('')}</div>
     <h4>הערה</h4>
     <div class="nty">${[['good','טובה'],['neutral','הערה'],['bad','רעה']].map(([t,l])=>`<button class="${type===t?'on':''}" aria-pressed="${type===t}" onclick="setNoteType('${t}')">${ic(NOTE_ICON[t],'fill')}${l}</button>`).join('')}</div>
-    <textarea class="ft" id="noteText" placeholder="כתיבת הערה קצרה" oninput="noteDraft().text=this.value">${escapeHtml(d.text)}</textarea>
-    <div class="bts"><button class="bt g" onclick="closeNoteModal()">סיום</button>${e.noteText||e.noteType ? `<button class="bt" style="flex:none" onclick="clearNoteAttendance()">${ic('delete')}מחיקת ההערה</button>` : ''}</div>
-  </div></div>`;
+    <div class="ntx"><textarea class="ft" id="noteText" rows="1" placeholder="כתיבת הערה קצרה" oninput="noteDraft().text=this.value" onchange="commitNote()">${escapeHtml(d.text)}</textarea>${e.noteText||e.noteType ? `<button class="ib" onclick="clearNoteAttendance()" aria-label="מחיקת ההערה">${ic('delete')}</button>` : ''}</div>
+  </div>`;
 }
 
 /* ===================== GRADES TAB ===================== */
@@ -2414,7 +2431,7 @@ function renderShareMenuModal(){
     if(e.touches.length!==1 || !t.closest || !t.closest('.scr') || document.querySelector('#ov > .modal-bg')) return;
     const p = e.touches[0];
     if(t.closest('.wk')){ WK = {x:p.clientX, y:p.clientY}; return; }
-    if(t.closest('input,textarea,.cs') || document.documentElement.classList.contains('typing')) return;
+    if(t.closest('input,textarea,.cs,.mins') || document.documentElement.classList.contains('typing')) return;
     const cur = TABS.findIndex(x=>x.id===UI.tab), on = scr(UI.tab);
     PG = {x0:p.clientX, y0:p.clientY, cur, on, side:0, tgt:-1, pane:null, x:0, W:on.offsetWidth, pts:[[performance.now(), p.clientX]], locked:false};
   }, {passive:true});
