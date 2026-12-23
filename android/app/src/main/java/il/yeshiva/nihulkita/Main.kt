@@ -12,6 +12,8 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.PixelCopy
+import android.graphics.Bitmap
 import android.util.Log
 import android.os.SystemClock
 import android.os.Environment
@@ -104,10 +106,21 @@ class Main : Activity() {
         asked = true
         web.alpha = 1f
         val from = SystemClock.uptimeMillis()
-        web.postVisualStateCallback(1, object : WebView.VisualStateCallback() {
-            override fun onComplete(id: Long) { Log.i("KITA", "page drawn after ${SystemClock.uptimeMillis() - from}ms"); web.postOnAnimation { web.postOnAnimation { o.go() } } }
-        })
-        root.postDelayed({ o.go() }, 6000)                 // only if the drawing is never reported: opening earlier shows an empty page
+        web.postVisualStateCallback(1, object : WebView.VisualStateCallback() { override fun onComplete(id: Long) { whenSeen(from) { o.go() } } })
+        root.postDelayed({ o.go() }, 6000)                 // only if the drawing is never seen
+    }
+
+    /** Android reports the page as drawn while only its background is there, so look at the screen itself: an empty page has one or two colors. */
+    private fun whenSeen(from: Long, then: () -> Unit) {
+        if (isDestroyed || opening == null) return
+        val small = Bitmap.createBitmap(24, 48, Bitmap.Config.ARGB_8888)
+        val again = { root.postDelayed({ whenSeen(from, then) }, 40) }
+        try {
+            PixelCopy.request(window, small, { result ->
+                val dots = IntArray(24 * 48); small.getPixels(dots, 0, 24, 0, 0, 24, 48)
+                if (result == PixelCopy.SUCCESS && dots.toSet().size > 40) { Log.i("KITA", "page seen after ${SystemClock.uptimeMillis() - from}ms"); then() } else again()
+            }, root.handler ?: return)
+        } catch (e: IllegalArgumentException) { again() }   // no window to look at right now: the app was left in the middle
     }
 
     private fun showApp() {
