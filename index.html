@@ -231,10 +231,11 @@ html.typing .sheet::after{top:14px;}html.typing .scr.on .ls{top:calc(var(--t) + 
 .scr .fi .bt.g{background:#E6EEFF;color:#1A4FD8;box-shadow:none;}
 .hd .tt .ok .msi{color:#1E9E57;}
 /* ===== Roll call: the blue of the opening screen, one name on the lit floor ===== */
-#roll{--o:50% calc(100% - 70px - var(--sab));--t:calc(var(--sat,0px) + 10px);--b:172px;position:absolute;inset:0;z-index:40;color:#fff;overflow:hidden;background:linear-gradient(170deg,rgba(43,99,245,0) 0,rgba(31,84,232,.72) 34%,#1A48D6 60%,#1238BE),#2A62F4 url(hero-0.webp) -44px 0/calc(100% + 46px) auto no-repeat;clip-path:circle(0 at var(--o));visibility:hidden;transition:clip-path .4s cubic-bezier(.4,0,.6,1),visibility 0s .4s;}
+#roll{--o:50% calc(100% - 70px - var(--sab));--t:calc(var(--sat,0px) + 10px);--b:172px;position:absolute;inset:0;z-index:40;color:#fff;overflow:hidden;background:radial-gradient(120% 70% at 50% 44%,#2C67F8 0,#1D52E3 46%,#1238BE 100%);clip-path:circle(0 at var(--o));visibility:hidden;transition:clip-path .4s cubic-bezier(.4,0,.6,1),visibility 0s .4s;}
 #roll.x{clip-path:circle(130% at var(--o));visibility:visible;transition:clip-path .46s cubic-bezier(.3,.6,.3,1);}
 #roll button{border:none;padding:0;color:inherit;font-family:inherit;}
 .rg{position:absolute;left:50%;top:41%;width:560px;height:420px;margin:-210px 0 0 -280px;background:radial-gradient(closest-side,rgba(134,190,255,.55),rgba(96,150,255,.22) 48%,transparent);}
+.rv{position:absolute;top:0;left:0;right:0;height:calc(52% + 12px);background:conic-gradient(from 164deg at 50% -170px,transparent 0,rgba(176,214,255,.1) 3deg,rgba(186,220,255,.34) 9deg,rgba(206,232,255,.5) 16deg,rgba(186,220,255,.34) 23deg,rgba(176,214,255,.1) 29deg,transparent 32deg);-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.45),#000 34%,rgba(0,0,0,.62) 84%,transparent);mask-image:linear-gradient(to bottom,rgba(0,0,0,.45),#000 34%,rgba(0,0,0,.62) 84%,transparent);}
 .rf{position:absolute;left:50%;top:52%;width:460px;height:56px;margin:-28px 0 0 -230px;background:radial-gradient(closest-side,rgba(236,250,255,.95),rgba(146,208,255,.44) 26%,rgba(96,156,255,.13) 62%,transparent);}
 .rh{position:absolute;top:var(--t);left:16px;right:20px;height:46px;display:flex;align-items:center;gap:10px;z-index:2;}.rh>span{flex:1;min-width:0;font-size:18px;font-weight:600;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.rh small{display:block;font-size:14px;line-height:18px;font-weight:400;color:#DCE7FF;}
 .rl{display:flex;background:#1A46CC;border-radius:14px;padding:3px;}.rl button{height:40px;min-width:58px;padding:0 12px!important;border-radius:11px;background:none;font-size:15px;font-weight:500;}.rl button.on{background:#fff;color:#1A4FD8!important;font-weight:600;}
@@ -1829,7 +1830,7 @@ function drawRoll(move){
   const act = !s ? '' : ROLL.late
     ? `<div class="ra mn">${[5,10,15,20].map(m=>`<button onclick="rollMark('late',${m})">${m}<small>דקות</small></button>`).join('')}<button class="q" onclick="rollLate(false)">${ic('chevron_right')}<small>חזרה</small></button></div>`
     : `<div class="ra"><button class="q" onclick="rollMark('no')">${ic('close')}<small>לא הגיע</small></button><button class="g" onclick="rollMark('on')">${ic('check')}הגיע</button><button class="q" onclick="rollLate(true)">${ic('schedule')}<small>איחור</small></button></div>`;
-  el.innerHTML = `<div class="rg"></div>
+  el.innerHTML = `<div class="rg"></div><div class="rv"></div>
     <div class="rh"><span>${escapeHtml(cls.name)}<small>${hebrewDateStr(isoToDate(UI.date))}</small></span>${lessons.length>1 ? `<div class="rl">${lessons.map((l,i)=>`<button class="${l===L?'on':''}" aria-pressed="${l===L}" onclick="rollLesson('${l}')">${i?'שני':'ראשון'}</button>`).join('')}</div>` : ''}<button class="rc" onclick="closeRoll()" aria-label="חזרה לרשימה">${ic('close')}</button></div>
     <div class="rf"></div><div class="rw ${long?'lg':''} mr" aria-hidden="true">${who}</div><div class="rw ${long?'lg':''} ${move||''}" aria-live="polite">${who}</div>${act}
     <div class="rb"><div class="rt"><b>${s ? `${ROLL.i+1} מתוך ${st.length}` : 'הרישום הושלם'}</b>נשמר אוטומטית</div><div class="rs">${st.map((t,k)=>{
