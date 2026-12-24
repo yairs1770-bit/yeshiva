@@ -54,6 +54,7 @@ class Main : Activity() {
     private var opening: Opening? = null
     private var asked = false
     private var entered = false; private var uncovered = Build.VERSION.SDK_INT < 31
+    private var leftAt = 0L
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pendingToken: String? = null
     private var pageReady = false
@@ -81,6 +82,8 @@ class Main : Activity() {
             WindowInsetsCompat.CONSUMED
         }
         takeToken(intent)
+        if (savedInstanceState != null) uncovered = true      // opened again in place: the phone shows no screen of its own
+        Opening.report = ""
         // always, also when the phone has its animations off: battery saving turns them off, and the user works with it on
         opening = Opening(this, onStart = ::openPage, onOpen = ::showApp, onEnd = ::endOpening)
         root.addView(opening, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -224,6 +227,9 @@ class Main : Activity() {
         @JavascriptInterface fun top(): Float = topPx / density
         @JavascriptInterface fun bottom(): Float = bottomPx / density
 
+        /** Which version this is, and how its last opening went. */
+        @JavascriptInterface fun about(): String = BuildConfig.VERSION_NAME + Opening.report
+
         /** The page is loaded and may be shown; the app answers with openApp() when its opening is over. */
         @JavascriptInterface fun loaded() = runOnUiThread { pageLoaded() }
 
@@ -317,7 +323,15 @@ class Main : Activity() {
     /** Back closes what is open in the app; from the main screen the app steps aside and stays ready. */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (errorBox == null && ::web.isInitialized && web.canGoBack()) web.goBack() else moveTaskToBack(true)
+        if (errorBox == null && ::web.isInitialized && web.canGoBack()) web.goBack() else finish()   // closed for real: the next opening is a whole one, with the newest page
+    }
+
+    /** After a long while away the app opens anew, so an update of the site is not left waiting. Everything is saved as it is marked. */
+    override fun onStop() { super.onStop(); leftAt = SystemClock.elapsedRealtime() }
+    override fun onStart() {
+        super.onStart()
+        if (leftAt != 0L && opening == null && errorBox == null && SystemClock.elapsedRealtime() - leftAt > BuildConfig.AWAY) { web.visibility = View.INVISIBLE; root.post { recreate() } }
+        leftAt = 0L
     }
 
     override fun onDestroy() {

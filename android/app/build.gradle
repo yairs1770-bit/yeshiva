@@ -7,13 +7,14 @@ android {
         minSdk 26
         targetSdk 34
         versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '2') + 10
-        versionName '2.0'
+        versionName "2.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
         buildConfigField 'String', 'HOME', '"https://yeshiva-kappa.vercel.app/"'
+        buildConfigField 'long', 'AWAY', '30 * 60 * 1000L'
     }
     buildTypes {
         release { minifyEnabled false }
         // only for the automatic check: sample data from the build machine itself, never the real site
-        debug { buildConfigField 'String', 'HOME', '"http://localhost:8000/"' }
+        debug { buildConfigField 'String', 'HOME', '"http://localhost:8000/"'; buildConfigField 'long', 'AWAY', '6 * 1000L' }
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

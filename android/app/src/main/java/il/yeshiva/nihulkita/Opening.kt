@@ -90,7 +90,8 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
                     val g = gl ?: Gl().also { gl = it }
                     g.attach(h, w, hgt)
                     if (!began) { g.draw(0f); g.draw(.6f); g.draw(2.5f); glFinish(); g.draw(0f); g.show(); Log.i("KITA", "opening prepared in ${(System.nanoTime() - from) / 1_000_000}ms") }
-                } catch (e: Exception) { Log.w("KITA", "opening", e); finish(); return@synchronized }
+                    tell("surface ${w}x$hgt")
+                } catch (e: Exception) { broken(e); return@synchronized }
                 redraw = true
                 clock.removeFrameCallback(this)
                 clock.postFrameCallback(this)
@@ -117,11 +118,21 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         val leave = clamp((t - FLOOD1) / FADE)
         val ok = synchronized(lock) {
             if (!alive) false else try { gl!!.run { if (t < FLOOD1) draw(t) else leave(leave); show() }; true }
-            catch (e: Exception) { Log.w("KITA", "opening", e); finish(); return }
+            catch (e: Exception) { broken(e); return }
         }
         if (++frames == 3) post(onStart)
         if (t >= FLOOD1 && !opened) { opened = true; post(onOpen) }
         if (leave >= 1f) finish() else if (ok) clock.postFrameCallback(this)
+    }
+
+    private var failed = false
+    /** The drawing failed: once more from the beginning on a new surface, and only then without an opening. */
+    private fun broken(e: Exception) {
+        Log.w("KITA", "opening", e); tell("$e")
+        synchronized(lock) { try { gl?.release() } catch (x: Exception) { Log.w("KITA", "release", x) }; gl = null }
+        if (failed) { finish(); return }
+        failed = true
+        post { visibility = GONE; post { if (!ended) visibility = VISIBLE } }
     }
 
     private fun finish() {
@@ -129,6 +140,7 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         ended = true
         if (frames < 3) post(onStart)
         if (!opened) { opened = true; post(onOpen) }
+        tell("${gaps.size} frames, longest ${gaps.maxOrNull()}")
         Log.i("KITA", "opening: ${gaps.size} frames, longest ${gaps.maxOrNull()}ms, over 34ms: ${gaps.count { it > 34 }}, rested ${(held * 1000).roundToInt()}ms")
         synchronized(lock) { alive = false; gl?.release(); gl = null }
         post(onEnd); thread.quitSafely()
@@ -162,6 +174,8 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         }
 
         fun attach(holder: SurfaceHolder, width: Int, height: Int) {
+            // a surface that is still in use stays taken, and the phone may only have changed its size: let go of it first
+            if (surface != EGL14.EGL_NO_SURFACE) EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
             detach()
             surface = EGL14.eglCreateWindowSurface(display, config, holder.surface, intArrayOf(EGL14.EGL_NONE), 0)
             check(surface != EGL14.EGL_NO_SURFACE && EGL14.eglMakeCurrent(display, surface, surface, context)) { "surface" }
@@ -347,6 +361,10 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         private const val REST = 2.05f
         private const val FADE = .36f
         private const val STEP = .034f
+
+        /** What happened in the last opening, for finding out why it did not show on some phone. */
+        @Volatile var report = ""
+        private fun tell(what: String) { report = (report + "; " + what).takeLast(600) }
         private const val TURNS = 5
         private const val FOLD = .46
         private const val HEIGHT = 114f

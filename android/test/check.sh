@@ -24,6 +24,9 @@ A shell am force-stop $P; A shell cmd battery unplug; A shell cmd power set-mode
 timeout 40 adb shell screenrecord --time-limit 12 --size 360x800 /sdcard/save.mp4 & sleep 1.5
 A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/save.mp4 shots/save.mp4
 A shell cmd power set-mode 0; A shell settings put global animator_duration_scale 1; A shell cmd battery reset; sleep 1
+# closed with the back button and opened again, and left for a while: both are whole openings
+A shell log -t KITA "back, open"; A shell input keyevent 4; sleep 2; A shell am start -W -n $P/.Main; sleep 10; S 19
+A shell log -t KITA "home, wait, open"; A shell input keyevent 3; sleep 8; A shell am start -W -n $P/.Main; sleep 10; S 1a
 A shell dumpsys gfxinfo $P reset > /dev/null
 T 297 1150; T 297 1440; S 20                          # mark
 T 692 1295 2; S 21                                    # name -> its row opens in place
@@ -44,8 +47,11 @@ A logcat -d | grep -iE "AndroidRuntime|chromium.*(ERROR|Uncaught)|$P.*(Exception
 A logcat -d | grep -E 'KITA' > shots/timing.txt
 # the real app, against the real site: only its opening and the sign-in page
 A shell input keyevent 3; sleep 1; A uninstall $P
-A install old.apk; sleep 2; A install -r release.apk 2>&1 | tee shots/update.txt; A shell dumpsys package $P | grep -E 'versionCode|InstallTime|UpdateTime' | tee -a shots/update.txt
+# the size of the screen changes in the middle of the opening: the published version, and then the new one
+turn(){ A shell log -t KITA "size changes, $1"; A shell am force-stop $P; A shell am start -W -n $P/.Main; sleep .7; A shell wm size 1080x2300; sleep 1; A shell wm size reset; sleep 11; }
+A install old.apk; sleep 2; A logcat -c; turn old; A install -r release.apk 2>&1 | tee shots/update.txt; A shell dumpsys package $P | grep -E 'versionCode|InstallTime|UpdateTime' | tee -a shots/update.txt
 grep -q Success shots/update.txt || { A uninstall $P; A install release.apk; }
+turn new; A logcat -d | grep -E 'KITA' > shots/size.txt; A shell am force-stop $P
 A logcat -c; A shell am start -W -n $P/.Main; sleep 4; S 39; sleep 10; S 40; T 540 1450 8; S 41
 A logcat -d | grep -iE "$P|AndroidRuntime|FATAL|chromium" | grep -v dex2oat | head -80 > shots/log-release.txt
 A shell dumpsys window | grep mCurrentFocus | tee shots/focus.txt

@@ -1,7 +1,8 @@
 // Opens instantly from the copy saved on the phone, and refreshes that copy in the
-// background, so an update shows up on the next open. Requests to other sites
+// background, so an update shows up on the next open. In the Android app the page itself is asked from
+// the site first, for a moment only (its opening is playing meanwhile), so there an update shows up at once. Requests to other sites
 // (Firebase, fonts, libraries) are never touched.
-const CACHE = 'app-v5';
+const CACHE = 'app-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'hero-0.webp', 'hero-1.webp', 'hero-2.webp', 'hero-3.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
@@ -23,6 +24,10 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const saved = await c.match(key);
     const fresh = fetch(r).then(res => { if (res && res.ok) c.put(key, res.clone()).catch(() => {}); return res; });
+    if (saved && r.mode === 'navigate' && /; wv\)/.test(navigator.userAgent)) {
+      e.waitUntil(fresh.catch(() => {}));
+      return Promise.race([fresh.then(x => x && x.ok ? x : saved).catch(() => saved), new Promise(ok => setTimeout(() => ok(saved), 900))]);
+    }
     if (saved) { e.waitUntil(fresh.catch(() => {})); return saved; }
     return fresh.catch(() => c.match('index.html'));
   }));
