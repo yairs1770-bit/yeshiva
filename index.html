@@ -468,6 +468,10 @@ html.typing .scr.on .pn{top:calc(var(--t) + 38px);}
 .modal-box::before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#CFD7E8;margin:0 auto 16px;}
 .modal-box h3{margin:0 0 16px;font-weight:700;font-size:25px;letter-spacing:-.4px;line-height:32px;}
 .modal-bg.stay,.modal-bg.stay .modal-box{animation:none;}
+/* The share sheet: separate white floating buttons on the app's own light ground */
+.shr{background:var(--bg);}.shr .sb2,.shr>.sb{margin:0 0 10px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #E4E9F3,0 8px 18px -9px rgba(18,32,70,.2);}
+.shr .sb2{overflow:hidden;}.shr .sb{height:62px;}.shr .sb2 .sb{margin:0;border-radius:0;background:none;}.shr .sb:active,.shr .sb2 .sb:active{background:#F2F5FA;}
+.shr .bt.g{min-height:62px;border-radius:20px;}.shr .se{top:9px;}.shr .se::after{content:'';position:absolute;top:9px;height:26px;width:1px;background:#E1E7F1;}.shr .se.l::after{right:0;}.shr .se.r::after{left:0;}
 .modal-bg.leaving{animation:fadeOut .22s ease forwards;pointer-events:none;}
 .modal-bg.leaving .modal-box{animation:sheetDown .24s cubic-bezier(.3,.6,.5,1) forwards;}
 @keyframes fadeOut{from{opacity:1;}to{opacity:0;}}
@@ -2709,7 +2713,7 @@ function renderShareMenuModal(){
   const ctx = UI.shareMenu, one = (icon, label, format)=>`<button class="sb" onclick="runShare('${format}')">${ic(icon)}${label}</button>`;
   const files = shareButtonRow('image','תמונה','image') + shareButtonRow('picture_as_pdf','מסמך (PDF)','pdf');
   return `
-  <div class="modal-bg top" onclick="if(event.target===this) closeShareMenu()"><div class="modal-box">
+  <div class="modal-bg top" onclick="if(event.target===this) closeShareMenu()"><div class="modal-box shr">
     <h3>שיתוף</h3>
     ${files}${ctx.kind==='day' ? one('content_copy','העתק את כל הרשימה כטקסט','textAll')+one('person_off','העתק רק את מי שלא הגיע','textAbsent')+one('table_view','אקסל','excel')
       : ctx.kind==='summary' ? one('table_view','אקסל','excel') : one('content_copy','העתק כטקסט','text')}
