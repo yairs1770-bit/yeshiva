@@ -1,6 +1,5 @@
 package il.yeshiva.nihulkita
 
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipData
@@ -18,6 +17,7 @@ import android.util.Log
 import android.os.SystemClock
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.Settings
 import android.util.Base64
 import android.view.Gravity
 import android.view.View
@@ -54,6 +54,7 @@ class Main : Activity() {
     private var errorBox: View? = null
     private var opening: Opening? = null
     private var asked = false
+    private var entered = false; private var uncovered = Build.VERSION.SDK_INT < 31
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pendingToken: String? = null
     private var pageReady = false
@@ -81,12 +82,22 @@ class Main : Activity() {
             WindowInsetsCompat.CONSUMED
         }
         takeToken(intent)
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        // battery saving also switches animations off, but the opening stays; only a person who turned animations off gets none
+        if (Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f) {
             opening = Opening(this, onStart = ::openPage, onOpen = ::showApp, onEnd = ::endOpening)
             root.addView(opening, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            root.postDelayed(::openPage, 700)
+            if (Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove(); uncovered = true; onSeen("uncovered") }
+            root.postDelayed({ opening?.begin() }, 1200)  // if the phone never tells that the app is on the screen
+            root.postDelayed(::openPage, 1500)
             root.postDelayed({ opening?.go() }, 15000)   // whatever happens, never stay on the opening
         } else openPage()
+    }
+
+    override fun onEnterAnimationComplete() { super.onEnterAnimationComplete(); entered = true; onSeen("entered") }
+
+    private fun onSeen(what: String) {
+        Log.i("KITA", what)
+        if (entered && uncovered) opening?.begin()
     }
 
     /** The page starts loading once the opening is already moving. */

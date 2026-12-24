@@ -19,6 +19,11 @@ A shell am force-stop $P; sleep 1
 adb shell screenrecord --time-limit 12 --size 360x800 /sdcard/open.mp4 & sleep 1.5
 A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/open.mp4 shots/open.mp4
 A shell am force-stop $P; sleep 1; A shell am start -W -n $P/.Main; sleep 1; A shell input keyevent 3; sleep 2; A shell am start -W -n $P/.Main; sleep 8; S 18   # leaving in the middle of the opening
+# with battery saving on, as on the user's phone
+A shell am force-stop $P; A shell cmd battery unplug; A shell settings put global low_power 1; sleep 2; A shell log -t KITA "battery saving: $(adb shell settings get global low_power)"
+adb shell screenrecord --time-limit 12 --size 360x800 /sdcard/save.mp4 & sleep 1.5
+A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/save.mp4 shots/save.mp4
+A shell settings put global low_power 0; A shell cmd battery reset; sleep 1
 A shell dumpsys gfxinfo $P reset > /dev/null
 T 297 1150; T 297 1440; S 20                          # mark
 T 692 1295 2; S 21                                    # name -> its row opens in place

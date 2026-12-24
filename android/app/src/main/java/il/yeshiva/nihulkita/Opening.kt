@@ -51,7 +51,9 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
     private val lock = Any()
     private var alive = false           // the surface can be drawn on
     @Volatile private var ready = false // the page is loaded and drawn
-    private var began = 0L
+    @Volatile private var seen = false  // the phone uncovered the app
+    private var began = false
+    private var time = 0f
     private var held = 0f               // how long it rested, waiting for the page
     private var last = 0L
     private var frames = 0
@@ -71,6 +73,9 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         hand.post { clock = Choreographer.getInstance() }
     }
 
+    /** The app is on the screen: from now on the check may spin. Before that it would spin behind the phone's own blue screen, unseen. */
+    fun begin() { seen = true }
+
     /** The page is ready behind: the light may open. */
     fun go() { ready = true }
 
@@ -84,7 +89,7 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
                     val from = System.nanoTime()
                     val g = gl ?: Gl().also { gl = it }
                     g.attach(h, w, hgt)
-                    if (began == 0L) { g.draw(0f); g.draw(.6f); g.draw(2.5f); glFinish(); g.draw(0f); g.show(); Log.i("KITA", "opening prepared in ${(System.nanoTime() - from) / 1_000_000}ms") }
+                    if (!began) { g.draw(0f); g.draw(.6f); g.draw(2.5f); glFinish(); g.draw(0f); g.show(); Log.i("KITA", "opening prepared in ${(System.nanoTime() - from) / 1_000_000}ms") }
                 } catch (e: Exception) { Log.w("KITA", "opening", e); finish(); return@synchronized }
                 redraw = true
                 clock.removeFrameCallback(this)
@@ -96,12 +101,15 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
 
     override fun doFrame(now: Long) {
         if (ended) return
-        if (began == 0L) began = now
+        if (!seen) { clock.postFrameCallback(this); return }
+        began = true
         val gap = if (last == 0L) 0f else (now - last) / 1e9f
         if (last != 0L && !resting) gaps.add((gap * 1000).roundToInt())
         last = now
-        var t = (now - began) / 1e9f - held
-        if (!ready && t > REST) { held += t - REST; t = REST }
+        // when the phone stops for a moment the check waits with it: a part of the opening is never skipped
+        time += min(gap, STEP)
+        if (!ready && time > REST) { held += gap; time = REST }
+        val t = time
         // standing still: nothing changes, so nothing is drawn, and all of the phone's power goes to loading the page
         if (t == REST && resting && !redraw) { clock.postFrameCallback(this); return }
         resting = t == REST; redraw = false
@@ -338,6 +346,7 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
         private const val FLOOD1 = 2.70f
         private const val REST = 2.05f
         private const val FADE = .36f
+        private const val STEP = .034f
         private const val TURNS = 5
         private const val FOLD = .46
         private const val HEIGHT = 114f
