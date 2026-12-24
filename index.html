@@ -173,9 +173,6 @@ body:has(#ov>.modal-bg) .toast{bottom:auto;top:calc(var(--sat,0px) + 24px);}
 .sheet{top:calc(var(--t) + 186px);border-radius:26px 26px 0 0;}
 .sheet::after{content:'';position:absolute;left:14px;right:14px;top:58px;bottom:-30px;background:#fff;border-radius:22px;box-shadow:0 0 0 1px #E3E9F6,0 8px 24px -12px rgba(16,42,120,.18);}
 .scr>.top{top:calc(var(--t) + 6px);padding:0 18px;}
-.cs{display:flex;gap:7px;height:38px;max-width:100%;overflow-x:auto;scrollbar-width:none;}
-.scr>.top .cs button{height:36px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:500;background:#1C48CE;color:#DCE7FF;flex:none;white-space:nowrap;}
-.scr>.top .cs button.on{background:#fff;color:#1A4FD8;font-weight:600;}
 .scr>.top h1,.scr>.top h1.v,.scr>.top h1.w,.scr>.top h1.r,.scr>.top h1.q{margin:14px 4px 0;font-size:33px;line-height:40px;letter-spacing:-.6px;font-weight:700;text-shadow:0 2px 10px rgba(8,30,130,.35);}
 .scr>.top h1 small,.scr>.top h1.w small,.scr>.top h1.v small{font-size:15px;line-height:20px;font-weight:500;color:#E3EDFF;}
 .wk{top:calc(var(--t) + 134px);height:94px;border-radius:22px;padding:7px 2px;box-shadow:0 0 0 1px #E3E9F6,0 12px 26px -12px rgba(16,42,120,.35);}
@@ -519,6 +516,10 @@ html.typing .scr.on .hdp .hd{display:flex;}html.typing .scr.on .hdp .kp,html.typ
 .pg .hdp::before{top:var(--b);height:39px;}.pg:not(.h):not(.g) .hdp::before{display:none;}
 .hdp .hd:not(.n){top:36px;left:-14px;right:-14px;}.hdp .hd.a{top:32px;}.pg .hdp .kp{top:90px;}.hdp .tr.h{top:calc(var(--b) + 1px);left:0;right:0;}
 .ls.pg:not(.h):not(.g) .hdp+.x.op::before{border-radius:20px 20px 8px 8px;}.pg:not(.h):not(.g) .hdp+:not(.op){border-radius:20px 20px 0 0;box-shadow:0 0 0 1px #E9EDF5;clip-path:inset(-2px -2px 0 -2px);}
+/* ===== The wheel of classes: the names go round a drum. The active class faces forward, the others bend away at the sides ===== */
+.wl{position:relative;--z:.8;width:calc(236px*var(--z));height:calc(48px*var(--z));margin:calc(19px - 24px*var(--z)) 0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;}
+.wl canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.scr>.top .wl button{position:absolute;top:0;bottom:0;width:25%;opacity:0;}.wl button:first-of-type{left:0;}.wl button:last-of-type{right:0;}
 /* ===== Opening screen ===== */
 #splash{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(155deg,#2A5CFF,#1233B8);contain:strict;touch-action:none;}
 #splash>*{position:absolute;opacity:0;will-change:transform,opacity;}
@@ -1089,15 +1090,102 @@ function drawScreen(tab){
   const el = scr(tab), cls = getClass(), [big, small, mid, lsCls, parts] = screenOf(tab);
   const [, top, , midEl, ls] = el.children;
   const word = `<small>${small}</small>${big}`;
-  const chips = Object.entries(DB.classes).map(([id,c])=>`<button class="${id===DB.activeClassId?'on':''}" aria-pressed="${id===DB.activeClassId}" onclick="switchClass('${id}')">${escapeHtml(c.name)}</button>`).join('');
-  const topHtml = `<div class="cs">${chips}</div><h1>${tab==='attendance' && cls ? `<button onclick="openDatePicker()" aria-label="בחירת תאריך">${word}</button>` : word}</h1>`;
-  if(top._html!==topHtml){ setHtml(top, topHtml); const on = top.querySelector('.cs .on'); if(on) on.parentElement.scrollLeft = on.offsetLeft - top.offsetWidth/2 + on.offsetWidth/2; }
+  if(!top.firstChild) top.innerHTML = '<div class="wl" role="group" aria-label="בחירת כיתה"></div><h1></h1>';
+  drawWheel(top.firstChild);
+  setHtml(top.lastChild, tab==='attendance' && cls ? `<button onclick="openDatePicker()" aria-label="בחירת תאריך">${word}</button>` : word);
   setHtml(midEl, `<i class="pn ${lsCls}"></i>`+mid);
   const want = 'ls '+lsCls;
   if(ls._cls!==want){ ls.className = want; ls._cls = want; }
   patch(ls, parts);
   return ls;
 }
+/* ---- the wheel of classes, drawn column by column. A point at the angle a from the front lies at x = R*sin(a), and is smaller
+   the further it is from the eye, so the names bend round the sides. After the last class comes the first again ---- */
+const TURN = 90;                          // how far the finger goes for one class
+const DRUM = {W:236, H:48, R:250, tall:44, step:.46};   // px and radians
+const wheelSize = .8;                     // the size the user chose (1 is 236px wide); the wheel stays on the right and nothing around it moves
+const mod = (a,n)=>((a%n)+n)%n;
+function drawWheel(el){
+  const list = Object.entries(DB.classes).map(([id,c])=>[id,c.name]), at = list.findIndex(x=>x[0]===DB.activeClassId);
+  const key = JSON.stringify(list)+(document.fonts ? document.fonts.check('500 17px "Google Sans"','כ') : '');
+  let W = el._w;
+  if(W && W.key===key && (!list.length || mod(W.to, list.length)===at)) return;   // it already stands there, or is on its way
+  cancelAnimationFrame(W && W.raf);
+  const now = list[at] ? list[at][1] : '';
+  el.innerHTML = list.length ? `<canvas role="img" aria-label="${escapeHtml(now)}"></canvas>`+(list.length>1 ? '<button aria-label="הכיתה הבאה"></button><button aria-label="הכיתה הקודמת"></button>' : '') : '';
+  W = el._w = {key, list, p:Math.max(0,at), to:Math.max(0,at), raf:0, q:Math.min(3, window.devicePixelRatio||1)*wheelSize};
+  if(!list.length) return;
+  W.cv = el.firstChild; W.cv.width = Math.round(DRUM.W*W.q); W.cv.height = Math.round(DRUM.H*W.q); W.g = W.cv.getContext('2d');
+  const word = name=>{   // each name once, flat; the drum bends it
+    const c = document.createElement('canvas'), g = c.getContext('2d'), font = px=>`500 ${px}px "Google Sans","Heebo",sans-serif`;
+    g.font = font(20); const px = Math.min(20, 20*106/g.measureText(name).width);
+    c.width = Math.round(112*W.q); c.height = Math.round(DRUM.tall*W.q);
+    g.scale(W.q, W.q); g.font = font(px); g.fillStyle = '#fff'; g.shadowColor = 'rgba(8,30,130,.35)'; g.shadowBlur = 5*W.q; g.shadowOffsetY = 1.5*W.q; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillText(name, 56, DRUM.tall/2+1);
+    return c;
+  };
+  W.words = list.map(x=>word(x[1]));
+  placeWheel(el);
+}
+function placeWheel(el){
+  const W = el._w, g = W.g, q = W.q, {R, tall, step} = DRUM, w = W.cv.width, h = W.cv.height, cx = w/2, cy = h/2-1*q, n = W.list.length;
+  const size = a=>1/(1+.75*(1-Math.cos(a)));        // the sides are further away
+  const asin = v=>Math.asin(Math.max(-1, Math.min(1, v))), col = Math.max(1, Math.round(q/2)), half = Math.min(R, DRUM.W/2-2)*q;
+  g.clearRect(0,0,w,h);
+  for(let x=Math.round(cx-half); x<cx+half; x+=col){
+    const a = asin((x+col/2-cx)/(R*q)), a0 = asin((x-cx)/(R*q)), a1 = asin((x+col-cx)/(R*q)), j = n===1 ? 0 : Math.round(W.p - a/step), c = W.words[mod(j,n)];
+    const near = Math.max(0, 1-Math.abs(j-W.p)*1.5), k = .9+.1*near;     // the name that faces forward is a little larger and full white, the others stand back
+    const sx = c.width/2 + (a0 + (j-W.p)*step)*R*q/k, sw = (a1-a0)*R*q/k; if(sx<0 || sx+sw>c.width) continue;
+    const hh = tall*size(a)*q*k, rim = Math.max(0, Math.min(1, (half-Math.abs(x-cx))/(34*q)));     // melts at the ends
+    g.globalAlpha = rim*(.55+.45*near)*Math.max(0, Math.min(1, Math.cos(a)*1.7-.12));
+    g.drawImage(c, sx, 0, sw, c.height, x, cy-hh/2, col, hh);
+  }
+  g.globalAlpha = 1;
+}
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ const el = document.querySelector('.scr.on .wl canvas'); if(el) drawWheel(el.parentElement); });
+function rollWheel(el, to){
+  const W = el._w, from = W.p, t0 = performance.now(), T = 170 + 90*Math.min(2, Math.abs(to-from));
+  cancelAnimationFrame(W.raf); W.to = to;
+  const step = now=>{
+    const x = reduceMotion ? 1 : Math.max(0, Math.min(1, (now-t0)/T)), was = Math.round(W.p);
+    W.p = from + (to-from)*(1-(1-x)**3);
+    if(Math.round(W.p)!==was) tick();
+    placeWheel(el);
+    if(x<1){ W.raf = requestAnimationFrame(step); return; }
+    W.p = to;
+    const id = W.list[mod(to, W.list.length)][0];
+    if(id!==DB.activeClassId && DB.classes[id]) switchClass(id);
+  };
+  W.raf = requestAnimationFrame(step);
+}
+(function(){
+  let g = null;
+  document.addEventListener('pointerdown', e=>{
+    const el = e.isPrimary && e.target.closest && e.target.closest('.wl'); g = null;
+    if(!el || !el._w || el._w.list.length<2) return;
+    cancelAnimationFrame(el._w.raf);
+    g = {el, x:e.clientX, y:e.clientY, p0:el._w.p, start:Math.round(el._w.to), v:0, lx:e.clientX, lt:e.timeStamp, on:false, hit:e.target.closest('button') ? (e.clientX < el.getBoundingClientRect().left+DRUM.W*wheelSize/2 ? 1 : -1) : 0};
+  });
+  document.addEventListener('pointermove', e=>{
+    if(!g || !e.isPrimary) return;
+    const W = g.el._w, dx = e.clientX-g.x;
+    if(!g.on){ if(Math.abs(dx)<6) return; g.on = true; g.x = e.clientX; return; }
+    const dt = Math.max(1, e.timeStamp-g.lt); g.v = .6*g.v + .4*(e.clientX-g.lx)/dt; g.lx = e.clientX; g.lt = e.timeStamp;
+    const was = Math.round(W.p);
+    W.p = Math.max(g.start-1, Math.min(g.start+1, g.p0 + dx/TURN));                 // to the right: the next class, which waits on the left
+    if(Math.round(W.p)!==was) tick();
+    placeWheel(g.el);
+  });
+  const up = e=>{
+    if(!g || !e.isPrimary) return;
+    const {el, on, hit, start} = g, W = el._w, v = e.timeStamp-g.lt>90 ? 0 : g.v; g = null;
+    let to = Math.round(W.p);
+    if(!on) to = hit && e.type==='pointerup' ? to+hit : to;
+    else if(Math.abs(v)>.25 && to===start) to = start + Math.sign(v);      // a short flick is one class
+    rollWheel(el, Math.max(start-1, Math.min(start+1, to)));               // however fast the finger goes, one swipe is one class
+  };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  document.addEventListener('keydown', e=>{ const b = e.target.closest && e.target.closest('.wl button'); if(b && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); rollWheel(b.parentElement, Math.round(b.parentElement._w.to) + (b.nextElementSibling ? 1 : -1)); } });
+})();
 /* attendance: at the end of the list the main button turns into sharing, and back when the list goes up.
    A list too short to scroll does the same after a real pull (72px), not after a light touch */
 let endShare = false, endKey = '';
@@ -2745,7 +2833,7 @@ function renderShareMenuModal(){
     if(e.touches.length!==1 || !t.closest || !t.closest('.scr') || document.querySelector('#ov > .modal-bg')) return;
     const p = e.touches[0];
     if(t.closest('.wk')){ WK = {x:p.clientX, y:p.clientY}; return; }
-    if(t.closest('input,textarea,.cs,.mins,.ru') || document.documentElement.classList.contains('typing')) return;
+    if(t.closest('input,textarea,.wl,.mins,.ru') || document.documentElement.classList.contains('typing')) return;
     const cur = TABS.findIndex(x=>x.id===UI.tab), on = scr(UI.tab);
     PG = {x0:p.clientX, y0:p.clientY, cur, on, side:0, tgt:-1, pane:null, x:0, W:on.offsetWidth, pts:[[performance.now(), p.clientX]], locked:false};
   }, {passive:true});
