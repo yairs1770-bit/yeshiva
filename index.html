@@ -231,8 +231,8 @@ html.typing .sheet::after{top:14px;}html.typing .scr.on .ls{top:calc(var(--t) + 
 .scr .fi .bt.g{background:#E6EEFF;color:#1A4FD8;box-shadow:none;}
 .hd .tt .ok .msi{color:#1E9E57;}
 /* ===== Roll call: the blue of the opening screen, one name on the lit floor ===== */
-#roll{--o:50% calc(100% - 70px - var(--sab));--t:calc(var(--sat,0px) + 10px);--b:172px;position:absolute;inset:0;z-index:40;color:#fff;overflow:hidden;background:radial-gradient(120% 70% at 50% 44%,#2C67F8 0,#1D52E3 46%,#1238BE 100%);clip-path:circle(0 at var(--o));visibility:hidden;transition:clip-path .4s cubic-bezier(.4,0,.6,1),visibility 0s .4s;}
-#roll.x{clip-path:circle(130% at var(--o));visibility:visible;transition:clip-path .46s cubic-bezier(.3,.6,.3,1);}
+#roll{--o:50% calc(100% - 70px - var(--sab));--t:calc(var(--sat,0px) + 10px);--b:172px;position:absolute;inset:0;z-index:40;color:#fff;overflow:hidden;background:radial-gradient(120% 70% at 50% 44%,#2C67F8 0,#1D52E3 46%,#1238BE 100%);clip-path:circle(0 at var(--o));visibility:hidden;transition:clip-path .22s cubic-bezier(.4,0,.6,1),visibility 0s .22s;}
+#roll.x{clip-path:circle(130% at var(--o));visibility:visible;transition:clip-path .24s cubic-bezier(.25,.6,.35,1);}
 #roll button{border:none;padding:0;color:inherit;font-family:inherit;}
 .rg{position:absolute;left:50%;top:41%;width:560px;height:420px;margin:-210px 0 0 -280px;background:radial-gradient(closest-side,rgba(134,190,255,.55),rgba(96,150,255,.22) 48%,transparent);}
 .rv{position:absolute;top:0;left:0;right:0;height:calc(52% + 12px);background:conic-gradient(from 164deg at 50% -170px,transparent 0,rgba(176,214,255,.1) 3deg,rgba(186,220,255,.34) 9deg,rgba(206,232,255,.5) 16deg,rgba(186,220,255,.34) 23deg,rgba(176,214,255,.1) 29deg,transparent 32deg);-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.45),#000 34%,rgba(0,0,0,.62) 84%,transparent);mask-image:linear-gradient(to bottom,rgba(0,0,0,.45),#000 34%,rgba(0,0,0,.62) 84%,transparent);}
@@ -2166,7 +2166,7 @@ function openRoll(){
   rollStart(lessonsList().find(l=>!lessonDone(l)) || lessonsList()[0]);
   let el = document.getElementById('roll');
   if(!el){ el = document.createElement('section'); el.id = 'roll'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','רישום נוכחות'); document.getElementById('app').appendChild(el); }
-  foldReady();
+  setTimeout(()=>{ if(ROLL && !FOLD) foldReady(); }, 320);   // after the screen has opened, so nothing slows it
   drawRoll();
   void el.offsetWidth;
   el.classList.add('x');
