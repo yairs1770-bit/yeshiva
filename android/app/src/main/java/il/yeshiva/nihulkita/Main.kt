@@ -1,6 +1,5 @@
 package il.yeshiva.nihulkita
 
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipData
@@ -17,9 +16,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import android.os.SystemClock
 import android.os.Environment
-import android.os.PowerManager
 import android.provider.MediaStore
-import android.provider.Settings
 import android.util.Base64
 import android.view.Gravity
 import android.view.View
@@ -84,17 +81,13 @@ class Main : Activity() {
             WindowInsetsCompat.CONSUMED
         }
         takeToken(intent)
-        // battery saving also switches animations off, but the opening stays; only a person who turned animations off gets none
-        val saving = getSystemService(PowerManager::class.java).isPowerSaveMode
-        Log.i("KITA", "saving $saving, animations ${ValueAnimator.areAnimatorsEnabled()}")
-        if (saving || Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f) {
-            opening = Opening(this, onStart = ::openPage, onOpen = ::showApp, onEnd = ::endOpening)
-            root.addView(opening, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            if (Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove(); uncovered = true; onSeen("uncovered") }
-            root.postDelayed({ opening?.begin() }, 1200)  // if the phone never tells that the app is on the screen
-            root.postDelayed(::openPage, 1500)
-            root.postDelayed({ opening?.go() }, 15000)   // whatever happens, never stay on the opening
-        } else openPage()
+        // always, also when the phone has its animations off: battery saving turns them off, and the user works with it on
+        opening = Opening(this, onStart = ::openPage, onOpen = ::showApp, onEnd = ::endOpening)
+        root.addView(opening, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove(); uncovered = true; onSeen("uncovered") }
+        root.postDelayed({ opening?.begin() }, 1200)  // if the phone never tells that the app is on the screen
+        root.postDelayed(::openPage, 1500)
+        root.postDelayed({ opening?.go() }, 15000)   // whatever happens, never stay on the opening
     }
 
     override fun onEnterAnimationComplete() { super.onEnterAnimationComplete(); entered = true; onSeen("entered") }
