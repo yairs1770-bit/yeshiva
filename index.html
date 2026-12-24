@@ -359,7 +359,7 @@ html.typing .scr.on .kp,html.typing .scr.on .tr.h{display:none;}
 .hd.n,.tr.h{left:14px;right:14px;padding:0 12px;background:none;box-shadow:inset 0 -1px 0 var(--line);}
 .hd.n{top:calc(var(--t) + 308px);}.tr.h.t2{top:calc(var(--t) + 339px);height:38px;}.tr.h.t1{height:38px;}
 .ls,.ls.a,.ls.b{padding:0 14px calc(140px + var(--sab,0px));top:calc(var(--t) + 282px);}.ls.at{top:calc(var(--t) + 356px);}.ls.h{top:calc(var(--t) + 377px);}.ls.g{top:calc(var(--t) + 318px);}
-.ls>.p,.ls>.c{padding-left:12px;padding-right:12px;transition:opacity .22s;}.ls:not(.at):not(.h):not(.g)>:first-child{border-radius:23px 23px 0 0;}
+.ls>.p,.ls>.c{padding-left:12px;padding-right:12px;transition:opacity .22s;}.ls:not(.at):not(.pg)>:first-child{border-radius:23px 23px 0 0;}
 .m.y::before{background:linear-gradient(155deg,#4584FF,#1B50E6);box-shadow:0 3px 6px -2px rgba(20,60,200,.45);}
 html.typing #app::after{display:none;}@media (max-width:365px){.an .fi .sub{padding-right:24px;}}
 html.typing .scr.on .pn{top:calc(var(--t) + 38px);}
@@ -511,7 +511,14 @@ html.typing .scr.on .pn{top:calc(var(--t) + 38px);}
 .hdp{position:relative;height:156px;}
 .hdp::before{content:'';position:absolute;left:0;right:0;top:106px;height:50px;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 0 0 1px #E9EDF5;clip-path:inset(-2px -2px 0 -2px);}
 .hdp .kp{top:43px;left:12px;right:12px;}.hdp .hd.n{top:108px;left:0;right:0;}
-html.typing .scr.on .hdp .hd{display:flex;}html.typing .scr.on .hdp .kp{display:grid;}
+html.typing .scr.on .hdp .hd{display:flex;}html.typing .scr.on .hdp .kp,html.typing .scr.on .hdp .tr.h{display:grid;}
+/* the other screens move the same way, under their own card. --b: where the white board begins */
+.ls.pg{--b:90px;top:calc(var(--t) + 190px);z-index:0;background:linear-gradient(#fff,#fff) 14px calc(var(--b) + 34px)/calc(100% - 28px) 100% no-repeat local,linear-gradient(#E9EDF5,#E9EDF5) 13px calc(var(--b) + 34px)/calc(100% - 26px) 100% no-repeat local;}
+.ls.pg.h{--b:148px;}.pn.pg{display:none;}
+.pg .hdp{height:var(--b);}.pg.h .hdp,.pg.g .hdp{height:calc(var(--b) + 39px);}
+.pg .hdp::before{top:var(--b);height:39px;}.pg:not(.h):not(.g) .hdp::before{display:none;}
+.hdp .hd:not(.n){top:36px;left:-14px;right:-14px;}.hdp .hd.a{top:32px;}.pg .hdp .kp{top:90px;}.hdp .tr.h{top:calc(var(--b) + 1px);left:0;right:0;}
+.ls.pg:not(.h):not(.g) .hdp+.x.op::before{border-radius:20px 20px 8px 8px;}.pg:not(.h):not(.g) .hdp+:not(.op){border-radius:20px 20px 0 0;box-shadow:0 0 0 1px #E9EDF5;clip-path:inset(-2px -2px 0 -2px);}
 /* ===== Opening screen ===== */
 #splash{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(155deg,#2A5CFF,#1233B8);contain:strict;touch-action:none;}
 #splash>*{position:absolute;opacity:0;will-change:transform,opacity;}
@@ -970,9 +977,12 @@ function toggleArrived(studentId, lesson){
   const entry = getEntry(UI.date, studentId, lesson);
   entry.arrived = !entry.arrived;
   if(!entry.arrived){ entry.late=false; entry.minutesLate=null; }
+  tick();
   markArrivedAnim(studentId, lesson);
   saveDB(); render();
 }
+/* the same light tick under the finger, in the list and in the roll call */
+function tick(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){} }
 /* the check that was just marked pops in (after the redraw) */
 function markArrivedAnim(studentId, lesson){
   requestAnimationFrame(()=>{ const el = document.getElementById(`mk_${studentId}_${lesson}`); if(el && el.classList.contains('y')) el.classList.add('pop'); });
@@ -1492,7 +1502,7 @@ function setGradesPart(p){ UI.gradesPart = p; UI.editingExamId = null; pendingMo
 function renderGradesTab(){
   const cls = getClass(), part = UI.gradesPart || (UI.gradesPart='exams'), n = cls.students.length;
   const seg = segments([['exams','מבחנים'],['students','תלמידים'],['meetings','אסיפת הורים']], part, 'setGradesPart');
-  const out = (icon, title, sub, parts, cols='')=>['ציונים', 'מבחנים, תלמידים ואסיפת הורים', seg+hd(icon, title, sub)+(cols?`<div class="tr h t1 e3">${cols}</div>`:''), cols?'g':'', parts];
+  const out = (icon, title, sub, parts, cols='')=>['ציונים', 'מבחנים, תלמידים ואסיפת הורים', seg, cols?'pg g':'pg', [`<div class="hdp">${hd(icon, title, sub)}${cols?`<div class="tr h t1 e3">${cols}</div>`:''}</div>`, ...parts]];
   if(!n) return out('grading', 'ציונים', '', ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>']);
   if(part==='students') return out('group', n===1 ? 'תלמיד אחד' : n+' תלמידים', '', cls.students.map((s,i)=>`<button class="p" onclick="openStudentGradesModal('${s.id}')"><span class="nm"><span>${escapeHtml(s.name)}</span></span>${(T=>`<span class="c3">${T.length}/${cls.exams.length}</span><span class="c3 s3">${T.length ? average(T) : '–'}</span>`)(cls.exams.map(ex=>examTotal(ex, s.id)).filter(t=>t!=null))}${ic('chevron_left')}</button>`), '<span>תלמיד</span><span>מבחנים</span><span>ממוצע</span><span></span>');
   if(part==='meetings'){
@@ -1758,7 +1768,7 @@ function openAddExamModal(){
   UI.examDraft = {title:defaultExamTitle(), anchorISO: UI.date, selectedISO: UI.date, notebook:false};
   render();
 }
-function showOpenRow(){ const ls = scr('grades').querySelector('.ls'), x = ls.querySelector('.x.op'); if(x) ls.scrollTop = x.offsetTop; }
+function showOpenRow(){ const ls = scr('grades').querySelector('.ls'), x = ls.querySelector('.x.op'); if(x) ls.scrollTop = x.offsetTop - 30; }
 function closeAddExamModal(){ UI.examDraft=null; render(); }
 function updateExamDraftSilent(field,value){ if(UI.examDraft) UI.examDraft[field]=value; }
 function shiftExamCalendar(dir){
@@ -1835,8 +1845,8 @@ function renderSummaryTab(){
     sub = `${shortCivil(range[0])} – ${shortCivil(last)}`;
   }
   const table = mode!=='day' && cls.students.length;
-  const mid = segments([['day','יומי'],['week','שבועי'],['month','חודשי']], mode, 'setSummaryMode')
-    + `<div class="hd a"><button onclick="shiftSummaryRef(-1)" aria-label="הקודם">${ic('chevron_right')}</button><span>${title}<small>${sub}</small></span><button onclick="shiftSummaryRef(1)" aria-label="הבא" ${range[1]>=today?'disabled':''}>${ic('chevron_left')}</button></div>`
+  const seg = segments([['day','יומי'],['week','שבועי'],['month','חודשי']], mode, 'setSummaryMode');
+  const head = `<div class="hd a"><button onclick="shiftSummaryRef(-1)" aria-label="הקודם">${ic('chevron_right')}</button><span>${title}<small>${sub}</small></span><button onclick="shiftSummaryRef(1)" aria-label="הבא" ${range[1]>=today?'disabled':''}>${ic('chevron_left')}</button></div>`
     + (table ? periodFigures(range) + '<div class="tr h t2"><span>תלמיד</span><span>נכח</span><span>איחר</span><span>נעדר</span><span>נוכחות</span></div>' : '');
   let parts;
   if(!cls.students.length) parts = ['<div class="c msg">אין תלמידים בכיתה זו עדיין.</div>'];
@@ -1856,7 +1866,7 @@ function renderSummaryTab(){
       return `<div class="c tr" role="button" tabindex="0" onclick="openPersonalReport('${s.id}')"><span class="nm"><span>${escapeHtml(s.name)}${extra?`<span class="ex">${extra}</span>`:''}</span></span>${num(z.present,'')}${num(z.late,'am')}${num(z.absent,'rd')}<span class="pp">${pct==null?'–':pct+'%'}</span></div>`;
     });
   }
-  return ['סיכומים', name, mid, table?'h':'', parts];
+  return ['סיכומים', name, seg, table?'pg h':'pg', [`<div class="hdp">${head}</div>`, ...parts]];
 }
 function periodFigures(range){
   let came = 0, late = 0, absent = 0, total = 0;
@@ -2103,7 +2113,7 @@ function renderSettingsTab(){
     parts = cls.students.map((s,i)=>`<div class="p" data-sid="${s.id}"><span class="dg">${ic('drag_indicator')}</span><span class="nm"><span>${escapeHtml(s.name)}</span></span>${UI.confirmRemoveStudent===s.id ? `<button class="del" onclick="removeStudent('${s.id}')">למחוק בוודאות?</button>` : `<button class="ib" aria-label="הסרת ${escapeHtml(s.name)}" onclick="askRemoveStudent('${s.id}')">${ic('close')}</button>`}</div>`);
     parts = parts.length ? (parts.length>1 ? [...parts, '<div class="hint">לשינוי הסדר: לחיצה ארוכה על תלמיד וגרירה</div>'] : parts) : ['<div class="c msg">עדיין לא נוספו תלמידים.</div>'];
   }
-  return ['הגדרות', 'תלמידים, כיתות וגיבוי', seg+head, '', parts];
+  return ['הגדרות', 'תלמידים, כיתות וגיבוי', seg, 'pg', [`<div class="hdp">${head}</div>`, ...parts]];
 }
 /* one small sheet for typing a name: a new student, or a class's new name */
 function openAddStudent(){ UI.nameSheet = {kind:'student', value:''}; render(); focusName(); }
@@ -2177,7 +2187,7 @@ function rollMark(kind, minutes){
   const e = getEntry(UI.date, s.id, ROLL.lesson);
   e.arrived = kind!=='no'; e.late = kind==='late'; e.minutesLate = kind==='late' ? minutes : null;
   seenIn(ROLL.lesson).add(s.id);
-  try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){}
+  tick();
   const end = ROLL.i+1 >= getClass().students.length, cls = getClass();
   if(end) setFinished(ROLL.lesson);
   if(end && dayDone()){ if(!cls.locks) cls.locks = {}; cls.locks[UI.date] = true; }
@@ -2267,7 +2277,7 @@ function beginReorder(st){
   const tick = ()=>{
     if(reorder!==st || !st.active) return;
     if(st.overlay){
-      if(st.y < st.overlay.getBoundingClientRect().top+40) st.overlay.scrollTop -= 8;
+      if(st.y < st.overlay.getBoundingClientRect().top+70) st.overlay.scrollTop -= 8;
       else if(st.y > window.innerHeight-130) st.overlay.scrollTop += 8;
     }
     updateReorder(st);
