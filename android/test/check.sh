@@ -16,12 +16,12 @@ A shell am start -W -n $P/.Main; adb devices | grep -q 'device$' || exit 1; S 00
 A shell am force-stop $P; sleep 1; A shell am start -W -n $P/.Main
 for i in 1 2 3 4 5 6; do S 1$i; done; sleep 4; S 17
 A shell am force-stop $P; sleep 1
-adb shell screenrecord --time-limit 12 --size 360x800 /sdcard/open.mp4 & sleep 1.5
+timeout 40 adb shell screenrecord --time-limit 12 --size 360x800 /sdcard/open.mp4 & sleep 1.5
 A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/open.mp4 shots/open.mp4
 A shell am force-stop $P; sleep 1; A shell am start -W -n $P/.Main; sleep 1; A shell input keyevent 3; sleep 2; A shell am start -W -n $P/.Main; sleep 8; S 18   # leaving in the middle of the opening
 # with battery saving on, as on the user's phone
-A shell am force-stop $P; A shell cmd battery unplug; A shell settings put global low_power 1; A shell settings put global animator_duration_scale 0; sleep 2; A shell log -t KITA "battery saving: $(adb shell settings get global low_power)"
-adb shell screenrecord --time-limit 12 --size 360x800 /sdcard/save.mp4 & sleep 1.5
+A shell am force-stop $P; A shell cmd battery unplug; A shell settings put global low_power 1; A shell settings put global animator_duration_scale 0; sleep 2; A shell log -t KITA "battery saving: $(timeout 20 adb shell settings get global low_power)"
+timeout 40 adb shell screenrecord --time-limit 12 --size 360x800 /sdcard/save.mp4 & sleep 1.5
 A shell am start -W -n $P/.Main; wait $!; sleep 2; A pull /sdcard/save.mp4 shots/save.mp4
 A shell settings put global low_power 0; A shell settings put global animator_duration_scale 1; A shell cmd battery reset; sleep 1
 A shell dumpsys gfxinfo $P reset > /dev/null

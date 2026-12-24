@@ -29,6 +29,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           bash android/test/site.sh site && (python3 -m http.server 8000 -d site > /dev/null 2>&1 &)
       - name: Open the app on an Android emulator
+        timeout-minutes: 9
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
