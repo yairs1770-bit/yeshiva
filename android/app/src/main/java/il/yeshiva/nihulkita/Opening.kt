@@ -355,10 +355,10 @@ class Opening(context: Context, private val onStart: () -> Unit, private val onO
     companion object {
         const val FLAT = 0xFF1F4ADF.toInt()   // the same as @color/blue
         private const val IN = .10f
-        private const val SPIN = 1.50f
-        private const val FLOOD0 = 2.05f
-        private const val FLOOD1 = 2.70f
-        private const val REST = 2.05f
+        private const val SPIN = 1.35f
+        private const val FLOOD0 = 1.85f
+        private const val FLOOD1 = 2.45f
+        private const val REST = 1.85f
         private const val FADE = .36f
         private const val STEP = .034f
 

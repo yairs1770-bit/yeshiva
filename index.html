@@ -545,7 +545,7 @@ try{
 // the Android app draws this opening by itself, before the page is even loaded, and calls openApp when it is over
 if(window.KitaApp&&KitaApp.loaded){window.foldEngine=engine;finish();return new Promise(r=>{window.openApp=()=>r(()=>{});});}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!stage.animate){finish();return Promise.resolve(()=>{});}
-const T={in:.10,spin:1.50,flood0:2.05,flood1:2.70,app:2.58,end:2.75};
+const T={in:.10,spin:1.35,flood0:1.85,flood1:2.45,app:2.33,end:2.50};
 window.foldEngine=engine;   // the roll call uses the same check
 function engine(T){
   const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t, sm=t=>{t=cl(t);return t*t*(3-2*t)};
