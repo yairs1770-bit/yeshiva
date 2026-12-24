@@ -38,7 +38,10 @@ A shell dumpsys gfxinfo $P | sed -n '/Total frames/,/99th/p' | tee shots/frames.
 A logcat -d | grep -iE "AndroidRuntime|chromium.*(ERROR|Uncaught)|$P.*(Exception|FATAL)" | head -60 > shots/log.txt
 A logcat -d | grep -E 'KITA' > shots/timing.txt
 # the real app, against the real site: only its opening and the sign-in page
-A shell input keyevent 3; sleep 1; A uninstall $P; A install release.apk; A logcat -c; A shell am start -W -n $P/.Main; sleep 4; S 39; sleep 10; S 40; T 540 1450 8; S 41
+A shell input keyevent 3; sleep 1; A uninstall $P
+A install old.apk; sleep 2; A install -r release.apk 2>&1 | tee shots/update.txt; A shell dumpsys package $P | grep -E 'versionCode|InstallTime|UpdateTime' | tee -a shots/update.txt
+grep -q Success shots/update.txt || { A uninstall $P; A install release.apk; }
+A logcat -c; A shell am start -W -n $P/.Main; sleep 4; S 39; sleep 10; S 40; T 540 1450 8; S 41
 A logcat -d | grep -iE "$P|AndroidRuntime|FATAL|chromium" | grep -v dex2oat | head -80 > shots/log-release.txt
 A shell dumpsys window | grep mCurrentFocus | tee shots/focus.txt
 true

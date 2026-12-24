@@ -1,7 +1,7 @@
 name: Android APK
 # Run by hand only. On another branch it builds and checks; on main it also publishes the APK.
 # Published builds are all signed with one permanent key, so a new one installs over the old one.
-# The key was made here, is kept encrypted in a draft release (seen only by the owner), and opens with the secret KITA_KEY_PASS.
+# The key was made here, and is kept in a draft release named signing-key, which only people who can edit this repository can see. Do not delete or publish it.
 on:
   workflow_dispatch:
 jobs:
@@ -19,8 +19,10 @@ jobs:
         working-directory: android
         run: gradle --no-daemon assembleRelease assembleDebug
       - name: Sign with the permanent key (the official apksigner)
-        env: { GH_TOKEN: '${{ github.token }}', PW: '${{ secrets.KITA_KEY_PASS }}' }
-        run: bash android/sign.sh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          bash android/sign.sh
+          gh release download apk -p nihul-kita.apk -O old.apk || true   # the published one: the new one is installed over it in the check
       - name: Let the emulator use the machine's speed
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

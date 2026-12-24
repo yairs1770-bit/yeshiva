@@ -1,23 +1,17 @@
-# Signs the release build with the permanent key. Without the secret, a branch build gets a key of its own, for checking only.
+# Signs the release build with the permanent key, so a new version installs over the old one.
+# The key lives in a draft release (only people who can edit the repository see drafts). The password here protects nothing; keytool asks for one.
 set -euo pipefail
 BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
 trap 'rm -f k.jks' EXIT
-make_key() { keytool -genkeypair -keystore k.jks -alias app -keyalg RSA -keysize 2048 -validity 20000 -storepass:env PW -keypass:env PW -dname "CN=Nihul Kita" 2>/dev/null; }
-if [ -z "${PW:-}" ]; then
-  [ "$GITHUB_REF" != refs/heads/main ] || { echo "::error::The secret KITA_KEY_PASS is missing"; exit 1; }
-  export PW=$(openssl rand -hex 16); make_key
+export PW=nihul-kita
+key=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft and .name == "signing-key") | .assets[] | select(.name == "k.jks") | .id')
+if [ -n "$key" ]; then
+  gh api "repos/$GITHUB_REPOSITORY/releases/assets/$(head -1 <<< "$key")" -H 'Accept: application/octet-stream' > k.jks
 else
-  [ ${#PW} -ge 20 ] || { echo "::error::KITA_KEY_PASS is too short, 20 characters at least"; exit 1; }
-  drafts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft and .name == "signing-key") | .assets[] | select(.name == "key.enc") | .id')
-  if [ -n "$drafts" ]; then
-    gh api "repos/$GITHUB_REPOSITORY/releases/assets/$(head -1 <<< "$drafts")" -H 'Accept: application/octet-stream' > key.enc
-    openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in key.enc -out k.jks -pass env:PW || { echo "::error::KITA_KEY_PASS does not open the key"; exit 1; }
-  elif [ "$GITHUB_REF" = refs/heads/main ]; then
-    make_key   # the first time only
-    openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in k.jks -out key.enc -pass env:PW
-    gh release create signing-key key.enc --draft --title signing-key --notes "The app's permanent key, encrypted. Do not delete: without it phones cannot be updated."
-  else make_key; fi
-  rm -f key.enc
+  keytool -genkeypair -keystore k.jks -alias app -keyalg RSA -keysize 2048 -validity 20000 -storepass:env PW -keypass:env PW -dname "CN=Nihul Kita" 2>/dev/null
+  if [ "$GITHUB_REF" = refs/heads/main ]; then   # the first time only
+    gh release create signing-key k.jks --draft --title signing-key --notes "The app's permanent key. Do not delete and do not publish: without it phones cannot be updated."
+  fi
 fi
 $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
 $BT/apksigner sign --ks k.jks --ks-pass env:PW --key-pass env:PW --out nihul-kita.apk aligned.apk
