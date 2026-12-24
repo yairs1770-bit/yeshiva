@@ -1,6 +1,7 @@
 name: Android APK
 # Run by hand only. On another branch it builds and checks; on main it also publishes the APK.
-# Every build is signed with a new key, so a phone with an older build must uninstall it first.
+# Published builds are all signed with one permanent key, so a new one installs over the old one.
+# The key was made here, is kept encrypted in a draft release (seen only by the owner), and opens with the secret KITA_KEY_PASS.
 on:
   workflow_dispatch:
 jobs:
@@ -17,16 +18,9 @@ jobs:
       - name: Build
         working-directory: android
         run: gradle --no-daemon assembleRelease assembleDebug
-      - name: Sign with a fresh key (the official apksigner)
-        run: |
-          BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
-          PW=$(openssl rand -hex 16)
-          keytool -genkeypair -keystore k.jks -alias app -keyalg RSA -keysize 2048 -validity 20000 -storepass $PW -keypass $PW -dname "CN=Nihul Kita"
-          $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          $BT/apksigner sign --ks k.jks --ks-pass pass:$PW --key-pass pass:$PW --out nihul-kita.apk aligned.apk
-          $BT/apksigner verify --print-certs nihul-kita.apk | grep SHA-256 | tee fingerprint.txt
-          rm k.jks
-          cp nihul-kita.apk release.apk; cp android/app/build/outputs/apk/debug/app-debug.apk debug.apk
+      - name: Sign with the permanent key (the official apksigner)
+        env: { GH_TOKEN: '${{ github.token }}', PW: '${{ secrets.KITA_KEY_PASS }}' }
+        run: bash android/sign.sh
       - name: Let the emulator use the machine's speed
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
