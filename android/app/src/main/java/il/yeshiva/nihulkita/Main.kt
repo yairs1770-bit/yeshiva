@@ -1,5 +1,6 @@
 package il.yeshiva.nihulkita
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipData
@@ -16,6 +17,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import android.os.SystemClock
 import android.os.Environment
+import android.os.PowerManager
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Base64
@@ -83,7 +85,9 @@ class Main : Activity() {
         }
         takeToken(intent)
         // battery saving also switches animations off, but the opening stays; only a person who turned animations off gets none
-        if (Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f) {
+        val saving = getSystemService(PowerManager::class.java).isPowerSaveMode
+        Log.i("KITA", "saving $saving, animations ${ValueAnimator.areAnimatorsEnabled()}")
+        if (saving || Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f) {
             opening = Opening(this, onStart = ::openPage, onOpen = ::showApp, onEnd = ::endOpening)
             root.addView(opening, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             if (Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove(); uncovered = true; onSeen("uncovered") }
